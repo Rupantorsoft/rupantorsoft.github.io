@@ -95,11 +95,11 @@
       const cell = document.createElement('div');
       const busy = isHighlighted(pattern, day);
       cell.className = `flex aspect-square flex-col items-center justify-center rounded-md text-[11px] ${
-        busy ? 'bg-indigo-500/30 text-white' : 'bg-white/5 text-slate-300'
+        busy ? 'bg-brand-400/25 text-white' : 'bg-white/5 text-slate-300'
       }`;
       cell.textContent = toBn(day);
       const dot = document.createElement('span');
-      dot.className = `mt-0.5 h-1 w-1 rounded-full ${busy ? 'bg-emerald-400' : 'bg-indigo-400'}`;
+      dot.className = `mt-0.5 h-1 w-1 rounded-full ${busy ? 'bg-brand-300' : 'bg-brand-400/40'}`;
       dot.setAttribute('aria-hidden', 'true');
       cell.append(dot);
       grid.append(cell);
@@ -124,7 +124,7 @@
 
         const badge = document.createElement('span');
         badge.className =
-          'shrink-0 rounded-full bg-emerald-500/15 px-2 py-0.5 text-xs font-semibold text-emerald-300';
+          'shrink-0 rounded-full bg-brand-400/10 px-2 py-0.5 text-xs font-semibold text-brand-300';
         badge.textContent = `${time} BST`;
 
         li.append(left, badge);
