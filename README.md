@@ -5,9 +5,13 @@ Source for [rupantorsoft.com](https://rupantorsoft.com), served by GitHub Pages 
 ## Structure
 
 ```
-index.html              Page markup (includes the SVG icon sprite)
+index.html              Agency homepage (includes the SVG icon sprite)
+post-pilot/index.html   Post Pilot product page  → /post-pilot/
+privacy/index.html      Privacy policy (bn + en) → /privacy/
+data-deletion/index.html  Data deletion steps (bn + en) → /data-deletion/
 assets/css/styles.css   Built stylesheet — generated, do not edit by hand
-assets/js/main.js       Header, mobile menu, scroll reveal, contact form
+assets/js/main.js       Shared: header, mobile menu, scroll reveal, contact form, year
+assets/js/post-pilot.js Post Pilot studio demo, mobile tabs, sticky CTA
 assets/img/             Optimised logo and favicon images
 src/styles.css          Stylesheet source (Tailwind + custom components)
 tailwind.config.js      Brand colours and fonts
@@ -26,7 +30,15 @@ npm install
 npm run dev     # rebuilds assets/css/styles.css on every save
 ```
 
-Open `index.html` in a browser to preview.
+Preview with a local server (the sub-pages use root-relative paths like
+`/assets/...`, so opening the files directly won't load styles):
+
+```bash
+python3 -m http.server 8000   # then open http://localhost:8000
+```
+
+The homepage uses the dark agency theme; the Post Pilot and legal pages use
+the light `pp-` components defined in `src/styles.css`.
 
 Whenever you change classes in `index.html` / `assets/js/main.js` or edit
 `src/styles.css`, rebuild and commit the CSS:

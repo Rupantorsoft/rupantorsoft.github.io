@@ -1,0 +1,474 @@
+<!DOCTYPE html>
+<html lang="bn" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Post Pilot — ৫ মিনিটে Facebook পেজের ৩০ দিনের পোস্ট | Rupantorsoft</title>
+  <meta name="description" content="Post Pilot দিয়ে মাত্র ৫ মিনিটেই আপনার Facebook পেজের ৩০ দিনের পোস্ট তৈরি ও অটো-শিডিউল করুন। বাংলা, বাংলিশ ও ইংরেজিতে AI কনটেন্ট, অটো ফার্স্ট কমেন্ট, অফিশিয়াল Meta API।">
+  <meta name="theme-color" content="#4F46E5">
+  <link rel="canonical" href="https://rupantorsoft.com/post-pilot/">
+
+  <!-- Social sharing -->
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://rupantorsoft.com/post-pilot/">
+  <meta property="og:site_name" content="Rupantorsoft">
+  <meta property="og:title" content="Post Pilot — আপনার পোস্ট চলুক অটো-পাইলটে">
+  <meta property="og:description" content="মাত্র ৫ মিনিটেই Facebook পেজের ৩০ দিনের কনটেন্ট রেডি ও অটো-শিডিউল।">
+  <meta property="og:image" content="https://rupantorsoft.com/rupantorsoft_logo.png">
+  <meta property="og:locale" content="bn_BD">
+  <meta name="twitter:card" content="summary">
+
+  <!-- Icons -->
+  <link rel="icon" type="image/png" sizes="32x32" href="/assets/img/favicon-32.png">
+  <link rel="apple-touch-icon" href="/assets/img/apple-touch-icon.png">
+
+  <!-- Fonts: Hind Siliguri (headings), Noto Sans Bengali (body), Plus Jakarta Sans (English & numbers) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@500;600;700&family=Noto+Sans+Bengali:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
+
+  <!-- Styles: built from src/styles.css with `npm run build` -->
+  <link rel="stylesheet" href="/assets/css/styles.css">
+  <script>document.documentElement.classList.add('js');</script>
+  <script src="/assets/js/main.js" defer></script>
+  <script src="/assets/js/post-pilot.js" defer></script>
+
+  <!-- Structured data -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    "name": "Post Pilot",
+    "applicationCategory": "BusinessApplication",
+    "operatingSystem": "Web",
+    "url": "https://rupantorsoft.com/post-pilot/",
+    "inLanguage": "bn",
+    "offers": { "@type": "Offer", "price": "0", "priceCurrency": "BDT" },
+    "publisher": { "@type": "Organization", "name": "Rupantorsoft", "url": "https://rupantorsoft.com/" }
+  }
+  </script>
+</head>
+
+<body class="pp-body pb-20 lg:pb-0">
+  <!-- Icon sprite (Lucide 1.60.0, ISC licence) -->
+  <svg xmlns="http://www.w3.org/2000/svg" hidden>
+    <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 5h16M4 12h16M4 19h16"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></symbol>
+    <symbol id="i-arrow-right" viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+    <symbol id="i-circle-x" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m15 9-6 6M9 9l6 6"/></symbol>
+    <symbol id="i-circle-check" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m16 9-5.5 5.5L8 12"/></symbol>
+    <symbol id="i-languages" viewBox="0 0 24 24"><path d="m5 8 6 6M4 14l6-6 2-3M2 5h12M7 2h1M22 22l-5-10-5 10M14 18h6"/></symbol>
+    <symbol id="i-calendar-clock" viewBox="0 0 24 24"><path d="M16 14v2.2l1.6 1M16 2v3M21 7.338V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h2.338M3 9h5.859M8 2v3"/><circle cx="16" cy="16" r="6"/></symbol>
+    <symbol id="i-message-circle" viewBox="0 0 24 24"><path d="M2.992 16.342a2 2 0 0 1 .094 1.167l-1.065 3.29a1 1 0 0 0 1.236 1.168l3.413-.998a2 2 0 0 1 1.099.092 10 10 0 1 0-4.777-4.719"/></symbol>
+    <symbol id="i-bot" viewBox="0 0 24 24"><path d="M12 8V4H8"/><rect width="16" height="12" x="4" y="8" rx="2"/><path d="M2 14h2M20 14h2M15 13v2M9 13v2"/></symbol>
+    <symbol id="i-pencil-line" viewBox="0 0 24 24"><path d="M13 21h8M15 5l4 4M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"/></symbol>
+    <symbol id="i-plug" viewBox="0 0 24 24"><path d="M12 22v-5M15 8V2M17 8a1 1 0 0 1 1 1v4a4 4 0 0 1-4 4h-4a4 4 0 0 1-4-4V9a1 1 0 0 1 1-1zM9 8V2"/></symbol>
+    <symbol id="i-rocket" viewBox="0 0 24 24"><path d="M12 15v5s3.03-.55 4-2c1.08-1.62 0-5 0-5M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09M9 12a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.4 22.4 0 0 1-4 2zM9 12H4s.55-3.03 2-4c1.62-1.08 5 .05 5 .05"/></symbol>
+    <symbol id="i-shield-check" viewBox="0 0 24 24"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1zM9 12l2 2 4-4"/></symbol>
+    <symbol id="i-layout-grid" viewBox="0 0 24 24"><rect width="7" height="7" x="3" y="3" rx="1"/><rect width="7" height="7" x="14" y="3" rx="1"/><rect width="7" height="7" x="14" y="14" rx="1"/><rect width="7" height="7" x="3" y="14" rx="1"/></symbol>
+  </svg>
+
+  <a href="#main" class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[60] focus:rounded-lg focus:bg-indigo-600 focus:px-4 focus:py-2 focus:font-semibold focus:text-white">মূল অংশে যান</a>
+
+  <!-- ===== Header ===== -->
+  <header id="top" class="sticky top-0 z-50 border-b border-slate-200 bg-white/85 backdrop-blur-lg">
+    <nav class="pp-container flex h-16 items-center justify-between gap-4" aria-label="Post Pilot নেভিগেশন">
+      <div class="flex min-w-0 items-center gap-2.5">
+        <a href="/" class="flex items-center gap-2" aria-label="Rupantorsoft — হোম">
+          <img src="/assets/img/logo-96.webp" alt="" width="32" height="32" class="h-8 w-8 rounded-lg bg-slate-900">
+          <span class="hidden text-sm font-semibold text-slate-500 hover:text-slate-900 sm:inline">Rupantorsoft</span>
+        </a>
+        <span class="hidden text-slate-300 sm:inline" aria-hidden="true">/</span>
+        <a href="#top" class="pp-heading truncate text-lg">Post Pilot <span aria-hidden="true">✨</span></a>
+      </div>
+
+      <ul class="hidden items-center gap-7 lg:flex">
+        <li><a href="#how" class="pp-nav-link">কিভাবে কাজ করে</a></li>
+        <li><a href="#features" class="pp-nav-link">ফিচার</a></li>
+        <li><a href="#faq" class="pp-nav-link">FAQ</a></li>
+      </ul>
+
+      <div class="flex items-center gap-2 sm:gap-3">
+        <a href="https://postpilot.rupantorsoft.com/login" class="hidden px-2 text-sm font-semibold text-slate-700 hover:text-indigo-600 sm:inline">লগইন</a>
+        <a href="https://postpilot.rupantorsoft.com/signup" class="pp-btn-primary hidden px-4 py-2.5 text-sm sm:inline-flex">ফ্রি শুরু করুন</a>
+        <button type="button" class="rounded-lg p-2 text-slate-700 lg:hidden" aria-label="মেনু খুলুন" aria-expanded="false" aria-controls="pp-mobile-menu" data-menu-toggle>
+          <svg class="icon h-6 w-6" aria-hidden="true" data-icon-open><use href="#i-menu"/></svg>
+          <svg class="icon hidden h-6 w-6" aria-hidden="true" data-icon-close><use href="#i-x"/></svg>
+        </button>
+      </div>
+    </nav>
+
+    <div id="pp-mobile-menu" class="border-t border-slate-200 bg-white lg:hidden" hidden>
+      <ul class="pp-container flex flex-col gap-1 py-4">
+        <li><a href="#how" class="block rounded-lg px-3 py-2.5 font-medium text-slate-700 hover:bg-slate-50">কিভাবে কাজ করে</a></li>
+        <li><a href="#features" class="block rounded-lg px-3 py-2.5 font-medium text-slate-700 hover:bg-slate-50">ফিচার</a></li>
+        <li><a href="#faq" class="block rounded-lg px-3 py-2.5 font-medium text-slate-700 hover:bg-slate-50">FAQ</a></li>
+        <li><a href="https://postpilot.rupantorsoft.com/login" class="block rounded-lg px-3 py-2.5 font-medium text-slate-700 hover:bg-slate-50">লগইন</a></li>
+        <li class="pt-2"><a href="https://postpilot.rupantorsoft.com/signup" class="pp-btn-primary w-full px-5 py-3">ফ্রি শুরু করুন</a></li>
+      </ul>
+    </div>
+  </header>
+
+  <main id="main">
+    <!-- ===== Hero ===== -->
+    <section class="relative overflow-hidden pb-16 pt-12 md:pb-24 md:pt-20">
+      <div class="pointer-events-none absolute inset-x-0 top-0 h-[560px] bg-[radial-gradient(ellipse_at_top,rgba(79,70,229,0.14),transparent_65%)]" aria-hidden="true"></div>
+
+      <div class="pp-container relative">
+        <div class="mx-auto max-w-3xl text-center">
+          <p class="pp-badge reveal mb-6">🇧🇩 বাংলাদেশের F-Commerce ও ক্রিয়েটরদের জন্য তৈরি</p>
+          <h1 class="pp-heading reveal text-[2rem] leading-[1.3] sm:text-5xl sm:leading-[1.25] lg:text-[3.4rem]">
+            আপনার পোস্ট চলুক <span class="bg-gradient-to-r from-indigo-600 to-violet-600 bg-clip-text text-transparent">অটো-পাইলটে</span> — মাত্র ৫ মিনিটেই ৩০ দিনের কনটেন্ট রেডি
+          </h1>
+          <p class="reveal mx-auto mt-6 max-w-2xl text-lg leading-relaxed">
+            আপনার পণ্য বা কনটেন্ট সম্পর্কে AI-কে বলুন — Post Pilot পুরো মাসের পোস্ট লিখে দেবে, প্রথম কমেন্ট সাজিয়ে দেবে আর সঠিক সময়ে আপনার Facebook পেজে নিজে থেকেই পাবলিশ করবে।
+          </p>
+          <div class="reveal mt-9 flex flex-col items-center gap-4">
+            <a href="https://postpilot.rupantorsoft.com/signup" class="pp-btn-primary px-8 py-4 text-lg" data-hero-cta>
+              Post Pilot ফ্রি শুরু করুন
+              <svg class="icon h-5 w-5" aria-hidden="true"><use href="#i-arrow-right"/></svg>
+            </a>
+            <p class="flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-sm text-slate-500">
+              <span class="inline-flex items-center gap-1.5"><svg class="icon h-4 w-4 text-emerald-500" aria-hidden="true"><use href="#i-check"/></svg>ক্রেডিট কার্ড লাগবে না</span>
+              <span aria-hidden="true">•</span>
+              <span class="inline-flex items-center gap-1.5"><svg class="icon h-4 w-4 text-emerald-500" aria-hidden="true"><use href="#i-shield-check"/></svg>অফিশিয়াল Meta API</span>
+            </p>
+          </div>
+        </div>
+
+        <!-- ===== Studio demo ===== -->
+        <div class="reveal mx-auto mt-14 max-w-5xl md:mt-16" data-studio>
+          <div class="rounded-3xl bg-slate-900 p-3 shadow-2xl shadow-indigo-900/20 ring-1 ring-slate-900/5 sm:p-4">
+            <!-- Window bar -->
+            <div class="mb-3 flex items-center justify-between px-1">
+              <div class="flex items-center gap-1.5" aria-hidden="true">
+                <span class="h-3 w-3 rounded-full bg-rose-400/80"></span>
+                <span class="h-3 w-3 rounded-full bg-amber-400/80"></span>
+                <span class="h-3 w-3 rounded-full bg-emerald-400/80"></span>
+              </div>
+              <p class="text-sm font-semibold text-slate-300">Post Pilot Studio</p>
+              <span class="inline-flex items-center gap-1.5 rounded-full bg-emerald-500/15 px-2.5 py-0.5 text-xs font-semibold text-emerald-300">
+                <span class="h-1.5 w-1.5 animate-pulse rounded-full bg-emerald-400" aria-hidden="true"></span>লাইভ ডেমো
+              </span>
+            </div>
+
+            <!-- Prompt chips -->
+            <div class="mb-3 rounded-2xl bg-white/5 p-3">
+              <p class="mb-2.5 text-sm text-slate-400" id="chips-label">একটি প্রম্পট বেছে নিন, দেখুন Post Pilot কী বানায় 👇</p>
+              <div class="flex flex-wrap gap-2" role="group" aria-labelledby="chips-label">
+                <button type="button" class="pp-chip" data-scenario="hoodie" aria-pressed="true">🧥 শীতের হুডি ক্যাম্পেইন — বাংলা</button>
+                <button type="button" class="pp-chip" data-scenario="eid" aria-pressed="false">🌙 ঈদ ফ্ল্যাশ সেল — বাংলিশ</button>
+                <button type="button" class="pp-chip" data-scenario="tech" aria-pressed="false">💻 টেক ক্রিয়েটর — ইংরেজি</button>
+              </div>
+            </div>
+
+            <!-- Mobile tabs -->
+            <div class="mb-3 flex gap-1 rounded-xl bg-white/5 p-1 lg:hidden" role="tablist" aria-label="স্টুডিও ভিউ">
+              <button type="button" class="pp-tab" role="tab" id="tab-chat" aria-controls="studio-chat" aria-selected="true">💬 AI চ্যাট</button>
+              <button type="button" class="pp-tab" role="tab" id="tab-preview" aria-controls="studio-preview" aria-selected="false" tabindex="-1">📱 পোস্ট প্রিভিউ</button>
+              <button type="button" class="pp-tab" role="tab" id="tab-calendar" aria-controls="studio-calendar" aria-selected="false" tabindex="-1">📅 ক্যালেন্ডার</button>
+            </div>
+
+            <div class="grid gap-3 lg:grid-cols-3">
+              <!-- AI chat -->
+              <section id="studio-chat" class="pp-panel is-active" role="tabpanel" aria-labelledby="tab-chat">
+                <h2 class="pp-panel-title">💬 AI চ্যাট</h2>
+                <div class="space-y-3" aria-live="polite">
+                  <p class="ml-auto max-w-[90%] rounded-2xl rounded-br-md bg-gradient-to-r from-indigo-600 to-violet-600 px-3.5 py-2.5 text-sm leading-relaxed text-white" data-field="prompt">আমার অনলাইন শপের জন্য শীতের হুডি ক্যাম্পেইন বানাও। দাম ৮৫০ টাকা, ঢাকায় ফ্রি ডেলিভারি। পুরো মাসের পোস্ট বাংলায় লিখো।</p>
+
+                  <div class="flex items-center gap-2" data-typing hidden>
+                    <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-indigo-500/20 text-indigo-300"><svg class="icon h-4 w-4" aria-hidden="true"><use href="#i-bot"/></svg></span>
+                    <span class="flex gap-1 rounded-2xl bg-white/10 px-3 py-3" aria-label="AI লিখছে">
+                      <span class="h-1.5 w-1.5 animate-bounce rounded-full bg-slate-300"></span>
+                      <span class="h-1.5 w-1.5 animate-bounce rounded-full bg-slate-300 [animation-delay:150ms]"></span>
+                      <span class="h-1.5 w-1.5 animate-bounce rounded-full bg-slate-300 [animation-delay:300ms]"></span>
+                    </span>
+                  </div>
+
+                  <div class="flex items-start gap-2" data-reply>
+                    <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-indigo-500/20 text-indigo-300"><svg class="icon h-4 w-4" aria-hidden="true"><use href="#i-bot"/></svg></span>
+                    <div class="max-w-[90%]">
+                      <p class="rounded-2xl rounded-tl-md bg-white/10 px-3.5 py-2.5 text-sm leading-relaxed text-slate-100" data-field="reply">হয়ে গেছে! ✅ ৩০ দিনের জন্য ৩০টি বাংলা পোস্ট রেডি। প্রতিটি পোস্টের সাথে অটো ফার্স্ট কমেন্ট আছে, আর আপনার অডিয়েন্সের সক্রিয় সময় অনুযায়ী শিডিউল করা হয়েছে।</p>
+                      <button type="button" class="mt-2 inline-flex items-center gap-1 text-sm font-semibold text-indigo-300 hover:text-indigo-200 lg:hidden" data-goto-tab="studio-preview">
+                        📱 পোস্ট প্রিভিউ দেখুন <svg class="icon h-4 w-4" aria-hidden="true"><use href="#i-arrow-right"/></svg>
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              </section>
+
+              <!-- Post preview -->
+              <section id="studio-preview" class="pp-panel" role="tabpanel" aria-labelledby="tab-preview">
+                <h2 class="pp-panel-title">📱 পোস্ট প্রিভিউ</h2>
+                <article class="overflow-hidden rounded-xl bg-white text-slate-800">
+                  <div class="flex items-center gap-2.5 px-3.5 pt-3.5">
+                    <span class="flex h-9 w-9 items-center justify-center rounded-full bg-gradient-to-br from-indigo-500 to-violet-600 text-sm font-bold text-white" data-field="initial" aria-hidden="true">উ</span>
+                    <div class="min-w-0">
+                      <p class="truncate text-sm font-semibold text-slate-900" data-field="page">উষ্ণ ফ্যাশন হাউস</p>
+                      <p class="text-xs text-slate-500">শিডিউলড · অটো-পাবলিশ</p>
+                    </div>
+                  </div>
+                  <p class="whitespace-pre-line px-3.5 pt-3 text-sm leading-relaxed" data-field="post">শীত চলে এসেছে, আপনি রেডি তো? 🧥
+
+প্রিমিয়াম ফ্লিস হুডি — নরম, গরম আর স্টাইলিশ। সাইজ M থেকে XXL, ৫টি কালারে।
+
+💰 দাম মাত্র ৳৮৫০
+🚚 ঢাকার ভেতরে ডেলিভারি ফ্রি
+
+অর্ডার করতে কমেন্টে লিখুন "হুডি" 👇</p>
+                  <p class="px-3.5 pt-1.5 text-sm font-medium text-indigo-600" data-field="tags">#শীতের_কালেকশন #হুডি #অনলাইন_শপিং</p>
+                  <div class="mt-3 flex aspect-[16/9] flex-col items-center justify-center bg-gradient-to-br from-sky-400 to-indigo-500 text-white" data-field="visual" aria-hidden="true">
+                    <span class="text-5xl" data-field="visual-emoji">🧥</span>
+                    <span class="mt-2 text-sm font-bold tracking-wide" data-field="visual-label">শীতের কালেকশন</span>
+                  </div>
+                  <div class="border-t border-slate-100 bg-slate-50 p-3">
+                    <p class="mb-1.5 inline-flex items-center gap-1 rounded-full bg-emerald-500/10 px-2 py-0.5 text-xs font-semibold text-emerald-700">⚡ অটো ফার্স্ট কমেন্ট</p>
+                    <p class="text-sm leading-relaxed text-slate-700" data-field="comment">📏 সাইজ চার্ট আর সব কালার দেখতে ইনবক্সে "SIZE" লিখে পাঠান। ক্যাশ অন ডেলিভারি সুবিধা আছে ✅</p>
+                  </div>
+                </article>
+              </section>
+
+              <!-- Calendar -->
+              <section id="studio-calendar" class="pp-panel" role="tabpanel" aria-labelledby="tab-calendar">
+                <h2 class="pp-panel-title">📅 ক্যালেন্ডার</h2>
+                <div class="mb-3 flex items-center justify-between">
+                  <p class="text-sm font-semibold text-white">৩০ দিন · ৩০টি পোস্ট</p>
+                  <span class="rounded-full bg-emerald-500/15 px-2 py-0.5 text-xs font-semibold text-emerald-300">অটো-শিডিউলড ✓</span>
+                </div>
+                <div class="grid grid-cols-7 gap-1" data-field="calendar" aria-label="৩০ দিনের পোস্ট ক্যালেন্ডার">
+                  <div class="flex aspect-square flex-col items-center justify-center rounded-md text-[11px] bg-indigo-500/30 text-white">১<span class="mt-0.5 h-1 w-1 rounded-full bg-emerald-400" aria-hidden="true"></span></div>
+                  <div class="flex aspect-square flex-col items-center justify-center rounded-md text-[11px] bg-white/5 text-slate-300">২<span class="mt-0.5 h-1 w-1 rounded-full bg-indigo-400" aria-hidden="true"></span></div>
+                  <div class="flex aspect-square flex-col items-center justify-center rounded-md text-[11px] bg-white/5 text-slate-300">৩<span class="mt-0.5 h-1 w-1 rounded-full bg-indigo-400" aria-hidden="true"></span></div>
+                  <div class="flex aspect-square flex-col items-center justify-center rounded-md text-[11px] bg-white/5 text-slate-300">৪<span class="mt-0.5 h-1 w-1 rounded-full bg-indigo-400" aria-hidden="true"></span></div>
+                  <div class="flex aspect-square flex-col items-center justify-center rounded-md text-[11px] bg-white/5 text-slate-300">৫<span class="mt-0.5 h-1 w-1 rounded-full bg-indigo-400" aria-hidden="true"></span></div>
+                  <div class="flex aspect-square flex-col items-center justify-center rounded-md text-[11px] bg-white/5 text-slate-300">৬<span class="mt-0.5 h-1 w-1 rounded-full bg-indigo-400" aria-hidden="true"></span></div>
+                  <div class="flex aspect-square flex-col items-center justify-center rounded-md text-[11px] bg-white/5 text-slate-300">৭<span class="mt-0.5 h-1 w-1 rounded-full bg-indigo-400" aria-hidden="true"></span></div>
+                  <div class="flex aspect-square flex-col items-center justify-center rounded-md text-[11px] bg-indigo-500/30 text-white">৮<span class="mt-0.5 h-1 w-1 rounded-full bg-emerald-400" aria-hidden="true"></span></div>
+                  <div class="flex aspect-square flex-col items-center justify-center rounded-md text-[11px] bg-white/5 text-slate-300">৯<span class="mt-0.5 h-1 w-1 rounded-full bg-indigo-400" aria-hidden="true"></span></div>
+                  <div class="flex aspect-square flex-col items-center justify-center rounded-md text-[11px] bg-white/5 text-slate-300">১০<span class="mt-0.5 h-1 w-1 rounded-full bg-indigo-400" aria-hidden="true"></span></div>
+                  <div class="flex aspect-square flex-col items-center justify-center rounded-md text-[11px] bg-white/5 text-slate-300">১১<span class="mt-0.5 h-1 w-1 rounded-full bg-indigo-400" aria-hidden="true"></span></div>
+                  <div class="flex aspect-square flex-col items-center justify-center rounded-md text-[11px] bg-white/5 text-slate-300">১২<span class="mt-0.5 h-1 w-1 rounded-full bg-indigo-400" aria-hidden="true"></span></div>
+                  <div class="flex aspect-square flex-col items-center justify-center rounded-md text-[11px] bg-white/5 text-slate-300">১৩<span class="mt-0.5 h-1 w-1 rounded-full bg-indigo-400" aria-hidden="true"></span></div>
+                  <div class="flex aspect-square flex-col items-center justify-center rounded-md text-[11px] bg-white/5 text-slate-300">১৪<span class="mt-0.5 h-1 w-1 rounded-full bg-indigo-400" aria-hidden="true"></span></div>
+                  <div class="flex aspect-square flex-col items-center justify-center rounded-md text-[11px] bg-indigo-500/30 text-white">১৫<span class="mt-0.5 h-1 w-1 rounded-full bg-emerald-400" aria-hidden="true"></span></div>
+                  <div class="flex aspect-square flex-col items-center justify-center rounded-md text-[11px] bg-white/5 text-slate-300">১৬<span class="mt-0.5 h-1 w-1 rounded-full bg-indigo-400" aria-hidden="true"></span></div>
+                  <div class="flex aspect-square flex-col items-center justify-center rounded-md text-[11px] bg-white/5 text-slate-300">১৭<span class="mt-0.5 h-1 w-1 rounded-full bg-indigo-400" aria-hidden="true"></span></div>
+                  <div class="flex aspect-square flex-col items-center justify-center rounded-md text-[11px] bg-white/5 text-slate-300">১৮<span class="mt-0.5 h-1 w-1 rounded-full bg-indigo-400" aria-hidden="true"></span></div>
+                  <div class="flex aspect-square flex-col items-center justify-center rounded-md text-[11px] bg-white/5 text-slate-300">১৯<span class="mt-0.5 h-1 w-1 rounded-full bg-indigo-400" aria-hidden="true"></span></div>
+                  <div class="flex aspect-square flex-col items-center justify-center rounded-md text-[11px] bg-white/5 text-slate-300">২০<span class="mt-0.5 h-1 w-1 rounded-full bg-indigo-400" aria-hidden="true"></span></div>
+                  <div class="flex aspect-square flex-col items-center justify-center rounded-md text-[11px] bg-white/5 text-slate-300">২১<span class="mt-0.5 h-1 w-1 rounded-full bg-indigo-400" aria-hidden="true"></span></div>
+                  <div class="flex aspect-square flex-col items-center justify-center rounded-md text-[11px] bg-indigo-500/30 text-white">২২<span class="mt-0.5 h-1 w-1 rounded-full bg-emerald-400" aria-hidden="true"></span></div>
+                  <div class="flex aspect-square flex-col items-center justify-center rounded-md text-[11px] bg-white/5 text-slate-300">২৩<span class="mt-0.5 h-1 w-1 rounded-full bg-indigo-400" aria-hidden="true"></span></div>
+                  <div class="flex aspect-square flex-col items-center justify-center rounded-md text-[11px] bg-white/5 text-slate-300">২৪<span class="mt-0.5 h-1 w-1 rounded-full bg-indigo-400" aria-hidden="true"></span></div>
+                  <div class="flex aspect-square flex-col items-center justify-center rounded-md text-[11px] bg-white/5 text-slate-300">২৫<span class="mt-0.5 h-1 w-1 rounded-full bg-indigo-400" aria-hidden="true"></span></div>
+                  <div class="flex aspect-square flex-col items-center justify-center rounded-md text-[11px] bg-white/5 text-slate-300">২৬<span class="mt-0.5 h-1 w-1 rounded-full bg-indigo-400" aria-hidden="true"></span></div>
+                  <div class="flex aspect-square flex-col items-center justify-center rounded-md text-[11px] bg-white/5 text-slate-300">২৭<span class="mt-0.5 h-1 w-1 rounded-full bg-indigo-400" aria-hidden="true"></span></div>
+                  <div class="flex aspect-square flex-col items-center justify-center rounded-md text-[11px] bg-white/5 text-slate-300">২৮<span class="mt-0.5 h-1 w-1 rounded-full bg-indigo-400" aria-hidden="true"></span></div>
+                  <div class="flex aspect-square flex-col items-center justify-center rounded-md text-[11px] bg-indigo-500/30 text-white">২৯<span class="mt-0.5 h-1 w-1 rounded-full bg-emerald-400" aria-hidden="true"></span></div>
+                  <div class="flex aspect-square flex-col items-center justify-center rounded-md text-[11px] bg-white/5 text-slate-300">৩০<span class="mt-0.5 h-1 w-1 rounded-full bg-indigo-400" aria-hidden="true"></span></div>
+                </div>
+                <p class="mb-2 mt-4 text-xs font-semibold uppercase tracking-wider text-slate-400">পরবর্তী স্লট (BST)</p>
+                <ul class="space-y-1.5" data-field="slots">
+                  <li class="flex items-center justify-between gap-3 rounded-lg bg-white/5 px-3 py-2"><div class="min-w-0"><p class="text-xs text-slate-400">দিন ১ · শনিবার</p><p class="truncate text-sm font-medium text-slate-100">নতুন কালেকশন লঞ্চ</p></div><span class="shrink-0 rounded-full bg-emerald-500/15 px-2 py-0.5 text-xs font-semibold text-emerald-300">রাত ৮:৩০ BST</span></li>
+                  <li class="flex items-center justify-between gap-3 rounded-lg bg-white/5 px-3 py-2"><div class="min-w-0"><p class="text-xs text-slate-400">দিন ২ · রবিবার</p><p class="truncate text-sm font-medium text-slate-100">কাস্টমার রিভিউ শেয়ার</p></div><span class="shrink-0 rounded-full bg-emerald-500/15 px-2 py-0.5 text-xs font-semibold text-emerald-300">দুপুর ১:০০ BST</span></li>
+                  <li class="flex items-center justify-between gap-3 rounded-lg bg-white/5 px-3 py-2"><div class="min-w-0"><p class="text-xs text-slate-400">দিন ৩ · সোমবার</p><p class="truncate text-sm font-medium text-slate-100">সাইজ গাইড</p></div><span class="shrink-0 rounded-full bg-emerald-500/15 px-2 py-0.5 text-xs font-semibold text-emerald-300">রাত ৯:০০ BST</span></li>
+                  <li class="flex items-center justify-between gap-3 rounded-lg bg-white/5 px-3 py-2"><div class="min-w-0"><p class="text-xs text-slate-400">দিন ৪ · মঙ্গলবার</p><p class="truncate text-sm font-medium text-slate-100">কালার ভোটিং পোল</p></div><span class="shrink-0 rounded-full bg-emerald-500/15 px-2 py-0.5 text-xs font-semibold text-emerald-300">সন্ধ্যা ৭:৩০ BST</span></li>
+                </ul>
+              </section>
+            </div>
+          </div>
+          <p class="mt-4 text-center text-sm text-slate-500">ডেমোতে দেখানো পেজ ও পোস্টগুলো উদাহরণ মাত্র।</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== Before vs after ===== -->
+    <section class="pp-section border-y border-slate-200 bg-white" aria-labelledby="compare-title">
+      <div class="pp-container">
+        <div class="reveal mx-auto mb-12 max-w-2xl text-center">
+          <p class="pp-eyebrow">আগে বনাম পরে</p>
+          <h2 id="compare-title" class="pp-title">প্রতিদিনের পোস্টের চিন্তা এখন অতীত</h2>
+        </div>
+
+        <div class="grid gap-5 md:grid-cols-2">
+          <div class="reveal rounded-2xl border border-slate-200 bg-slate-50 p-6 md:p-8">
+            <h3 class="pp-heading mb-5 text-xl">😩 Post Pilot ছাড়া</h3>
+            <ul class="space-y-3.5">
+              <li class="flex gap-3"><svg class="icon mt-0.5 h-5 w-5 shrink-0 text-rose-500" aria-hidden="true"><use href="#i-circle-x"/></svg>আজ কী পোস্ট দেবো — এই ভাবনায় প্রতিদিন সময় নষ্ট</li>
+              <li class="flex gap-3"><svg class="icon mt-0.5 h-5 w-5 shrink-0 text-rose-500" aria-hidden="true"><use href="#i-circle-x"/></svg>ব্যস্ততায় পোস্ট দিতে ভুলে যাওয়া, পেজ চুপচাপ পড়ে থাকা</li>
+              <li class="flex gap-3"><svg class="icon mt-0.5 h-5 w-5 shrink-0 text-rose-500" aria-hidden="true"><use href="#i-circle-x"/></svg>ভুল সময়ে পোস্ট, তাই রিচ আর এনগেজমেন্ট কম</li>
+              <li class="flex gap-3"><svg class="icon mt-0.5 h-5 w-5 shrink-0 text-rose-500" aria-hidden="true"><use href="#i-circle-x"/></svg>প্রতিটি পোস্টের নিচে হাতে হাতে দাম আর ডিটেইলস কমেন্ট করা</li>
+            </ul>
+          </div>
+          <div class="reveal rounded-2xl border-2 border-indigo-200 bg-gradient-to-br from-indigo-50 to-violet-50 p-6 md:p-8">
+            <h3 class="pp-heading mb-5 text-xl">🚀 Post Pilot দিয়ে</h3>
+            <ul class="space-y-3.5 text-slate-700">
+              <li class="flex gap-3"><svg class="icon mt-0.5 h-5 w-5 shrink-0 text-emerald-500" aria-hidden="true"><use href="#i-circle-check"/></svg>একবার বসেই ৫ মিনিটে পুরো মাসের পোস্ট রেডি</li>
+              <li class="flex gap-3"><svg class="icon mt-0.5 h-5 w-5 shrink-0 text-emerald-500" aria-hidden="true"><use href="#i-circle-check"/></svg>প্রতিদিন নিয়মিত পোস্ট — আপনি ব্যস্ত থাকলেও</li>
+              <li class="flex gap-3"><svg class="icon mt-0.5 h-5 w-5 shrink-0 text-emerald-500" aria-hidden="true"><use href="#i-circle-check"/></svg>বাংলাদেশ সময় (BST) অনুযায়ী সঠিক সময়ে অটো-পাবলিশ</li>
+              <li class="flex gap-3"><svg class="icon mt-0.5 h-5 w-5 shrink-0 text-emerald-500" aria-hidden="true"><use href="#i-circle-check"/></svg>পোস্টের সাথেই অটো ফার্স্ট কমেন্ট — দাম, লিংক বা অফার</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== How it works ===== -->
+    <section id="how" class="pp-section scroll-mt-16" aria-labelledby="how-title">
+      <div class="pp-container">
+        <div class="reveal mx-auto mb-12 max-w-2xl text-center">
+          <p class="pp-eyebrow">কিভাবে কাজ করে</p>
+          <h2 id="how-title" class="pp-title">মাত্র ৪টি ধাপ, তারপর পেজ চলবে নিজে নিজে</h2>
+        </div>
+
+        <ol class="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+          <li class="pp-card reveal">
+            <span class="mb-4 flex h-10 w-10 items-center justify-center rounded-full bg-gradient-to-r from-indigo-600 to-violet-600 font-bold text-white">১</span>
+            <h3 class="pp-heading mb-2 text-lg">পেজ কানেক্ট করুন</h3>
+            <p class="leading-relaxed">Facebook দিয়ে লগইন করে যে পেজে পোস্ট দেবেন সেটি বেছে নিন। পাসওয়ার্ড লাগে না।</p>
+          </li>
+          <li class="pp-card reveal">
+            <span class="mb-4 flex h-10 w-10 items-center justify-center rounded-full bg-gradient-to-r from-indigo-600 to-violet-600 font-bold text-white">২</span>
+            <h3 class="pp-heading mb-2 text-lg">AI-কে বলুন</h3>
+            <p class="leading-relaxed">আপনার পণ্য, অফার বা কনটেন্টের বিষয় আর ভাষা চ্যাটে লিখে দিন — যেভাবে বন্ধুকে বলেন।</p>
+          </li>
+          <li class="pp-card reveal">
+            <span class="mb-4 flex h-10 w-10 items-center justify-center rounded-full bg-gradient-to-r from-indigo-600 to-violet-600 font-bold text-white">৩</span>
+            <h3 class="pp-heading mb-2 text-lg">দেখুন ও এডিট করুন</h3>
+            <p class="leading-relaxed">৩০ দিনের পোস্ট আর ফার্স্ট কমেন্ট একনজরে দেখুন। যেকোনো লেখা নিজের মতো বদলে নিন।</p>
+          </li>
+          <li class="pp-card reveal">
+            <span class="mb-4 flex h-10 w-10 items-center justify-center rounded-full bg-gradient-to-r from-indigo-600 to-violet-600 font-bold text-white">৪</span>
+            <h3 class="pp-heading mb-2 text-lg">অটো-পাইলট চালু করুন</h3>
+            <p class="leading-relaxed">এক ক্লিকে শিডিউল চালু। ঠিক সময়ে পোস্ট আর কমেন্ট নিজে থেকেই পাবলিশ হবে।</p>
+          </li>
+        </ol>
+      </div>
+    </section>
+
+    <!-- ===== Features ===== -->
+    <section id="features" class="pp-section scroll-mt-16 border-y border-slate-200 bg-white" aria-labelledby="features-title">
+      <div class="pp-container">
+        <div class="reveal mx-auto mb-12 max-w-2xl text-center">
+          <p class="pp-eyebrow">ফিচার</p>
+          <h2 id="features-title" class="pp-title">পেজ চালাতে যা যা দরকার, সব এক জায়গায়</h2>
+        </div>
+
+        <div class="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+          <article class="pp-card reveal">
+            <div class="pp-icon-badge"><svg class="icon h-5 w-5" aria-hidden="true"><use href="#i-bot"/></svg></div>
+            <h3 class="pp-heading mb-2 text-lg">AI কনটেন্ট চ্যাট</h3>
+            <p class="leading-relaxed">চ্যাটে বললেই পুরো মাসের ক্যাম্পেইন — অফার, টিপস, প্রশ্ন আর গল্প মিলিয়ে বৈচিত্র্যময় পোস্ট।</p>
+          </article>
+          <article class="pp-card reveal">
+            <div class="pp-icon-badge"><svg class="icon h-5 w-5" aria-hidden="true"><use href="#i-languages"/></svg></div>
+            <h3 class="pp-heading mb-2 text-lg">বাংলা, বাংলিশ ও ইংরেজি</h3>
+            <p class="leading-relaxed">আপনার অডিয়েন্স যে ভাষায় পড়ে, সেই ভাষাতেই লেখা — স্বাভাবিক আর প্রাণবন্ত টোনে।</p>
+          </article>
+          <article class="pp-card reveal">
+            <div class="pp-icon-badge"><svg class="icon h-5 w-5" aria-hidden="true"><use href="#i-calendar-clock"/></svg></div>
+            <h3 class="pp-heading mb-2 text-lg">BST অনুযায়ী অটো-শিডিউল</h3>
+            <p class="leading-relaxed">বাংলাদেশ সময় ধরে সেরা স্লটে পোস্ট সাজানো থাকে। আপনাকে আর অ্যালার্ম দিয়ে বসে থাকতে হবে না।</p>
+          </article>
+          <article class="pp-card reveal">
+            <div class="pp-icon-badge"><svg class="icon h-5 w-5" aria-hidden="true"><use href="#i-message-circle"/></svg></div>
+            <h3 class="pp-heading mb-2 text-lg">অটো ফার্স্ট কমেন্ট</h3>
+            <p class="leading-relaxed">পোস্ট পাবলিশের সাথে সাথেই প্রথম কমেন্টে দাম, সাইজ বা অর্ডারের নির্দেশনা চলে যায়।</p>
+          </article>
+          <article class="pp-card reveal">
+            <div class="pp-icon-badge"><svg class="icon h-5 w-5" aria-hidden="true"><use href="#i-layout-grid"/></svg></div>
+            <h3 class="pp-heading mb-2 text-lg">কনটেন্ট ক্যালেন্ডার</h3>
+            <p class="leading-relaxed">কোন দিন কী পোস্ট যাচ্ছে, পুরো মাস একনজরে। দরকার হলে যেকোনো পোস্ট সরিয়ে বা বদলে নিন।</p>
+          </article>
+          <article class="pp-card reveal">
+            <div class="pp-icon-badge"><svg class="icon h-5 w-5" aria-hidden="true"><use href="#i-shield-check"/></svg></div>
+            <h3 class="pp-heading mb-2 text-lg">অফিশিয়াল Meta API</h3>
+            <p class="leading-relaxed">Facebook-এর অফিশিয়াল পদ্ধতিতে কানেক্ট — আপনার পাসওয়ার্ড আমরা কখনো দেখি না বা চাই না।</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== FAQ ===== -->
+    <section id="faq" class="pp-section scroll-mt-16" aria-labelledby="faq-title">
+      <div class="pp-container max-w-3xl">
+        <div class="reveal mb-10 text-center">
+          <p class="pp-eyebrow">FAQ</p>
+          <h2 id="faq-title" class="pp-title">সাধারণ কিছু প্রশ্ন</h2>
+        </div>
+
+        <div class="space-y-3">
+          <details class="pp-faq reveal">
+            <summary>Post Pilot কি ফ্রিতে ব্যবহার করা যায়?</summary>
+            <p class="pb-5 leading-relaxed">হ্যাঁ, ফ্রিতেই শুরু করতে পারবেন — কোনো ক্রেডিট কার্ড লাগবে না। প্ল্যান ও সুবিধার বিস্তারিত সাইন আপ করার পর অ্যাপের ভেতরেই দেখতে পাবেন।</p>
+          </details>
+          <details class="pp-faq reveal">
+            <summary>আমার Facebook পাসওয়ার্ড কি দিতে হবে?</summary>
+            <p class="pb-5 leading-relaxed">না। Post Pilot অফিশিয়াল Facebook Login ও Meta API ব্যবহার করে। আপনি শুধু অনুমতি দেন কোন পেজে পোস্ট করা যাবে — পাসওয়ার্ড কখনোই আমাদের কাছে আসে না। চাইলে যেকোনো সময় Facebook সেটিংস থেকে অনুমতি তুলে নিতে পারবেন।</p>
+          </details>
+          <details class="pp-faq reveal">
+            <summary>কোন কোন ভাষায় পোস্ট লেখা যায়?</summary>
+            <p class="pb-5 leading-relaxed">বাংলা, বাংলিশ (ইংরেজি অক্ষরে বাংলা) এবং ইংরেজি — তিন ভাষাতেই। চ্যাটে শুধু বলে দিন কোন ভাষায় চান।</p>
+          </details>
+          <details class="pp-faq reveal">
+            <summary>পাবলিশ হওয়ার আগে কি পোস্ট এডিট করা যাবে?</summary>
+            <p class="pb-5 leading-relaxed">অবশ্যই। শিডিউল চালুর আগে ও পরে যেকোনো পোস্ট বা ফার্স্ট কমেন্ট এডিট, সময় পরিবর্তন বা বাদ দিতে পারবেন।</p>
+          </details>
+          <details class="pp-faq reveal">
+            <summary>পোস্ট কোন সময়ে পাবলিশ হয়?</summary>
+            <p class="pb-5 leading-relaxed">সব শিডিউল বাংলাদেশ সময় (BST) অনুযায়ী। Post Pilot ভালো সময় সাজেস্ট করে, তবে আপনি চাইলে নিজের পছন্দের সময় সেট করতে পারবেন।</p>
+          </details>
+          <details class="pp-faq reveal">
+            <summary>আমার ডেটা কীভাবে মুছে ফেলবো?</summary>
+            <p class="pb-5 leading-relaxed">যেকোনো সময় আপনার ডেটা মুছে ফেলার অনুরোধ করতে পারেন। ধাপগুলো দেখুন আমাদের <a href="/data-deletion/" class="font-semibold text-indigo-600 underline underline-offset-2">ডেটা ডিলিট পেজে</a>। আরও জানতে পড়ুন <a href="/privacy/" class="font-semibold text-indigo-600 underline underline-offset-2">প্রাইভেসি পলিসি</a>।</p>
+          </details>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== Final CTA ===== -->
+    <section class="pb-16 md:pb-24" aria-labelledby="cta-title">
+      <div class="pp-container">
+        <div class="reveal relative overflow-hidden rounded-3xl bg-gradient-to-br from-indigo-600 to-violet-600 px-6 py-12 text-center text-white md:px-12 md:py-16">
+          <div class="pointer-events-none absolute -right-16 -top-16 h-56 w-56 rounded-full bg-white/10 blur-2xl" aria-hidden="true"></div>
+          <h2 id="cta-title" class="relative font-pp-heading text-3xl font-bold leading-snug md:text-4xl">আজই আপনার পেজকে অটো-পাইলটে দিন</h2>
+          <p class="relative mx-auto mt-4 max-w-xl text-lg text-indigo-100">৫ মিনিট সময় দিন, পরের ৩০ দিনের পোস্টের চিন্তা আমাদের।</p>
+          <a href="https://postpilot.rupantorsoft.com/signup" class="pp-btn relative mt-8 bg-white px-8 py-4 text-lg text-indigo-700 shadow-lg hover:-translate-y-px hover:bg-indigo-50">
+            Post Pilot ফ্রি শুরু করুন
+            <svg class="icon h-5 w-5" aria-hidden="true"><use href="#i-arrow-right"/></svg>
+          </a>
+          <p class="relative mt-4 text-sm text-indigo-100">ক্রেডিট কার্ড লাগবে না • অফিশিয়াল Meta API</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ===== Footer ===== -->
+  <footer class="border-t border-slate-200 bg-white py-10">
+    <div class="pp-container flex flex-col items-center gap-5 text-center md:flex-row md:justify-between md:text-left">
+      <p class="text-sm">
+        <span class="font-semibold text-slate-900">Post Pilot</span> —
+        <a href="/" class="font-medium text-indigo-600 hover:underline">Rupantorsoft</a>-এর একটি প্রোডাক্ট
+      </p>
+      <ul class="flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-sm font-medium">
+        <li><a href="/privacy/" class="hover:text-indigo-600">প্রাইভেসি পলিসি</a></li>
+        <li><a href="/data-deletion/" class="hover:text-indigo-600">ডেটা ডিলিট</a></li>
+        <li><a href="https://postpilot.rupantorsoft.com/login" class="hover:text-indigo-600">লগইন</a></li>
+      </ul>
+      <p class="text-sm text-slate-500">&copy; <span data-year>২০২৬</span> Rupantorsoft</p>
+    </div>
+  </footer>
+
+  <!-- ===== Sticky mobile CTA ===== -->
+  <div class="fixed inset-x-0 bottom-0 z-40 translate-y-full border-t border-slate-200 bg-white/95 px-4 py-3 backdrop-blur transition-transform duration-300 lg:hidden" data-sticky-cta inert>
+    <div class="mx-auto flex max-w-md items-center gap-3">
+      <p class="min-w-0 flex-1 text-sm leading-snug">
+        <span class="block font-semibold text-slate-900">৩০ দিনের পোস্ট, ৫ মিনিটে</span>
+        <span class="text-slate-500">কার্ড লাগবে না</span>
+      </p>
+      <a href="https://postpilot.rupantorsoft.com/signup" class="pp-btn-primary shrink-0 px-5 py-3 text-sm">ফ্রি শুরু করুন</a>
+    </div>
+  </div>
+</body>
+</html>

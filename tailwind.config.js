@@ -1,11 +1,20 @@
 /** @type {import('tailwindcss').Config} */
 module.exports = {
-  content: ['./index.html', './assets/js/**/*.js'],
+  content: [
+    './index.html',
+    './post-pilot/**/*.html',
+    './privacy/**/*.html',
+    './data-deletion/**/*.html',
+    './assets/js/**/*.js',
+  ],
   theme: {
     extend: {
       fontFamily: {
         sans: ['"Hind Siliguri"', 'system-ui', 'sans-serif'],
         display: ['"Space Grotesk"', '"Hind Siliguri"', 'sans-serif'],
+        // Post Pilot: Latin text and digits use Plus Jakarta Sans; Bengali falls through.
+        pp: ['"Plus Jakarta Sans"', '"Noto Sans Bengali"', 'system-ui', 'sans-serif'],
+        'pp-heading': ['"Plus Jakarta Sans"', '"Hind Siliguri"', '"Noto Sans Bengali"', 'sans-serif'],
       },
       colors: {
         ink: { 950: '#060b18', 900: '#0a1224', 800: '#111b33', 700: '#1b2847' },
