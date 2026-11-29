@@ -5,17 +5,32 @@ Source for [rupantorsoft.com](https://rupantorsoft.com), served by GitHub Pages 
 ## Structure
 
 ```
-index.html              Page markup (includes the SVG icon sprite)
+index.html                          Agency homepage (dark theme)
+saas/index.html                     /saas — software hub
+saas/postpilot/index.html           /saas/postpilot — Post Pilot product page
+saas/postpilot/signup/index.html    /saas/postpilot/signup — live Supabase signup
+privacy/index.html                  /privacy — bilingual privacy policy (Meta App Review)
+data-deletion/index.html            /data-deletion — bilingual data deletion instructions
 assets/css/styles.css   Built stylesheet — generated, do not edit by hand
-assets/js/main.js       Header, mobile menu, scroll reveal, contact form
+assets/js/main.js       Header, navbar dropdown, mobile menu, scroll reveal, contact form
+assets/js/postpilot-demo.js   Interactive Studio demo on /saas/postpilot
+assets/js/signup.js     Supabase signup (ES module, loads supabase-js from esm.sh)
+assets/img/icons.svg    Shared SVG icon sprite
 assets/img/             Optimised logo and favicon images
 src/styles.css          Stylesheet source (Tailwind + custom components)
 tailwind.config.js      Brand colours and fonts
 rupantorsoft_logo.png   Full-size logo (used for social sharing previews)
 ```
 
-The site has no runtime JavaScript dependencies. Fonts come from Google Fonts;
-the contact form posts to Formspree.
+Pages use GitHub Pages clean URLs (`saas/postpilot/index.html` is served at
+`/saas/postpilot`) and root-relative paths (`/assets/...`) so nested routes
+load every asset. The navbar markup is repeated in each page; keep the copies
+in sync when you change it.
+
+Fonts come from Google Fonts; the contact form posts to Formspree. The only
+runtime dependency is `@supabase/supabase-js`, loaded from esm.sh by the
+signup page. Its publishable key is meant for browsers; never commit a
+secret or `service_role` key.
 
 ## Making changes
 
@@ -26,9 +41,13 @@ npm install
 npm run dev     # rebuilds assets/css/styles.css on every save
 ```
 
-Open `index.html` in a browser to preview.
+Preview with a local server (root-relative paths don't work from `file://`):
 
-Whenever you change classes in `index.html` / `assets/js/main.js` or edit
+```bash
+python3 -m http.server 8000   # then open http://localhost:8000/
+```
+
+Whenever you change classes in any page's HTML or `assets/js/*.js`, or edit
 `src/styles.css`, rebuild and commit the CSS:
 
 ```bash
@@ -40,7 +59,7 @@ is out of date.
 
 ## Icons
 
-Icons are inline SVG `<symbol>`s at the top of `index.html`, used as
-`<svg class="icon h-5 w-5"><use href="#i-name"/></svg>`. Interface icons come
+Icons are SVG `<symbol>`s in `assets/img/icons.svg`, used as
+`<svg class="icon h-5 w-5"><use href="/assets/img/icons.svg#i-name"/></svg>`. Interface icons come
 from [Lucide](https://lucide.dev) 1.60.0 (ISC licence). To add one, copy the
 inner paths from the icon's SVG into a new `<symbol>`.

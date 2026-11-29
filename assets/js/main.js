@@ -2,6 +2,7 @@
  * Rupantorsoft site behaviour.
  * - Sticky header background on scroll
  * - Mobile navigation toggle
+ * - "আমাদের সফটওয়্যার" navbar dropdown (hover on desktop, tap on touch)
  * - Scroll-reveal animations
  * - Contact form submission via Formspree
  * - Copyright year in Bengali digits
@@ -25,7 +26,11 @@
     const header = document.querySelector('[data-header]');
     if (!header) return;
 
-    const SCROLLED = ['bg-ink-950/80', 'backdrop-blur-lg', 'border-b', 'border-white/10'];
+    // Dark (homepage) header gains a background on scroll; light header gains a shadow.
+    const SCROLLED =
+      header.dataset.header === 'light'
+        ? ['shadow-md', 'shadow-slate-900/5']
+        : ['bg-ink-950/80', 'backdrop-blur-lg', 'border-b', 'border-white/10'];
     const update = () => {
       const scrolled = window.scrollY > 10;
       SCROLLED.forEach((cls) => header.classList.toggle(cls, scrolled));
@@ -59,7 +64,47 @@
         button.focus();
       }
     });
-    window.matchMedia('(min-width: 768px)').addEventListener('change', (e) => e.matches && setOpen(false));
+    // Close the mobile menu once the desktop navbar takes over (md on the homepage, lg on SaaS pages).
+    const breakpoint = button.dataset.menuBreakpoint || '768px';
+    window.matchMedia(`(min-width: ${breakpoint})`).addEventListener('change', (e) => e.matches && setOpen(false));
+  }
+
+  function initDropdowns() {
+    const dropdowns = document.querySelectorAll('[data-dropdown]');
+    if (!dropdowns.length) return;
+
+    const setOpen = (dropdown, open) => {
+      dropdown.classList.toggle('is-open', open);
+      dropdown.querySelector('[data-dropdown-toggle]')?.setAttribute('aria-expanded', String(open));
+    };
+    const closeAll = (except) =>
+      dropdowns.forEach((dropdown) => dropdown !== except && setOpen(dropdown, false));
+
+    dropdowns.forEach((dropdown) => {
+      const toggle = dropdown.querySelector('[data-dropdown-toggle]');
+      toggle?.addEventListener('click', (event) => {
+        event.stopPropagation();
+        const open = !dropdown.classList.contains('is-open');
+        closeAll(dropdown);
+        setOpen(dropdown, open);
+      });
+      // Close when keyboard focus leaves the dropdown.
+      dropdown.addEventListener('focusout', (event) => {
+        if (!dropdown.contains(event.relatedTarget)) setOpen(dropdown, false);
+      });
+    });
+
+    document.addEventListener('click', (event) => {
+      if (!event.target.closest('[data-dropdown]')) closeAll();
+    });
+    document.addEventListener('keydown', (event) => {
+      if (event.key !== 'Escape') return;
+      dropdowns.forEach((dropdown) => {
+        if (!dropdown.classList.contains('is-open')) return;
+        setOpen(dropdown, false);
+        dropdown.querySelector('[data-dropdown-toggle]')?.focus();
+      });
+    });
   }
 
   function initReveal() {
@@ -122,12 +167,15 @@
   }
 
   function initYear() {
-    const year = document.querySelector('[data-year]');
-    if (year) year.textContent = toBengaliDigits(new Date().getFullYear());
+    const year = toBengaliDigits(new Date().getFullYear());
+    document.querySelectorAll('[data-year]').forEach((el) => {
+      el.textContent = year;
+    });
   }
 
   initHeader();
   initMobileMenu();
+  initDropdowns();
   initReveal();
   initContactForm();
   initYear();
