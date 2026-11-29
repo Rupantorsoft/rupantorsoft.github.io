@@ -13,7 +13,7 @@
 const SUPABASE_URL = 'https://byekvckxvsqsxpsiefzl.supabase.co';
 const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_VwRu4JqHhKPxVYHYRCfQpA_146IWT-e';
 const APP_CALLBACK_URL = 'https://postpilot.rupantorsoft.com/auth/callback';
-const APP_LOGIN_URL = 'https://postpilot.rupantorsoft.com/login';
+const APP_LOGIN_URL = '/saas/postpilot/login/';
 const SUPABASE_JS_URL = 'https://esm.sh/@supabase/supabase-js@2';
 
 const MIN_PASSWORD = 6;
