@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>ডেটা মুছে ফেলার নির্দেশনা / Data Deletion Instructions — Rupantorsoft</title>
   <meta name="description" content="Post Pilot ও Rupantorsoft থেকে আপনার ডেটা কীভাবে মুছে ফেলবেন। How to delete your data from Post Pilot and Rupantorsoft, including data received from Facebook.">
-  <meta name="theme-color" content="#F8FAFC">
+  <meta name="theme-color" content="#060b18">
   <link rel="canonical" href="https://rupantorsoft.com/data-deletion">
 
   <!-- Social sharing -->
@@ -22,10 +22,10 @@
   <link rel="icon" type="image/png" sizes="32x32" href="/assets/img/favicon-32.png">
   <link rel="apple-touch-icon" href="/assets/img/apple-touch-icon.png">
 
-  <!-- Fonts: Hind Siliguri (headings), Noto Sans Bengali (body), Plus Jakarta Sans (English terms & numbers) -->
+  <!-- Fonts (same as the homepage) -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@500;600;700&family=Noto+Sans+Bengali:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Space+Grotesk:wght@500;700&display=swap">
 
   <!-- Styles: built from src/styles.css with `npm run build` -->
   <link rel="stylesheet" href="/assets/css/styles.css">
@@ -33,79 +33,76 @@
   <script src="/assets/js/main.js" defer></script>
 </head>
 
-<body class="theme-light">
-  <a href="#main" class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[60] focus:rounded-lg focus:bg-indigo-600 focus:px-4 focus:py-2 focus:font-semibold focus:text-white">মূল অংশে যান</a>
+<body>
+  <a href="#main" class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[60] focus:rounded-lg focus:bg-brand-400 focus:px-4 focus:py-2 focus:font-semibold focus:text-ink-950">মূল অংশে যান</a>
 
-  <!-- ===== Header (shared navbar, light variant) ===== -->
-  <header class="sticky top-0 z-50 border-b border-slate-200/80 bg-white/85 backdrop-blur-lg transition-shadow duration-300" data-header="light">
-    <nav class="container-page flex items-center justify-between gap-4 py-3" aria-label="প্রধান নেভিগেশন">
-      <a href="/" class="flex shrink-0 items-center gap-2.5" aria-label="Rupantorsoft — হোম">
-        <span class="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-slate-900"><img src="/assets/img/logo-96.webp" alt="" width="28" height="28" class="h-7 w-7"></span>
-        <span class="font-head text-lg font-extrabold tracking-tight text-slate-900">Rupantor<span class="text-indigo-600">soft</span></span>
+  <!-- ===== Header (shared navbar, same as the homepage) ===== -->
+  <header class="fixed inset-x-0 top-0 z-50 transition-colors duration-300" data-header>
+    <nav class="container-page flex items-center justify-between py-4" aria-label="প্রধান নেভিগেশন">
+      <a href="/" class="flex shrink-0 items-center gap-3" aria-label="Rupantorsoft — হোম">
+        <img src="/assets/img/logo-96.webp" alt="" width="40" height="40" class="h-10 w-10">
+        <span class="font-display text-xl font-bold tracking-tight text-white">Rupantor<span class="text-brand-400">soft</span></span>
       </a>
 
-      <ul class="hidden items-center gap-6 text-[15px] font-medium lg:flex">
+      <ul class="hidden items-center gap-7 text-sm font-medium md:flex">
         <li class="relative" data-dropdown>
-          <button type="button" class="nav-link-light inline-flex items-center gap-1" aria-expanded="false" aria-controls="nav-software-menu" data-dropdown-toggle>
+          <button type="button" class="nav-link inline-flex items-center gap-1" aria-expanded="false" aria-controls="nav-software-menu" data-dropdown-toggle>
             আমাদের সফটওয়্যার
             <svg class="icon h-4 w-4 transition-transform" aria-hidden="true"><use href="/assets/img/icons.svg#i-chevron-down"/></svg>
           </button>
           <div id="nav-software-menu" class="dropdown-panel">
-            <div class="w-80 rounded-2xl border border-slate-200 bg-white p-2 text-left shadow-xl shadow-slate-900/10">
-              <a href="/saas/postpilot" class="flex gap-3 rounded-xl p-3 transition hover:bg-slate-50">
-                <span class="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-indigo-600 to-violet-600 text-white"><svg class="icon h-5 w-5" aria-hidden="true"><use href="/assets/img/icons.svg#i-bot"/></svg></span>
+            <div class="dropdown-card">
+              <a href="/saas/postpilot" class="flex gap-3 rounded-xl p-3 transition hover:bg-white/5">
+                <span class="icon-tile h-10 w-10"><svg class="icon h-5 w-5" aria-hidden="true"><use href="/assets/img/icons.svg#i-bot"/></svg></span>
                 <span>
-                  <span class="flex items-center gap-2 font-head text-base font-bold text-slate-900">Post Pilot <span class="pill-live">বেটা লাইভ</span></span>
-                  <span class="mt-0.5 block font-bn text-sm text-slate-500">Facebook পেজ অটো-পাইলট (AI)</span>
+                  <span class="flex items-center gap-2 font-display text-base font-bold text-white">Post Pilot <span class="pill-live">বেটা লাইভ</span></span>
+                  <span class="mt-0.5 block text-sm text-slate-400">Facebook পেজ অটো-পাইলট (AI)</span>
                 </span>
               </a>
-              <a href="/saas" class="mt-1 block rounded-xl border-t border-slate-100 px-3 py-2.5 font-bn text-sm font-semibold text-indigo-600 transition hover:bg-slate-50">সব সফটওয়্যার দেখুন →</a>
+              <a href="/saas" class="mt-1 block rounded-xl border-t border-white/5 px-3 py-2.5 text-sm font-semibold text-brand-300 transition hover:bg-white/5">সব সফটওয়্যার দেখুন →</a>
             </div>
           </div>
         </li>
-        <li><a href="/#services" class="nav-link-light">সেবাসমূহ</a></li>
-        <li><a href="/#process" class="nav-link-light">কাজের ধাপ</a></li>
-        <li><a href="/#why-us" class="nav-link-light">কেন আমরা</a></li>
+        <li><a href="/#services" class="nav-link">সেবাসমূহ</a></li>
+        <li><a href="/#process" class="nav-link">কাজের ধাপ</a></li>
+        <li><a href="/#why-us" class="nav-link">কেন আমরা</a></li>
+        <li><a href="/#contact" class="btn-primary px-5 py-2.5">ফ্রি পরামর্শ নিন</a></li>
       </ul>
 
-      <div class="hidden lg:block">
-        <a href="/#contact" class="btn-cta px-5 py-2.5 text-sm">ফ্রি পরামর্শ নিন</a>
-      </div>
-
-      <button type="button" class="rounded-lg p-2 text-slate-700 lg:hidden" aria-label="মেনু খুলুন" aria-expanded="false" aria-controls="mobile-menu" data-menu-toggle data-menu-breakpoint="1024px">
+      <button type="button" class="rounded-lg p-2 text-white md:hidden" aria-label="মেনু খুলুন" aria-expanded="false" aria-controls="mobile-menu" data-menu-toggle>
         <svg class="icon h-6 w-6" aria-hidden="true" data-icon-open><use href="/assets/img/icons.svg#i-menu"/></svg>
         <svg class="icon hidden h-6 w-6" aria-hidden="true" data-icon-close><use href="/assets/img/icons.svg#i-x"/></svg>
       </button>
     </nav>
 
-    <div id="mobile-menu" class="border-t border-slate-200 bg-white lg:hidden" hidden>
-      <ul class="container-page flex flex-col gap-1 py-4 font-bn text-base text-slate-700">
-        <li class="px-3 pb-1 text-xs font-semibold tracking-wide text-slate-400">আমাদের সফটওয়্যার</li>
+    <div id="mobile-menu" class="border-t border-white/10 bg-ink-900/95 backdrop-blur-lg md:hidden" hidden>
+      <ul class="container-page flex flex-col gap-1 py-4 text-base">
+        <li class="px-3 pb-1 pt-1 text-xs font-semibold uppercase tracking-wider text-slate-500">আমাদের সফটওয়্যার</li>
         <li>
-          <a href="/saas/postpilot" class="flex items-center gap-3 rounded-xl px-3 py-2 hover:bg-slate-50">
-            <span class="inline-flex h-9 w-9 items-center justify-center rounded-lg bg-gradient-to-br from-indigo-600 to-violet-600 text-white"><svg class="icon h-4 w-4" aria-hidden="true"><use href="/assets/img/icons.svg#i-bot"/></svg></span>
-            <span><span class="flex items-center gap-2 font-head font-bold text-slate-900">Post Pilot <span class="pill-live">বেটা লাইভ</span></span><span class="block text-sm text-slate-500">Facebook পেজ অটো-পাইলট (AI)</span></span>
+          <a href="/saas/postpilot" class="flex items-center gap-3 rounded-lg px-3 py-2 hover:bg-white/5">
+            <span class="icon-tile h-9 w-9 rounded-lg"><svg class="icon h-4 w-4" aria-hidden="true"><use href="/assets/img/icons.svg#i-bot"/></svg></span>
+            <span><span class="flex items-center gap-2 font-semibold text-white">Post Pilot <span class="pill-live">বেটা লাইভ</span></span><span class="block text-sm text-slate-400">Facebook পেজ অটো-পাইলট (AI)</span></span>
           </a>
         </li>
-        <li><a href="/saas" class="block rounded-xl px-3 py-2 text-sm font-semibold text-indigo-600 hover:bg-slate-50">সব সফটওয়্যার দেখুন →</a></li>
-        <li class="my-2 border-t border-slate-100"></li>
-        <li><a href="/#services" class="block rounded-xl px-3 py-2 hover:bg-slate-50">সেবাসমূহ</a></li>
-        <li><a href="/#process" class="block rounded-xl px-3 py-2 hover:bg-slate-50">কাজের ধাপ</a></li>
-        <li><a href="/#why-us" class="block rounded-xl px-3 py-2 hover:bg-slate-50">কেন আমরা</a></li>
-        <li class="pt-3"><a href="/#contact" class="btn-cta w-full px-5 py-3">ফ্রি পরামর্শ নিন</a></li>
+        <li><a href="/saas" class="block rounded-lg px-3 py-2 text-sm font-semibold text-brand-300 hover:bg-white/5">সব সফটওয়্যার দেখুন →</a></li>
+        <li class="my-2 border-t border-white/10"></li>
+        <li><a href="/#services" class="block rounded-lg px-3 py-2 hover:bg-white/5">সেবাসমূহ</a></li>
+        <li><a href="/#process" class="block rounded-lg px-3 py-2 hover:bg-white/5">কাজের ধাপ</a></li>
+        <li><a href="/#why-us" class="block rounded-lg px-3 py-2 hover:bg-white/5">কেন আমরা</a></li>
+        <li class="pt-2"><a href="/#contact" class="btn-primary w-full px-5 py-3">ফ্রি পরামর্শ নিন</a></li>
       </ul>
     </div>
   </header>
 
-  <main id="main" class="py-12 md:py-16">
+  <main id="main" class="pb-16 pt-28 md:pb-20 md:pt-32">
     <div class="container-page max-w-3xl">
       <header class="mb-8">
         <p class="eyebrow-light">Rupantorsoft · Post Pilot</p>
-        <h1 class="text-3xl font-bold md:text-4xl">ডেটা মুছে ফেলার নির্দেশনা <span class="text-slate-400">/</span> <span lang="en">Data Deletion Instructions</span></h1>
-        <p class="mt-3 text-sm text-slate-500">কার্যকর / Effective: ২৯ নভেম্বর ২০২৬ · <span lang="en">November 29, 2026</span></p>
-        <nav class="mt-6 inline-flex rounded-xl border border-slate-200 bg-white p-1 text-sm font-semibold" aria-label="ভাষা / Language">
-          <a href="#bn" class="rounded-lg px-4 py-2 text-slate-700 hover:bg-slate-50">বাংলা</a>
-          <a href="#en" class="rounded-lg px-4 py-2 text-slate-700 hover:bg-slate-50" lang="en">English</a>
+        <h1 class="text-3xl font-bold md:text-4xl">ডেটা মুছে ফেলার নির্দেশনা <span class="text-slate-300">/</span> <span lang="en">Data Deletion Instructions</span></h1>
+        <p class="mt-3 text-sm text-slate-400">কার্যকর / Effective: ২৯ নভেম্বর ২০২৬ · <span lang="en">November 29, 2026</span></p>
+        <nav class="mt-6 inline-flex rounded-xl border border-white/10 bg-white/5 p-1 text-sm font-semibold" aria-label="ভাষা / Language">
+          <a href="#bn" class="rounded-lg px-4 py-2 text-slate-200 hover:bg-white/10">বাংলা</a>
+          <a href="#en" class="rounded-lg px-4 py-2 text-slate-200 hover:bg-white/10" lang="en">English</a>
         </nav>
       </header>
 
@@ -181,47 +178,25 @@
         <p><a href="mailto:privacy@rupantorsoft.com">privacy@rupantorsoft.com</a> · <a href="/privacy">Privacy Policy</a></p>
       </article>
 
-      <p class="mt-8 text-center text-sm text-slate-500">বাংলা ও ইংরেজি সংস্করণে কোনো অমিল হলে ইংরেজি সংস্করণ প্রাধান্য পাবে। · <span lang="en">If the Bangla and English versions differ, the English version prevails.</span></p>
+      <p class="mt-8 text-center text-sm text-slate-400">বাংলা ও ইংরেজি সংস্করণে কোনো অমিল হলে ইংরেজি সংস্করণ প্রাধান্য পাবে। · <span lang="en">If the Bangla and English versions differ, the English version prevails.</span></p>
     </div>
   </main>
 
   <!-- ===== Footer ===== -->
-  <footer class="border-t border-slate-200 bg-white">
-    <div class="container-page grid gap-10 py-12 md:grid-cols-[1.4fr_1fr_1fr_1fr]">
-      <div>
-        <a href="/" class="flex shrink-0 items-center gap-2.5" aria-label="Rupantorsoft — হোম">
-        <span class="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-slate-900"><img src="/assets/img/logo-96.webp" alt="" width="28" height="28" class="h-7 w-7"></span>
-        <span class="font-head text-lg font-extrabold tracking-tight text-slate-900">Rupantor<span class="text-indigo-600">soft</span></span>
-      </a>
-        <p class="mt-4 max-w-xs text-sm leading-7 text-slate-500">ভাবনাকে বাস্তবে রূপ দিন — বাংলাদেশের ব্যবসার জন্য সফটওয়্যার, অ্যাপ ও অটোমেশন।</p>
-        <ul class="mt-5 flex items-center gap-2" aria-label="সোশ্যাল মিডিয়া"><li><a href="https://facebook.com/RupantorSoft" target="_blank" rel="noopener noreferrer" aria-label="Facebook" class="block rounded-full border border-slate-200 p-2.5 text-slate-500 transition hover:border-indigo-300 hover:text-indigo-600"><svg class="icon h-5 w-5" aria-hidden="true"><use href="/assets/img/icons.svg#i-facebook"/></svg></a></li><li><a href="https://linkedin.com/company/rupantorsoft" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn" class="block rounded-full border border-slate-200 p-2.5 text-slate-500 transition hover:border-indigo-300 hover:text-indigo-600"><svg class="icon h-5 w-5" aria-hidden="true"><use href="/assets/img/icons.svg#i-linkedin"/></svg></a></li><li><a href="https://github.com/Rupantorsoft" target="_blank" rel="noopener noreferrer" aria-label="GitHub" class="block rounded-full border border-slate-200 p-2.5 text-slate-500 transition hover:border-indigo-300 hover:text-indigo-600"><svg class="icon h-5 w-5" aria-hidden="true"><use href="/assets/img/icons.svg#i-github"/></svg></a></li></ul>
-      </div>
-      <div>
-        <p class="mb-3 font-head text-sm font-bold text-slate-900">সফটওয়্যার</p>
-        <ul class="space-y-2 text-sm">
-          <li><a href="/saas/postpilot" class="nav-link-light">Post Pilot</a></li>
-          <li><a href="/saas/postpilot/signup" class="nav-link-light">ফ্রি অ্যাকাউন্ট খুলুন</a></li>
-          <li><a href="/saas" class="nav-link-light">সব সফটওয়্যার</a></li>
+  <footer class="border-t border-white/5 py-12">
+    <div class="container-page flex flex-col items-center justify-between gap-6 md:flex-row">
+      <a href="/" class="font-display text-xl font-bold text-white">Rupantor<span class="text-brand-400">soft</span></a>
+
+      <ul class="flex items-center gap-3" aria-label="সোশ্যাল মিডিয়া"><li><a href="https://facebook.com/RupantorSoft" target="_blank" rel="noopener noreferrer" aria-label="Facebook" class="social-link block"><svg class="icon h-5 w-5" aria-hidden="true"><use href="/assets/img/icons.svg#i-facebook"/></svg></a></li><li><a href="https://linkedin.com/company/rupantorsoft" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn" class="social-link block"><svg class="icon h-5 w-5" aria-hidden="true"><use href="/assets/img/icons.svg#i-linkedin"/></svg></a></li><li><a href="https://github.com/Rupantorsoft" target="_blank" rel="noopener noreferrer" aria-label="GitHub" class="social-link block"><svg class="icon h-5 w-5" aria-hidden="true"><use href="/assets/img/icons.svg#i-github"/></svg></a></li></ul>
+
+      <div class="flex flex-col items-center gap-2 md:items-end">
+        <ul class="flex flex-wrap justify-center gap-x-5 gap-y-1 text-sm text-slate-400">
+          <li><a href="/saas" class="nav-link">আমাদের সফটওয়্যার</a></li>
+          <li><a href="/privacy" class="nav-link">প্রাইভেসি পলিসি</a></li>
+          <li><a href="/data-deletion" class="nav-link">ডেটা মুছে ফেলা</a></li>
         </ul>
+        <p class="text-sm text-slate-500">&copy; <span data-year>২০২৬</span> Rupantorsoft. সর্বস্বত্ব সংরক্ষিত।</p>
       </div>
-      <div>
-        <p class="mb-3 font-head text-sm font-bold text-slate-900">Rupantorsoft</p>
-        <ul class="space-y-2 text-sm">
-          <li><a href="/#services" class="nav-link-light">সেবাসমূহ</a></li>
-          <li><a href="/#process" class="nav-link-light">কাজের ধাপ</a></li>
-          <li><a href="/#contact" class="nav-link-light">যোগাযোগ</a></li>
-        </ul>
-      </div>
-      <div>
-        <p class="mb-3 font-head text-sm font-bold text-slate-900">আইনি তথ্য</p>
-        <ul class="space-y-2 text-sm">
-          <li><a href="/privacy" class="nav-link-light">প্রাইভেসি পলিসি</a></li>
-          <li><a href="/data-deletion" class="nav-link-light">ডেটা মুছে ফেলা</a></li>
-        </ul>
-      </div>
-    </div>
-    <div class="border-t border-slate-100">
-      <p class="container-page py-5 text-center text-sm text-slate-400">&copy; <span data-year>২০২৬</span> Rupantorsoft. সর্বস্বত্ব সংরক্ষিত।</p>
     </div>
   </footer>
 </body>

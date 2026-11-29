@@ -112,7 +112,7 @@
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const GREETING = els.messages.firstElementChild?.cloneNode(true);
   const BUBBLE_USER =
-    'ml-auto w-fit max-w-[90%] rounded-2xl rounded-br-md bg-gradient-to-r from-indigo-600 to-violet-600 px-4 py-2.5 text-white';
+    'ml-auto w-fit max-w-[90%] rounded-2xl rounded-br-md bg-brand-400 px-4 py-2.5 font-medium text-ink-950';
   const BUBBLE_AI = 'w-fit max-w-[90%] rounded-2xl rounded-bl-md bg-white/10 px-4 py-2.5 text-slate-200';
   const AVATAR_GRADIENTS = Object.values(SCENARIOS).flatMap((s) => s.avatar);
   const IMAGE_GRADIENTS = Object.values(SCENARIOS).flatMap((s) => s.image);
@@ -167,7 +167,7 @@
     els.perDay.textContent = String(s.perDay);
     els.lang.textContent = s.lang;
     els.dots.forEach((dots) => {
-      dots.innerHTML = '<span class="h-1.5 w-1.5 rounded-full bg-violet-400"></span>'.repeat(s.perDay);
+      dots.innerHTML = '<span class="h-1.5 w-1.5 rounded-full bg-brand-400"></span>'.repeat(s.perDay);
     });
     els.slots.replaceChildren(
       ...s.slots.map(([day, time, title]) => {
