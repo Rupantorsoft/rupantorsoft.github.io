@@ -1,11 +1,12 @@
 /**
  * Post Pilot login (/saas/postpilot/login/).
  *
- * Signs in with Supabase Auth from the browser and shows a success message
- * on this page. Google sign-in and email confirmation links come back here
- * with the result in the URL fragment, which is read and then removed.
- *
- * Nothing is stored on rupantorsoft.com. The publishable key is safe in
+ * Signs in with Supabase Auth from the browser, keeps the session in this
+ * site's localStorage and opens the dashboard (/saas/postpilot/dashboard/).
+ * Google sign-in and email confirmation links come back here with the
+ * session in the URL fragment; supabase-js reads it and removes it.
+ * Someone who is already signed in goes straight to the dashboard.
+ * The publishable key is safe in
  * client code; never put a secret or service_role key in this file.
  *
  * Query parameters (all optional):
@@ -18,6 +19,8 @@
 const SUPABASE_URL = 'https://byekvckxvsqsxpsiefzl.supabase.co';
 const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_VwRu4JqHhKPxVYHYRCfQpA_146IWT-e';
 const LOGIN_URL = `${window.location.origin}/saas/postpilot/login/`;
+const DASHBOARD_URL = '/saas/postpilot/dashboard/';
+const DASHBOARD_DELAY_MS = 900;
 const SUPABASE_JS_URL = 'https://esm.sh/@supabase/supabase-js@2';
 
 const TEXT = {
@@ -154,12 +157,12 @@ try {
   const { createClient } = await import(SUPABASE_JS_URL);
   supabase = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {
     auth: {
-      // Nothing is kept on this origin; OAuth uses the implicit flow so the
-      // result comes back in the URL fragment of this page.
+      // Implicit flow: Google and email links return the session in this
+      // page's URL fragment, which supabase-js reads and stores.
       flowType: 'implicit',
-      persistSession: false,
-      autoRefreshToken: false,
-      detectSessionInUrl: false,
+      persistSession: true,
+      autoRefreshToken: true,
+      detectSessionInUrl: true,
     },
   });
   submit.disabled = false;
@@ -169,19 +172,23 @@ try {
   showAlert(TEXT.network);
 }
 
-/** Show the signed-in message on this page. */
+/** Show the signed-in message, then open the dashboard. */
 function showSignedIn() {
   view.classList.add('hidden');
   success.classList.remove('hidden');
   success.focus?.();
+  setTimeout(() => window.location.replace(DASHBOARD_URL), DASHBOARD_DELAY_MS);
 }
 
-/* Google sign-in and email confirmation links return here with the result in the fragment. */
-const hashParams = new URLSearchParams(window.location.hash.slice(1));
-if (hashParams.has('access_token') || hashParams.has('error_description')) {
-  history.replaceState(null, '', window.location.pathname + window.location.search);
-  if (hashParams.has('access_token')) showSignedIn();
-  else showAlert(TEXT.unknown);
+/* Already signed in, or just back from Google / an email link. */
+const hashError = new URLSearchParams(window.location.hash.slice(1)).get('error_description');
+if (supabase) {
+  const { data } = await supabase.auth.getSession();
+  if (data.session) showSignedIn();
+  else if (hashError) {
+    history.replaceState(null, '', window.location.pathname + window.location.search);
+    showAlert(TEXT.unknown);
+  }
 }
 
 form.addEventListener('submit', async (event) => {

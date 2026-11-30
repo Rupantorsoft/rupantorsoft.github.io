@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ড্যাশবোর্ড — Post Pilot | Rupantorsoft</title>
+  <meta name="description" content="আপনার Post Pilot অ্যাকাউন্ট।">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#060b18">
+  <link rel="canonical" href="https://rupantorsoft.com/saas/postpilot/dashboard/">
+
+  <!-- Social sharing -->
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://rupantorsoft.com/saas/postpilot/dashboard/">
+  <meta property="og:site_name" content="Rupantorsoft">
+  <meta property="og:title" content="ড্যাশবোর্ড — Post Pilot | Rupantorsoft">
+  <meta property="og:description" content="আপনার Post Pilot অ্যাকাউন্ট।">
+  <meta property="og:image" content="https://rupantorsoft.com/rupantorsoft_logo.png">
+  <meta property="og:locale" content="bn_BD">
+  <meta name="twitter:card" content="summary">
+
+  <!-- Icons -->
+  <link rel="icon" type="image/png" sizes="32x32" href="/assets/img/favicon-32.png">
+  <link rel="apple-touch-icon" href="/assets/img/apple-touch-icon.png">
+
+  <!-- Fonts (same as the homepage) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Space+Grotesk:wght@500;700&display=swap">
+
+  <!-- Styles: built from src/styles.css with `npm run build` -->
+  <link rel="stylesheet" href="/assets/css/styles.css">
+  <script>document.documentElement.classList.add('js');</script>
+  <script src="/assets/js/main.js" defer></script>
+  <script type="module" src="/assets/js/dashboard.js?v=1"></script>
+</head>
+
+<body>
+  <a href="#main" class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[60] focus:rounded-lg focus:bg-brand-400 focus:px-4 focus:py-2 focus:font-semibold focus:text-ink-950">মূল অংশে যান</a>
+
+  <header class="border-b border-white/10 bg-ink-950/80 backdrop-blur-lg">
+    <div class="container-page flex items-center justify-between gap-4 py-4">
+      <a href="/" class="flex shrink-0 items-center gap-3" aria-label="Rupantorsoft — হোম">
+        <img src="/assets/img/logo-96.webp" alt="" width="40" height="40" class="h-10 w-10">
+        <span class="font-display text-xl font-bold tracking-tight text-white">Rupantor<span class="text-brand-400">soft</span></span>
+      </a>
+      <button type="button" class="btn-ghost px-4 py-2 text-sm" disabled data-logout>লগআউট</button>
+    </div>
+  </header>
+
+  <main id="main" class="container-page relative py-8 md:py-14">
+    <div class="mx-auto max-w-3xl">
+      <!-- Checking the session -->
+      <p class="flex items-center justify-center gap-2 py-24 text-slate-400" role="status" data-dash-loading>
+        <svg class="icon h-5 w-5 animate-spin" aria-hidden="true"><use href="/assets/img/icons.svg#i-loader"/></svg> লোড হচ্ছে…
+      </p>
+
+      <div class="hidden space-y-6" data-dash-view>
+        <section class="rounded-3xl border border-white/10 bg-gradient-to-b from-white/[0.06] to-white/[0.02] p-6 sm:p-10" aria-labelledby="dash-title">
+          <p class="mb-2 inline-flex items-center gap-2 text-sm font-semibold text-brand-300"><svg class="icon h-4 w-4" aria-hidden="true"><use href="/assets/img/icons.svg#i-bot"/></svg> Post Pilot <span class="pill-live">বেটা লাইভ</span></p>
+          <h1 id="dash-title" class="text-2xl font-bold md:text-3xl">স্বাগতম, <span data-dash-name></span>!</h1>
+          <p class="mt-2 break-all text-slate-400" data-dash-email></p>
+        </section>
+
+        <section class="rounded-3xl border border-white/10 bg-ink-950/70 p-6 sm:p-10">
+          <div class="flex items-start gap-4">
+            <span class="icon-tile h-11 w-11 shrink-0 rounded-2xl"><svg class="icon h-5 w-5" aria-hidden="true"><use href="/assets/img/icons.svg#i-sparkles"/></svg></span>
+            <div>
+              <h2 class="text-xl font-bold text-white">Post Pilot অ্যাপ শীঘ্রই আসছে</h2>
+              <p class="mt-2 leading-7 text-slate-400">আপনার অ্যাকাউন্ট তৈরি ও লগইন সম্পূর্ণ। অ্যাপ চালু হলেই এখান থেকে আপনার Facebook পেজ যুক্ত করে AI দিয়ে পোস্ট তৈরি ও শিডিউল করতে পারবেন। চালু হলে আমরা আপনাকে ইমেইলে জানাব।</p>
+              <div class="mt-6 flex flex-wrap gap-3">
+                <a href="/saas/postpilot" class="btn-primary px-6 py-3">Post Pilot সম্পর্কে জানুন</a>
+                <a href="/#contact" class="btn-ghost px-6 py-3">আমাদের সাথে যোগাযোগ</a>
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+    </div>
+  </main>
+</body>
+</html>

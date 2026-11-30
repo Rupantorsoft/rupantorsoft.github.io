@@ -9,12 +9,16 @@ index.html                          Agency homepage (dark theme)
 saas/index.html                     /saas — software hub
 saas/postpilot/index.html           /saas/postpilot — Post Pilot product page
 saas/postpilot/signup/index.html    /saas/postpilot/signup — live Supabase signup
+saas/postpilot/login/index.html     /saas/postpilot/login/ — Supabase login
+saas/postpilot/dashboard/index.html /saas/postpilot/dashboard/ — signed-in page (logout)
 privacy/index.html                  /privacy — bilingual privacy policy (Meta App Review)
 data-deletion/index.html            /data-deletion — bilingual data deletion instructions
 assets/css/styles.css   Built stylesheet — generated, do not edit by hand
 assets/js/main.js       Header, navbar dropdown, mobile menu, scroll reveal, contact form
 assets/js/postpilot-demo.js   Interactive Studio demo on /saas/postpilot
 assets/js/signup.js     Supabase signup (ES module, loads supabase-js from esm.sh)
+assets/js/login.js      Supabase login; saves the session and opens the dashboard
+assets/js/dashboard.js  Dashboard: shows the signed-in user, logout
 assets/img/icons.svg    Shared SVG icon sprite
 assets/img/             Optimised logo and favicon images
 src/styles.css          Stylesheet source (Tailwind + custom components)
