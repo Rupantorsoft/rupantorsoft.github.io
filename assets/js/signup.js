@@ -12,8 +12,9 @@
 
 const SUPABASE_URL = 'https://byekvckxvsqsxpsiefzl.supabase.co';
 const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_VwRu4JqHhKPxVYHYRCfQpA_146IWT-e';
-const APP_CALLBACK_URL = 'https://postpilot.rupantorsoft.com/auth/callback';
 const APP_LOGIN_URL = '/saas/postpilot/login/';
+// Email confirmation and Google sign-in return to the login page on this site.
+const LOGIN_RETURN_URL = `${window.location.origin}${APP_LOGIN_URL}`;
 const SUPABASE_JS_URL = 'https://esm.sh/@supabase/supabase-js@2';
 
 const MIN_PASSWORD = 6;
@@ -194,9 +195,8 @@ try {
   const { createClient } = await import(SUPABASE_JS_URL);
   supabase = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {
     auth: {
-      // The session is completed on postpilot.rupantorsoft.com, a different origin,
-      // so nothing is stored here and OAuth uses the implicit flow (no PKCE verifier
-      // that would be stranded in this origin's storage).
+      // Nothing is stored here; OAuth uses the implicit flow so the result
+      // comes back in the login page's URL fragment.
       flowType: 'implicit',
       persistSession: false,
       autoRefreshToken: false,
@@ -227,7 +227,7 @@ form.addEventListener('submit', async (event) => {
       password: values.password,
       options: {
         data: { full_name: values.full_name },
-        emailRedirectTo: APP_CALLBACK_URL,
+        emailRedirectTo: LOGIN_RETURN_URL,
       },
     });
     if (error) throw error;
@@ -263,7 +263,7 @@ googleButton.addEventListener('click', async () => {
   try {
     const { error } = await supabase.auth.signInWithOAuth({
       provider: 'google',
-      options: { redirectTo: APP_CALLBACK_URL },
+      options: { redirectTo: LOGIN_RETURN_URL },
     });
     if (error) throw error;
     // The browser is now redirecting to Google.

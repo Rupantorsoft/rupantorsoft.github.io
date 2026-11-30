@@ -1,11 +1,9 @@
 /**
  * Post Pilot login (/saas/postpilot/login/).
  *
- * Signs in with Supabase Auth from the browser, then hands the session to
- * the app the same way an implicit-flow redirect would: it opens
- * https://postpilot.rupantorsoft.com/auth/callback#access_token=…&refresh_token=…
- * The fragment never reaches any server; the app's callback reads it,
- * stores the session in its own cookies and removes it from the address bar.
+ * Signs in with Supabase Auth from the browser and shows a success message
+ * on this page. Google sign-in and email confirmation links come back here
+ * with the result in the URL fragment, which is read and then removed.
  *
  * Nothing is stored on rupantorsoft.com. The publishable key is safe in
  * client code; never put a secret or service_role key in this file.
@@ -15,14 +13,11 @@
  *   registered=1   "account created" notice (signup hand-off)
  *   reset=1        "password changed" notice
  *   deleted=1      "account deleted" notice
- *   next=/path     app page to open after login (same-origin path only)
  */
 
 const SUPABASE_URL = 'https://byekvckxvsqsxpsiefzl.supabase.co';
 const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_VwRu4JqHhKPxVYHYRCfQpA_146IWT-e';
-const APP_ORIGIN = 'https://postpilot.rupantorsoft.com';
-const APP_CALLBACK_URL = `${APP_ORIGIN}/auth/callback`;
-const APP_RESET_URL = `${APP_ORIGIN}/auth/reset`;
+const LOGIN_URL = `${window.location.origin}/saas/postpilot/login/`;
 const SUPABASE_JS_URL = 'https://esm.sh/@supabase/supabase-js@2';
 
 const TEXT = {
@@ -48,7 +43,6 @@ const view = document.querySelector('[data-login-view]');
 const form = document.querySelector('[data-login-form]');
 const submit = document.querySelector('[data-login-submit]');
 const googleButton = document.querySelector('[data-google]');
-const forgotLink = document.querySelector('[data-forgot]');
 const alertBox = document.querySelector('[data-login-alert]');
 const alertText = document.querySelector('[data-login-alert-text]');
 const success = document.querySelector('[data-login-success]');
@@ -57,15 +51,6 @@ const fields = { email: form.elements.email, password: form.elements.password };
 /* ---------- Query parameters ---------- */
 
 const params = new URLSearchParams(window.location.search);
-
-/** Only same-origin app paths, so `next` can never send a session elsewhere. */
-function safeNext(value) {
-  if (!value || !value.startsWith('/') || value.startsWith('//') || value.startsWith('/\\') || /[\r\n]/.test(value)) return '';
-  return value;
-}
-
-const next = safeNext(params.get('next'));
-const callbackUrl = next ? `${APP_CALLBACK_URL}?next=${encodeURIComponent(next)}` : APP_CALLBACK_URL;
 
 const prefill = (params.get('email') || '').trim().slice(0, 254);
 if (prefill) {
@@ -80,12 +65,6 @@ for (const key of ['registered', 'reset', 'deleted']) {
   }
 }
 
-function updateForgotLink() {
-  const email = fields.email.value.trim();
-  forgotLink.href = email ? `${APP_RESET_URL}?email=${encodeURIComponent(email)}` : APP_RESET_URL;
-}
-fields.email.addEventListener('input', updateForgotLink);
-updateForgotLink();
 
 /* ---------- UI helpers ---------- */
 
@@ -175,9 +154,8 @@ try {
   const { createClient } = await import(SUPABASE_JS_URL);
   supabase = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {
     auth: {
-      // The session belongs to postpilot.rupantorsoft.com, so nothing is kept
-      // here and OAuth uses the implicit flow (a PKCE verifier stored on this
-      // origin could never be used by the app).
+      // Nothing is kept on this origin; OAuth uses the implicit flow so the
+      // result comes back in the URL fragment of this page.
       flowType: 'implicit',
       persistSession: false,
       autoRefreshToken: false,
@@ -191,20 +169,19 @@ try {
   showAlert(TEXT.network);
 }
 
-/** Hand the session to the app; `replace` keeps the tokens out of this page's history. */
-function handOff(session) {
-  const hash = new URLSearchParams({
-    access_token: session.access_token,
-    refresh_token: session.refresh_token,
-    expires_in: String(session.expires_in ?? 3600),
-    expires_at: String(session.expires_at ?? ''),
-    token_type: 'bearer',
-    type: 'login',
-  });
+/** Show the signed-in message on this page. */
+function showSignedIn() {
   view.classList.add('hidden');
   success.classList.remove('hidden');
   success.focus?.();
-  window.location.replace(`${callbackUrl}#${hash.toString()}`);
+}
+
+/* Google sign-in and email confirmation links return here with the result in the fragment. */
+const hashParams = new URLSearchParams(window.location.hash.slice(1));
+if (hashParams.has('access_token') || hashParams.has('error_description')) {
+  history.replaceState(null, '', window.location.pathname + window.location.search);
+  if (hashParams.has('access_token')) showSignedIn();
+  else showAlert(TEXT.unknown);
 }
 
 form.addEventListener('submit', async (event) => {
@@ -221,7 +198,7 @@ form.addEventListener('submit', async (event) => {
     const { data, error } = await supabase.auth.signInWithPassword(values);
     if (error) throw error;
     if (!data.session) throw new Error('No session returned');
-    handOff(data.session);
+    showSignedIn();
   } catch (error) {
     console.error('[login]', error);
     const text = translateError(error);
@@ -241,7 +218,7 @@ googleButton.addEventListener('click', async () => {
   setLoading(googleButton, true);
   googleButton.querySelector('svg:not(.icon)')?.classList.add('hidden');
   try {
-    const { error } = await supabase.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: callbackUrl } });
+    const { error } = await supabase.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: LOGIN_URL } });
     if (error) throw error;
     // The browser is now redirecting to Google.
   } catch (error) {

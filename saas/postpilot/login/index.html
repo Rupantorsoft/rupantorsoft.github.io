@@ -103,10 +103,7 @@
               <p id="email-error" class="mt-1.5 text-sm text-rose-400" data-error-for="email" hidden></p>
             </div>
             <div>
-              <div class="mb-1.5 flex items-center justify-between gap-3">
-                <label for="password" class="block text-sm font-semibold text-slate-200">পাসওয়ার্ড</label>
-                <a href="https://postpilot.rupantorsoft.com/auth/reset" class="text-sm font-medium text-brand-300 hover:underline" data-forgot>পাসওয়ার্ড ভুলে গেছেন?</a>
-              </div>
+              <label for="password" class="mb-1.5 block text-sm font-semibold text-slate-200">পাসওয়ার্ড</label>
               <div class="relative">
                 <input id="password" name="password" type="password" autocomplete="current-password" required class="field-light pr-12" aria-describedby="password-error">
                 <button type="button" class="absolute inset-y-0 right-0 flex w-12 items-center justify-center rounded-r-xl text-slate-500 transition hover:text-brand-300" aria-label="পাসওয়ার্ড দেখুন" aria-pressed="false" aria-controls="password" data-password-toggle>
@@ -136,12 +133,13 @@
           <p class="mt-8 text-center text-sm text-slate-400">নতুন ব্যবহারকারী? <a href="/saas/postpilot/signup" class="font-semibold text-brand-300 hover:underline">ফ্রি অ্যাকাউন্ট খুলুন</a></p>
         </div>
 
-        <!-- Signing in: shown while handing the session to the app -->
+        <!-- Shown after a successful login -->
         <div class="hidden outline-none" tabindex="-1" role="status" aria-live="polite" data-login-success>
           <div class="rounded-2xl border border-emerald-400/25 bg-emerald-500/10 p-6 text-center">
             <span class="mx-auto mb-4 inline-flex h-14 w-14 items-center justify-center rounded-full bg-emerald-400 text-ink-950"><svg class="icon h-7 w-7" aria-hidden="true"><use href="/assets/img/icons.svg#i-circle-check"/></svg></span>
             <h2 class="text-xl font-bold text-emerald-100">লগইন সফল! 🎉</h2>
-            <p class="mt-2 leading-7 text-emerald-100">আপনাকে Post Pilot-এ নিয়ে যাওয়া হচ্ছে…</p>
+            <p class="mt-2 leading-7 text-emerald-100">আপনি সফলভাবে লগইন করেছেন।</p>
+            <a href="/saas/postpilot" class="btn-primary mt-5 px-6 py-3">Post Pilot পেজে যান</a>
           </div>
         </div>
 
