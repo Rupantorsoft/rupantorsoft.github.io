@@ -1,0 +1,8 @@
+node_modules
+src
+.github
+tailwind.config.js
+package.json
+package-lock.json
+README.md
+CNAME

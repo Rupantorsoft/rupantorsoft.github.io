@@ -1,0 +1,11 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": null,
+  "installCommand": "",
+  "buildCommand": "",
+  "outputDirectory": ".",
+  "rewrites": [
+    { "source": "/postpilot", "destination": "https://postpilot-roan.vercel.app/postpilot" },
+    { "source": "/postpilot/:path*", "destination": "https://postpilot-roan.vercel.app/postpilot/:path*" }
+  ]
+}

@@ -1,10 +1,9 @@
 /**
  * Post Pilot login (/saas/postpilot/login/).
  *
- * Signs in with Supabase Auth from the browser. When the Post Pilot app is
- * reachable (APP_ORIGIN), the session is handed to its /auth/callback in the
- * URL fragment, which the app turns into its own login and opens the
- * dashboard. Until the app is online, this page shows a success message.
+ * Signs in with Supabase Auth from the browser, then hands the session to the
+ * Post Pilot app's /auth/callback (APP_URL) in the URL fragment, which the app
+ * turns into its own login and opens the dashboard.
  * Google sign-in and email confirmation links come back here with the result
  * in the URL fragment, which is read and then removed.
  *
@@ -23,11 +22,14 @@ const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_VwRu4JqHhKPxVYHYRCfQpA_146IWT-e
 const LOGIN_URL = `${window.location.origin}/saas/postpilot/login/`;
 
 /**
- * Where the Post Pilot app runs. Only the local dev app for now; set the
- * production origin here once the app is deployed. null = no hand-off.
+ * Where the Post Pilot app runs: /postpilot on this same site (vercel.json
+ * rewrites it to the app), or the local dev app when this page is served
+ * from localhost. null = no hand-off (shows a success message instead).
  */
 const LOCAL_HOSTS = ['localhost', '127.0.0.1'];
-const APP_ORIGIN = LOCAL_HOSTS.includes(window.location.hostname) ? 'http://localhost:3000' : null;
+const APP_URL = LOCAL_HOSTS.includes(window.location.hostname)
+  ? 'http://localhost:3000/postpilot'
+  : `${window.location.origin}/postpilot`;
 const SUPABASE_JS_URL = 'https://esm.sh/@supabase/supabase-js@2';
 
 const TEXT = {
@@ -191,12 +193,12 @@ function handOff(session) {
     expires_in: String(session.expires_in ?? ''),
     token_type: 'bearer',
   });
-  window.location.replace(`${APP_ORIGIN}/auth/callback#${hash.toString()}`);
+  window.location.replace(`${APP_URL}/auth/callback#${hash.toString()}`);
 }
 
 /** Opens the dashboard when the app is reachable, else shows the signed-in message. */
 function showSignedIn(session) {
-  if (APP_ORIGIN && session?.access_token && session?.refresh_token) return handOff(session);
+  if (APP_URL && session?.access_token && session?.refresh_token) return handOff(session);
   view.classList.add('hidden');
   success.classList.remove('hidden');
   success.focus?.();
