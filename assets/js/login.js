@@ -1,9 +1,12 @@
 /**
  * Post Pilot login (/saas/postpilot/login/).
  *
- * Signs in with Supabase Auth from the browser and shows a success message
- * on this page. Google sign-in and email confirmation links come back here
- * with the result in the URL fragment, which is read and then removed.
+ * Signs in with Supabase Auth from the browser. When the Post Pilot app is
+ * reachable (APP_ORIGIN), the session is handed to its /auth/callback in the
+ * URL fragment, which the app turns into its own login and opens the
+ * dashboard. Until the app is online, this page shows a success message.
+ * Google sign-in and email confirmation links come back here with the result
+ * in the URL fragment, which is read and then removed.
  *
  * Nothing is stored on rupantorsoft.com. The publishable key is safe in
  * client code; never put a secret or service_role key in this file.
@@ -18,6 +21,13 @@
 const SUPABASE_URL = 'https://byekvckxvsqsxpsiefzl.supabase.co';
 const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_VwRu4JqHhKPxVYHYRCfQpA_146IWT-e';
 const LOGIN_URL = `${window.location.origin}/saas/postpilot/login/`;
+
+/**
+ * Where the Post Pilot app runs. Only the local dev app for now; set the
+ * production origin here once the app is deployed. null = no hand-off.
+ */
+const LOCAL_HOSTS = ['localhost', '127.0.0.1'];
+const APP_ORIGIN = LOCAL_HOSTS.includes(window.location.hostname) ? 'http://localhost:3000' : null;
 const SUPABASE_JS_URL = 'https://esm.sh/@supabase/supabase-js@2';
 
 const TEXT = {
@@ -169,8 +179,24 @@ try {
   showAlert(TEXT.network);
 }
 
-/** Show the signed-in message on this page. */
-function showSignedIn() {
+/**
+ * Opens the dashboard with this session. The tokens travel in the fragment,
+ * which browsers never send to a server; the app's callback reads it,
+ * stores its own login and strips it from the address bar.
+ */
+function handOff(session) {
+  const hash = new URLSearchParams({
+    access_token: session.access_token,
+    refresh_token: session.refresh_token,
+    expires_in: String(session.expires_in ?? ''),
+    token_type: 'bearer',
+  });
+  window.location.replace(`${APP_ORIGIN}/auth/callback#${hash.toString()}`);
+}
+
+/** Opens the dashboard when the app is reachable, else shows the signed-in message. */
+function showSignedIn(session) {
+  if (APP_ORIGIN && session?.access_token && session?.refresh_token) return handOff(session);
   view.classList.add('hidden');
   success.classList.remove('hidden');
   success.focus?.();
@@ -180,7 +206,13 @@ function showSignedIn() {
 const hashParams = new URLSearchParams(window.location.hash.slice(1));
 if (hashParams.has('access_token') || hashParams.has('error_description')) {
   history.replaceState(null, '', window.location.pathname + window.location.search);
-  if (hashParams.has('access_token')) showSignedIn();
+  if (hashParams.has('access_token')) {
+    showSignedIn({
+      access_token: hashParams.get('access_token'),
+      refresh_token: hashParams.get('refresh_token'),
+      expires_in: hashParams.get('expires_in'),
+    });
+  }
   else showAlert(TEXT.unknown);
 }
 
@@ -198,7 +230,7 @@ form.addEventListener('submit', async (event) => {
     const { data, error } = await supabase.auth.signInWithPassword(values);
     if (error) throw error;
     if (!data.session) throw new Error('No session returned');
-    showSignedIn();
+    showSignedIn(data.session);
   } catch (error) {
     console.error('[login]', error);
     const text = translateError(error);
