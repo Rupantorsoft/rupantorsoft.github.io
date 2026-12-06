@@ -4,7 +4,7 @@
  * Signs in with Supabase Auth from the browser, then hands the session to the
  * Post Pilot app's /auth/callback (APP_URL) in the URL fragment, which the app
  * turns into its own login and opens the dashboard.
- * Google sign-in and email confirmation links come back here with the result
+ * Facebook sign-in and email confirmation links come back here with the result
  * in the URL fragment, which is read and then removed.
  *
  * Nothing is stored on rupantorsoft.com. The publishable key is safe in
@@ -42,7 +42,7 @@ const TEXT = {
   banned: 'এই অ্যাকাউন্টটি সাময়িকভাবে বন্ধ আছে। আমাদের সাথে যোগাযোগ করুন।',
   network: 'ইন্টারনেট সংযোগে সমস্যা হচ্ছে। সংযোগ চেক করে আবার চেষ্টা করুন।',
   unknown: 'দুঃখিত, লগইন করা যায়নি। একটু পরে আবার চেষ্টা করুন।',
-  googleFailed: 'Google দিয়ে লগইন শুরু করা যায়নি। আবার চেষ্টা করুন।',
+  facebookFailed: 'Facebook দিয়ে লগইন শুরু করা যায়নি। আবার চেষ্টা করুন।',
   signingIn: 'লগইন হচ্ছে…',
   submit: 'লগইন করুন',
   showPassword: 'পাসওয়ার্ড দেখুন',
@@ -54,7 +54,7 @@ const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 const view = document.querySelector('[data-login-view]');
 const form = document.querySelector('[data-login-form]');
 const submit = document.querySelector('[data-login-submit]');
-const googleButton = document.querySelector('[data-google]');
+const facebookButton = document.querySelector('[data-facebook]');
 const alertBox = document.querySelector('[data-login-alert]');
 const alertText = document.querySelector('[data-login-alert-text]');
 const success = document.querySelector('[data-login-success]');
@@ -175,7 +175,7 @@ try {
     },
   });
   submit.disabled = false;
-  googleButton.disabled = false;
+  facebookButton.disabled = false;
 } catch (error) {
   console.error('[login] Could not load Supabase client', error);
   showAlert(TEXT.network);
@@ -204,7 +204,7 @@ function showSignedIn(session) {
   success.focus?.();
 }
 
-/* Google sign-in and email confirmation links return here with the result in the fragment. */
+/* Facebook sign-in and email confirmation links return here with the result in the fragment. */
 const hashParams = new URLSearchParams(window.location.hash.slice(1));
 if (hashParams.has('access_token') || hashParams.has('error_description')) {
   history.replaceState(null, '', window.location.pathname + window.location.search);
@@ -227,7 +227,7 @@ form.addEventListener('submit', async (event) => {
   if (!values) return;
 
   setLoading(submit, true, TEXT.signingIn);
-  googleButton.disabled = true;
+  facebookButton.disabled = true;
   try {
     const { data, error } = await supabase.auth.signInWithPassword(values);
     if (error) throw error;
@@ -242,23 +242,23 @@ form.addEventListener('submit', async (event) => {
     }
     showAlert(text);
     setLoading(submit, false, TEXT.submit);
-    googleButton.disabled = false;
+    facebookButton.disabled = false;
   }
 });
 
-googleButton.addEventListener('click', async () => {
+facebookButton.addEventListener('click', async () => {
   if (!supabase) return showAlert(TEXT.network);
   clearErrors();
-  setLoading(googleButton, true);
-  googleButton.querySelector('svg:not(.icon)')?.classList.add('hidden');
+  setLoading(facebookButton, true);
+  facebookButton.querySelector('svg:not(.icon)')?.classList.add('hidden');
   try {
-    const { error } = await supabase.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: LOGIN_URL } });
+    const { error } = await supabase.auth.signInWithOAuth({ provider: 'facebook', options: { redirectTo: LOGIN_URL } });
     if (error) throw error;
-    // The browser is now redirecting to Google.
+    // The browser is now redirecting to Facebook.
   } catch (error) {
-    console.error('[login] Google OAuth failed', error);
-    showAlert(translateError(error) === TEXT.network ? TEXT.network : TEXT.googleFailed);
-    setLoading(googleButton, false);
-    googleButton.querySelector('svg:not(.icon)')?.classList.remove('hidden');
+    console.error('[login] Facebook OAuth failed', error);
+    showAlert(translateError(error) === TEXT.network ? TEXT.network : TEXT.facebookFailed);
+    setLoading(facebookButton, false);
+    facebookButton.querySelector('svg:not(.icon)')?.classList.remove('hidden');
   }
 });

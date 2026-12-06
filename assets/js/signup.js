@@ -13,7 +13,7 @@
 const SUPABASE_URL = 'https://byekvckxvsqsxpsiefzl.supabase.co';
 const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_VwRu4JqHhKPxVYHYRCfQpA_146IWT-e';
 const APP_LOGIN_URL = '/saas/postpilot/login/';
-// Email confirmation and Google sign-in return to the login page on this site.
+// Email confirmation and Facebook sign-in return to the login page on this site.
 const LOGIN_RETURN_URL = `${window.location.origin}${APP_LOGIN_URL}`;
 const SUPABASE_JS_URL = 'https://esm.sh/@supabase/supabase-js@2';
 
@@ -28,11 +28,11 @@ const TEXT = {
   emailExists: 'এই ইমেইল দিয়ে আগেই একটি অ্যাকাউন্ট খোলা আছে। লগইন করুন অথবা অন্য ইমেইল ব্যবহার করুন।',
   weakPassword: 'পাসওয়ার্ডটি দুর্বল। অক্ষর ও সংখ্যা মিলিয়ে আরও শক্তিশালী একটি পাসওয়ার্ড দিন।',
   rateLimited: 'অল্প সময়ে অনেকবার চেষ্টা করা হয়েছে। কয়েক মিনিট পর আবার চেষ্টা করুন।',
-  emailNotAllowed: 'এই মুহূর্তে এই ইমেইলে ভেরিফিকেশন লিংক পাঠানো যাচ্ছে না। কিছুক্ষণ পর আবার চেষ্টা করুন বা Google দিয়ে চালিয়ে যান।',
+  emailNotAllowed: 'এই মুহূর্তে এই ইমেইলে ভেরিফিকেশন লিংক পাঠানো যাচ্ছে না। কিছুক্ষণ পর আবার চেষ্টা করুন বা Facebook দিয়ে চালিয়ে যান।',
   signupDisabled: 'এই মুহূর্তে নতুন অ্যাকাউন্ট খোলা বন্ধ আছে। কিছুক্ষণ পর আবার চেষ্টা করুন।',
   network: 'ইন্টারনেট সংযোগে সমস্যা হচ্ছে। সংযোগ চেক করে আবার চেষ্টা করুন।',
   unknown: 'দুঃখিত, অ্যাকাউন্ট তৈরি করা যায়নি। একটু পরে আবার চেষ্টা করুন।',
-  googleFailed: 'Google দিয়ে সাইনআপ শুরু করা যায়নি। আবার চেষ্টা করুন।',
+  facebookFailed: 'Facebook দিয়ে সাইনআপ শুরু করা যায়নি। আবার চেষ্টা করুন।',
   creating: 'অ্যাকাউন্ট তৈরি হচ্ছে…',
   submit: 'ফ্রি অ্যাকাউন্ট তৈরি করুন',
   loginLink: 'লগইন করুন →',
@@ -47,7 +47,7 @@ const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 const view = document.querySelector('[data-signup-view]');
 const form = document.querySelector('[data-signup-form]');
 const submit = document.querySelector('[data-signup-submit]');
-const googleButton = document.querySelector('[data-google]');
+const facebookButton = document.querySelector('[data-facebook]');
 const alertBox = document.querySelector('[data-signup-alert]');
 const alertText = document.querySelector('[data-signup-alert-text]');
 const success = document.querySelector('[data-signup-success]');
@@ -204,7 +204,7 @@ try {
     },
   });
   submit.disabled = false;
-  googleButton.disabled = false;
+  facebookButton.disabled = false;
 } catch (error) {
   console.error('[signup] Could not load Supabase client', error);
   showAlert(TEXT.network);
@@ -219,7 +219,7 @@ form.addEventListener('submit', async (event) => {
   if (!values) return;
 
   setLoading(submit, true, TEXT.creating);
-  googleButton.disabled = true;
+  facebookButton.disabled = true;
 
   try {
     const { data, error } = await supabase.auth.signUp({
@@ -250,27 +250,27 @@ form.addEventListener('submit', async (event) => {
     reportError(error);
   } finally {
     setLoading(submit, false, TEXT.submit);
-    googleButton.disabled = false;
+    facebookButton.disabled = false;
   }
 });
 
-googleButton.addEventListener('click', async () => {
+facebookButton.addEventListener('click', async () => {
   if (!supabase) return showAlert(TEXT.network);
   clearErrors();
-  setLoading(googleButton, true);
-  googleButton.querySelector('svg:not(.icon)')?.classList.add('hidden');
+  setLoading(facebookButton, true);
+  facebookButton.querySelector('svg:not(.icon)')?.classList.add('hidden');
 
   try {
     const { error } = await supabase.auth.signInWithOAuth({
-      provider: 'google',
+      provider: 'facebook',
       options: { redirectTo: LOGIN_RETURN_URL },
     });
     if (error) throw error;
-    // The browser is now redirecting to Google.
+    // The browser is now redirecting to Facebook.
   } catch (error) {
-    console.error('[signup] Google OAuth failed', error);
-    showAlert(translateError(error).text === TEXT.network ? TEXT.network : TEXT.googleFailed);
-    setLoading(googleButton, false);
-    googleButton.querySelector('svg:not(.icon)')?.classList.remove('hidden');
+    console.error('[signup] Facebook OAuth failed', error);
+    showAlert(translateError(error).text === TEXT.network ? TEXT.network : TEXT.facebookFailed);
+    setLoading(facebookButton, false);
+    facebookButton.querySelector('svg:not(.icon)')?.classList.remove('hidden');
   }
 });
