@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="ink_950">#060B18</color>
+    <color name="ink_900">#0A1224</color>
+    <color name="ink_800">#111B33</color>
+    <color name="ink_700">#1B2847</color>
+    <color name="brand_300">#67E3F9</color>
+    <color name="brand_400">#22CDF0</color>
+    <color name="brand_500">#13B4D6</color>
+    <color name="text_primary">#F1F5F9</color>
+    <color name="text_muted">#94A3B8</color>
+    <color name="ic_launcher_background">#060B18</color>
+</resources>

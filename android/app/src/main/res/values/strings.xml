@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Rupantorsoft</string>
+    <string name="nav_home">হোম</string>
+    <string name="nav_software">সফটওয়্যার</string>
+    <string name="nav_postpilot">Post Pilot</string>
+    <string name="nav_account">অ্যাকাউন্ট</string>
+    <string name="offline_title">ইন্টারনেট সংযোগ নেই</string>
+    <string name="offline_body">সংযোগ চেক করে আবার চেষ্টা করুন।</string>
+    <string name="error_title">পেজটি লোড করা যায়নি</string>
+    <string name="retry">আবার চেষ্টা করুন</string>
+    <string name="press_back_again">বের হতে আবার ব্যাক চাপুন</string>
+    <string name="no_app_for_link">এই লিংকটি খোলার মতো কোনো অ্যাপ পাওয়া যায়নি</string>
+    <string name="choose_file">ফাইল বাছাই করুন</string>
+</resources>
