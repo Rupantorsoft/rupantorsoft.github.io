@@ -1,6 +1,7 @@
 # Rupantorsoft website
 
-Source for [rupantorsoft.com](https://rupantorsoft.com), served by GitHub Pages from the `main` branch.
+Source for [rupantorsoft.com](https://rupantorsoft.com), deployed by Vercel from the `main` branch
+(Vercel's GitHub integration; the repo must stay public while the Vercel team is on the Hobby plan).
 
 ## Structure
 
