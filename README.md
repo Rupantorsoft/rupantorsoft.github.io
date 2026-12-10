@@ -11,6 +11,10 @@ saas/postpilot/index.html           /saas/postpilot — Post Pilot product page
 saas/postpilot/signup/index.html    /saas/postpilot/signup — live Supabase signup
 saas/postpilot/login/index.html     /saas/postpilot/login/ — Supabase login
 saas/postpilot/dashboard/index.html /saas/postpilot/dashboard/ — signed-in page (logout)
+games/index.html                    /games — our games hub (আমাদের গেম)
+games/tong-er-adda/index.html       /games/tong-er-adda — Tong-er Adda game page
+games/tong-er-adda/play/index.html  /games/tong-er-adda/play/ — playable single-file build (generated, from the tong-er-adda repo: npm run build:single)
+games/tong-er-adda/privacy/index.html /games/tong-er-adda/privacy — the game's privacy policy (URL used in Google Play Console)
 privacy/index.html                  /privacy — bilingual privacy policy (Meta App Review)
 data-deletion/index.html            /data-deletion — bilingual data deletion instructions
 assets/css/styles.css   Built stylesheet — generated, do not edit by hand
@@ -21,6 +25,7 @@ assets/js/login.js      Supabase login; saves the session and opens the dashboar
 assets/js/dashboard.js  Dashboard: shows the signed-in user, logout
 assets/img/icons.svg    Shared SVG icon sprite
 assets/img/             Optimised logo and favicon images
+assets/img/games/       Game icons, screenshots and feature graphics
 src/styles.css          Stylesheet source (Tailwind + custom components)
 tailwind.config.js      Brand colours and fonts
 rupantorsoft_logo.png   Full-size logo (used for social sharing previews)
