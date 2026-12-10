@@ -5,6 +5,8 @@ module.exports = {
     './saas/**/*.html',
     './privacy/**/*.html',
     './data-deletion/**/*.html',
+    './games/*.html',
+    './games/tong-er-adda/index.html',
     './assets/js/**/*.js',
   ],
   theme: {

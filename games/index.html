@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>আমাদের গেম — Rupantorsoft Games</title>
+  <meta name="description" content="Rupantorsoft-এর তৈরি বাংলাদেশি মোবাইল গেম। টং-এর আড্ডা: চা আর স্ট্রিট ফুড মিলিয়ে বানান জমজমাট টং দোকান।">
+  <meta name="theme-color" content="#060b18">
+  <link rel="canonical" href="https://rupantorsoft.com/games">
+
+  <!-- Social sharing -->
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://rupantorsoft.com/games">
+  <meta property="og:site_name" content="Rupantorsoft">
+  <meta property="og:title" content="আমাদের গেম — Rupantorsoft Games">
+  <meta property="og:description" content="Rupantorsoft-এর তৈরি বাংলাদেশি মোবাইল গেম। টং-এর আড্ডা: চা আর স্ট্রিট ফুড মিলিয়ে বানান জমজমাট টং দোকান।">
+  <meta property="og:image" content="https://rupantorsoft.com/assets/img/games/tong-er-adda/feature-og.png">
+  <meta property="og:locale" content="bn_BD">
+  <meta name="twitter:card" content="summary_large_image">
+
+  <!-- Icons -->
+  <link rel="icon" type="image/png" sizes="32x32" href="/assets/img/favicon-32.png">
+  <link rel="apple-touch-icon" href="/assets/img/apple-touch-icon.png">
+
+  <!-- Fonts (same as the homepage) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Space+Grotesk:wght@500;700&display=swap">
+
+  <!-- Styles: built from src/styles.css with `npm run build` -->
+  <link rel="stylesheet" href="/assets/css/styles.css">
+  <script>document.documentElement.classList.add('js');</script>
+  <script src="/assets/js/main.js" defer></script>
+</head>
+
+<body>
+  <a href="#main" class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[60] focus:rounded-lg focus:bg-brand-400 focus:px-4 focus:py-2 focus:font-semibold focus:text-ink-950">মূল অংশে যান</a>
+
+  <!-- ===== Header (shared navbar, dark variant) ===== -->
+  <header class="fixed inset-x-0 top-0 z-50 transition-colors duration-300" data-header>
+    <nav class="container-page flex items-center justify-between py-4" aria-label="প্রধান নেভিগেশন">
+      <a href="/" class="flex items-center gap-3" aria-label="Rupantorsoft — হোম">
+        <img src="/assets/img/logo-96.webp" alt="" width="40" height="40" class="h-10 w-10">
+        <span class="font-display text-xl font-bold tracking-tight text-white">Rupantor<span class="text-brand-400">soft</span></span>
+      </a>
+
+      <ul class="hidden items-center gap-6 text-sm font-medium lg:flex xl:gap-7">
+        <li class="relative" data-dropdown>
+          <button type="button" class="nav-link inline-flex items-center gap-1" aria-expanded="false" aria-controls="nav-software-menu" data-dropdown-toggle>
+            আমাদের সফটওয়্যার
+            <svg class="icon h-4 w-4 transition-transform" aria-hidden="true"><use href="/assets/img/icons.svg#i-chevron-down"/></svg>
+          </button>
+          <div id="nav-software-menu" class="dropdown-panel">
+            <div class="dropdown-card">
+              <a href="/saas/postpilot" class="flex gap-3 rounded-xl p-3 transition hover:bg-white/5">
+                <span class="icon-tile h-10 w-10">
+                  <svg class="icon h-5 w-5" aria-hidden="true"><use href="/assets/img/icons.svg#i-bot"/></svg>
+                </span>
+                <span>
+                  <span class="flex items-center gap-2 font-display text-base font-bold text-white">Post Pilot <span class="pill-live">বেটা লাইভ</span></span>
+                  <span class="mt-0.5 block text-sm text-slate-400">Facebook পেজ অটো-পাইলট (AI)</span>
+                </span>
+              </a>
+              <a href="/saas" class="mt-1 block rounded-xl border-t border-white/5 px-3 py-2.5 text-sm font-semibold text-brand-300 transition hover:bg-white/5">সব সফটওয়্যার দেখুন →</a>
+            </div>
+          </div>
+        </li>
+        <li><a href="/games" class="nav-link">আমাদের গেম</a></li>
+        <li><a href="/#services" class="nav-link">সেবাসমূহ</a></li>
+        <li><a href="/#process" class="nav-link">কাজের ধাপ</a></li>
+        <li><a href="/#why-us" class="nav-link">কেন আমরা</a></li>
+        <li><a href="/#contact" class="btn-primary px-5 py-2.5">ফ্রি পরামর্শ নিন</a></li>
+      </ul>
+
+      <button type="button" class="rounded-lg p-2 text-white lg:hidden" data-menu-breakpoint="1024px" aria-label="মেনু খুলুন" aria-expanded="false" aria-controls="mobile-menu" data-menu-toggle>
+        <svg class="icon h-6 w-6" aria-hidden="true" data-icon-open><use href="/assets/img/icons.svg#i-menu"/></svg>
+        <svg class="icon hidden h-6 w-6" aria-hidden="true" data-icon-close><use href="/assets/img/icons.svg#i-x"/></svg>
+      </button>
+    </nav>
+
+    <div id="mobile-menu" class="border-t border-white/10 bg-ink-900/95 backdrop-blur-lg lg:hidden" hidden>
+      <ul class="container-page flex flex-col gap-1 py-4 text-base">
+        <li class="px-3 pb-1 pt-1 text-xs font-semibold uppercase tracking-wider text-slate-500">আমাদের সফটওয়্যার</li>
+        <li>
+          <a href="/saas/postpilot" class="flex items-center gap-3 rounded-lg px-3 py-2 hover:bg-white/5">
+            <span class="icon-tile h-9 w-9 rounded-lg"><svg class="icon h-4 w-4" aria-hidden="true"><use href="/assets/img/icons.svg#i-bot"/></svg></span>
+            <span><span class="flex items-center gap-2 font-semibold text-white">Post Pilot <span class="pill-live">বেটা লাইভ</span></span><span class="block text-sm text-slate-400">Facebook পেজ অটো-পাইলট (AI)</span></span>
+          </a>
+        </li>
+        <li><a href="/saas" class="block rounded-lg px-3 py-2 text-sm font-semibold text-brand-300 hover:bg-white/5">সব সফটওয়্যার দেখুন →</a></li>
+        <li class="my-2 border-t border-white/10"></li>
+        <li><a href="/games" class="block rounded-lg px-3 py-2 hover:bg-white/5">আমাদের গেম</a></li>
+        <li><a href="/#services" class="block rounded-lg px-3 py-2 hover:bg-white/5">সেবাসমূহ</a></li>
+        <li><a href="/#process" class="block rounded-lg px-3 py-2 hover:bg-white/5">কাজের ধাপ</a></li>
+        <li><a href="/#why-us" class="block rounded-lg px-3 py-2 hover:bg-white/5">কেন আমরা</a></li>
+        <li class="pt-2"><a href="/#contact" class="btn-primary w-full px-5 py-3">ফ্রি পরামর্শ নিন</a></li>
+      </ul>
+    </div>
+  </header>
+
+  <main id="main" class="pt-[72px]">
+    <section class="relative overflow-hidden pb-14 pt-16 md:pt-20">
+      <div class="bg-grid pointer-events-none absolute inset-0" aria-hidden="true"></div>
+      <div class="bg-glow pointer-events-none absolute -top-40 left-1/2 h-[480px] w-[480px] -translate-x-1/2" aria-hidden="true"></div>
+      <div class="container-page relative text-center">
+        <p class="eyebrow-light reveal"><svg class="icon h-4 w-4" aria-hidden="true"><use href="/assets/img/icons.svg#i-sparkles"/></svg> আমাদের গেম</p>
+        <h1 class="reveal mx-auto max-w-3xl text-4xl font-bold leading-tight md:text-5xl md:leading-tight">দেশি গল্প আর রঙে <span class="text-gradient">আমাদের তৈরি গেম</span></h1>
+        <p class="reveal mx-auto mt-5 max-w-2xl text-lg leading-8 text-slate-400">বাংলাদেশের চেনা জায়গা, খাবার আর মানুষ নিয়ে ছোট, মজার আর পরিবারের সবার খেলার উপযোগী মোবাইল গেম। ব্রাউজারেই খেলুন, শীঘ্রই Google Play-তে।</p>
+      </div>
+    </section>
+
+    <section class="pb-20" aria-labelledby="tea-title">
+      <div class="container-page">
+        <article class="reveal overflow-hidden rounded-3xl border border-white/10 bg-gradient-to-b from-white/[0.06] to-white/[0.02]">
+          <div class="grid lg:grid-cols-[1.1fr_1fr]">
+            <div class="p-7 md:p-10">
+              <div class="mb-5 flex items-center gap-4">
+                <img src="/assets/img/games/tong-er-adda/icon-192.webp" alt="" width="64" height="64" class="h-16 w-16 rounded-2xl ring-2 ring-amber-400/60">
+                <div>
+                  <h2 id="tea-title" class="text-2xl font-extrabold">টং-এর আড্ডা</h2>
+                  <p class="font-display text-sm text-slate-400">Tong-er Adda · Chai Stall Merge</p>
+                </div>
+              </div>
+              <p class="text-xl font-semibold leading-9 text-slate-100">চা, ফুচকা আর পিঠা মিলিয়ে বানান বাংলাদেশের সবচেয়ে জমজমাট টং দোকান।</p>
+              <p class="mt-3 leading-8 text-slate-400">একরকম দুটো খাবার টেনে মিলিয়ে নতুন খাবার বানান, মজার খদ্দেরদের অর্ডার দিন, বাঘের বাচ্চা আর বিড়াল কর্মী রাখুন, আর টিএসসি থেকে সিলেটের চা বাগান পর্যন্ত দোকান নিয়ে যান।</p>
+              <ul class="mt-6 flex flex-wrap gap-2" aria-label="মূল ফিচার">
+                <li class="feature-pill">☕ ২০টি দেশি খাবার</li>
+                <li class="feature-pill">🐯 পশু কর্মী</li>
+                <li class="feature-pill">🌧️ বর্ষার ভিড়</li>
+                <li class="feature-pill">📴 পুরো অফলাইন</li>
+                <li class="feature-pill">🚫 কোনো বিজ্ঞাপন নেই</li>
+              </ul>
+              <div class="mt-8 flex flex-col gap-3 sm:flex-row">
+                <a href="/games/tong-er-adda/play/" class="btn-cta px-6 py-3">এখনই খেলুন</a>
+                <a href="/games/tong-er-adda" class="btn-outline px-6 py-3">বিস্তারিত দেখুন →</a>
+              </div>
+            </div>
+            <div class="flex items-center justify-center gap-4 border-t border-white/10 bg-ink-900/60 p-6 md:p-8 lg:border-l lg:border-t-0">
+              <img src="/assets/img/games/tong-er-adda/01-stall.webp" alt="টং-এর আড্ডা গেমের দোকান আর মার্জ বোর্ড" width="540" height="960" loading="lazy" class="w-[44%] max-w-[220px] rounded-2xl shadow-2xl">
+              <img src="/assets/img/games/tong-er-adda/02-monsoon.webp" alt="বর্ষার ভিড়ে দ্বিগুণ আয়" width="540" height="960" loading="lazy" class="mt-10 w-[44%] max-w-[220px] rounded-2xl shadow-2xl">
+            </div>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section class="section bg-ink-900" aria-labelledby="games-cta-title">
+      <div class="container-page">
+        <div class="reveal mx-auto max-w-2xl text-center">
+          <h2 id="games-cta-title" class="text-3xl font-bold md:text-4xl">আপনার গেম বা অ্যাপের আইডিয়া আছে?</h2>
+          <p class="mt-4 text-lg leading-8 text-slate-400">আমরা আইডিয়া থেকে Google Play পর্যন্ত পুরো পথটা একসাথে পাড়ি দিই: ডিজাইন, ডেভেলপমেন্ট আর লঞ্চ।</p>
+          <a href="/#contact" class="btn-primary mt-8 px-6 py-3">ফ্রি পরামর্শ নিন <svg class="icon h-5 w-5" aria-hidden="true"><use href="/assets/img/icons.svg#i-arrow-right"/></svg></a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ===== Footer ===== -->
+  <footer class="border-t border-white/5 py-12">
+    <div class="container-page flex flex-col items-center justify-between gap-6 md:flex-row">
+      <a href="#home" class="font-display text-xl font-bold text-white">Rupantor<span class="text-brand-400">soft</span></a>
+
+      <ul class="flex items-center gap-3" aria-label="সোশ্যাল মিডিয়া">
+        <li><a href="https://facebook.com/RupantorSoft" target="_blank" rel="noopener noreferrer" aria-label="Facebook" class="social-link block"><svg class="icon h-5 w-5" aria-hidden="true"><use href="/assets/img/icons.svg#i-facebook"/></svg></a></li>
+        <li><a href="https://linkedin.com/company/rupantorsoft" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn" class="social-link block"><svg class="icon h-5 w-5" aria-hidden="true"><use href="/assets/img/icons.svg#i-linkedin"/></svg></a></li>
+        <li><a href="https://github.com/Rupantorsoft" target="_blank" rel="noopener noreferrer" aria-label="GitHub" class="social-link block"><svg class="icon h-5 w-5" aria-hidden="true"><use href="/assets/img/icons.svg#i-github"/></svg></a></li>
+      </ul>
+
+      <div class="flex flex-col items-center gap-2 md:items-end">
+        <ul class="flex flex-wrap justify-center gap-x-5 gap-y-1 text-sm text-slate-400">
+          <li><a href="/saas" class="nav-link">আমাদের সফটওয়্যার</a></li>
+          <li><a href="/games" class="nav-link">আমাদের গেম</a></li>
+          <li><a href="/privacy" class="nav-link">প্রাইভেসি পলিসি</a></li>
+          <li><a href="/data-deletion" class="nav-link">ডেটা মুছে ফেলা</a></li>
+        </ul>
+        <p class="text-sm text-slate-500">&copy; <span data-year>২০২৬</span> Rupantorsoft. সর্বস্বত্ব সংরক্ষিত।</p>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>
