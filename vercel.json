@@ -1,0 +1,7 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "rewrites": [
+    { "source": "/postpilot", "destination": "https://postpilot-nine-rho.vercel.app/postpilot" },
+    { "source": "/postpilot/:path*", "destination": "https://postpilot-nine-rho.vercel.app/postpilot/:path*" }
+  ]
+}
