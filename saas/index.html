@@ -70,7 +70,24 @@
             </div>
           </div>
         </li>
-        <li><a href="/games" class="nav-link">আমাদের গেম</a></li>
+        <li class="relative" data-dropdown>
+          <button type="button" class="nav-link inline-flex items-center gap-1" aria-expanded="false" aria-controls="nav-games-menu" data-dropdown-toggle>
+            আমাদের গেম
+            <svg class="icon h-4 w-4 transition-transform" aria-hidden="true"><use href="/assets/img/icons.svg#i-chevron-down"/></svg>
+          </button>
+          <div id="nav-games-menu" class="dropdown-panel">
+            <div class="dropdown-card">
+              <a href="/games/tong-er-adda" class="flex gap-3 rounded-xl p-3 transition hover:bg-white/5">
+                <img src="/assets/img/games/tong-er-adda/icon-192.webp" alt="" width="40" height="40" class="h-10 w-10 shrink-0 rounded-xl ring-1 ring-amber-400/50">
+                <span>
+                  <span class="flex items-center gap-2 font-display text-base font-bold text-white">টং-এর আড্ডা <span class="pill-live">ফ্রি গেম</span></span>
+                  <span class="mt-0.5 block text-sm text-slate-400">চায়ের টং দোকানের মার্জ গেম (Android)</span>
+                </span>
+              </a>
+              <a href="/games" class="mt-1 block rounded-xl border-t border-white/5 px-3 py-2.5 text-sm font-semibold text-brand-300 transition hover:bg-white/5">সব গেম দেখুন →</a>
+            </div>
+          </div>
+        </li>
         <li><a href="/#services" class="nav-link">সেবাসমূহ</a></li>
         <li><a href="/#process" class="nav-link">কাজের ধাপ</a></li>
         <li><a href="/#why-us" class="nav-link">কেন আমরা</a></li>
@@ -100,7 +117,15 @@
         </li>
         <li><a href="/saas" class="block rounded-lg px-3 py-2 text-sm font-semibold text-brand-300 hover:bg-white/5">সব সফটওয়্যার দেখুন →</a></li>
         <li class="my-2 border-t border-white/10"></li>
-        <li><a href="/games" class="block rounded-lg px-3 py-2 hover:bg-white/5">আমাদের গেম</a></li>
+        <li class="px-3 pb-1 pt-1 text-xs font-semibold uppercase tracking-wider text-slate-500">আমাদের গেম</li>
+        <li>
+          <a href="/games/tong-er-adda" class="flex items-center gap-3 rounded-lg px-3 py-2 hover:bg-white/5">
+            <img src="/assets/img/games/tong-er-adda/icon-192.webp" alt="" width="36" height="36" class="h-9 w-9 shrink-0 rounded-lg ring-1 ring-amber-400/50">
+            <span><span class="flex items-center gap-2 font-semibold text-white">টং-এর আড্ডা <span class="pill-live">ফ্রি গেম</span></span><span class="block text-sm text-slate-400">চায়ের টং দোকানের মার্জ গেম (Android)</span></span>
+          </a>
+        </li>
+        <li><a href="/games" class="block rounded-lg px-3 py-2 text-sm font-semibold text-brand-300 hover:bg-white/5">সব গেম দেখুন →</a></li>
+        <li class="my-2 border-t border-white/10"></li>
         <li><a href="/#services" class="block rounded-lg px-3 py-2 hover:bg-white/5">সেবাসমূহ</a></li>
         <li><a href="/#process" class="block rounded-lg px-3 py-2 hover:bg-white/5">কাজের ধাপ</a></li>
         <li><a href="/#why-us" class="block rounded-lg px-3 py-2 hover:bg-white/5">কেন আমরা</a></li>
