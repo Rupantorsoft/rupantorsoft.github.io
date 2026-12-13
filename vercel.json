@@ -1,5 +1,8 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
+  "redirects": [
+    { "source": "/saas/postpilot/dashboard{/}?", "destination": "/postpilot/dashboard", "permanent": false }
+  ],
   "rewrites": [
     { "source": "/postpilot", "destination": "https://postpilot-nine-rho.vercel.app/postpilot" },
     { "source": "/postpilot/:path*", "destination": "https://postpilot-nine-rho.vercel.app/postpilot/:path*" }

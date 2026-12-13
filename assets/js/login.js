@@ -1,11 +1,12 @@
 /**
  * Post Pilot login (/saas/postpilot/login/).
  *
- * Signs in with Supabase Auth from the browser, keeps the session in this
- * site's localStorage and opens the dashboard (/saas/postpilot/dashboard/).
- * Google sign-in and email confirmation links come back here with the
- * session in the URL fragment; supabase-js reads it and removes it.
- * Someone who is already signed in goes straight to the dashboard.
+ * Signs in with Supabase Auth from the browser, then hands the session to the
+ * Post Pilot app (/postpilot, forwarded by vercel.json) in the URL fragment.
+ * Fragments are never sent to a server; the app stores its own login, removes
+ * the fragment and opens the dashboard. Nothing is stored by this page.
+ * Google / Facebook sign-in and email confirmation links come back here with
+ * the session in the fragment and are handed over the same way.
  * The publishable key is safe in
  * client code; never put a secret or service_role key in this file.
  *
@@ -18,9 +19,9 @@
 
 const SUPABASE_URL = 'https://byekvckxvsqsxpsiefzl.supabase.co';
 const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_VwRu4JqHhKPxVYHYRCfQpA_146IWT-e';
-const LOGIN_URL = `${window.location.origin}/saas/postpilot/login/`;
-const DASHBOARD_URL = '/saas/postpilot/dashboard/';
-const DASHBOARD_DELAY_MS = 900;
+// Supabase only allows the address without www.
+const LOGIN_URL = `${window.location.origin.replace('://www.', '://')}/saas/postpilot/login/`;
+const APP_CALLBACK_URL = '/postpilot/auth/callback';
 const SUPABASE_JS_URL = 'https://esm.sh/@supabase/supabase-js@2';
 
 const TEXT = {
@@ -33,7 +34,7 @@ const TEXT = {
   banned: 'এই অ্যাকাউন্টটি সাময়িকভাবে বন্ধ আছে। আমাদের সাথে যোগাযোগ করুন।',
   network: 'ইন্টারনেট সংযোগে সমস্যা হচ্ছে। সংযোগ চেক করে আবার চেষ্টা করুন।',
   unknown: 'দুঃখিত, লগইন করা যায়নি। একটু পরে আবার চেষ্টা করুন।',
-  googleFailed: 'Google দিয়ে লগইন শুরু করা যায়নি। আবার চেষ্টা করুন।',
+  oauthFailed: 'লগইন শুরু করা যায়নি। আবার চেষ্টা করুন।',
   signingIn: 'লগইন হচ্ছে…',
   submit: 'লগইন করুন',
   showPassword: 'পাসওয়ার্ড দেখুন',
@@ -45,7 +46,7 @@ const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 const view = document.querySelector('[data-login-view]');
 const form = document.querySelector('[data-login-form]');
 const submit = document.querySelector('[data-login-submit]');
-const googleButton = document.querySelector('[data-google]');
+const oauthButtons = document.querySelectorAll('[data-oauth]');
 const alertBox = document.querySelector('[data-login-alert]');
 const alertText = document.querySelector('[data-login-alert-text]');
 const success = document.querySelector('[data-login-success]');
@@ -90,6 +91,10 @@ function showAlert(message) {
   alertBox.classList.remove('hidden');
   alertBox.classList.add('flex');
   alertBox.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+}
+
+function setOAuthDisabled(disabled) {
+  oauthButtons.forEach((button) => (button.disabled = disabled));
 }
 
 function setLoading(button, loading, label) {
@@ -157,38 +162,42 @@ try {
   const { createClient } = await import(SUPABASE_JS_URL);
   supabase = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {
     auth: {
-      // Implicit flow: Google and email links return the session in this
-      // page's URL fragment, which supabase-js reads and stores.
+      // Implicit flow: sign-in providers and email links return the session
+      // in this page's URL fragment, which is passed on to the app.
       flowType: 'implicit',
-      persistSession: true,
-      autoRefreshToken: true,
-      detectSessionInUrl: true,
+      persistSession: false,
+      autoRefreshToken: false,
+      detectSessionInUrl: false,
     },
   });
   submit.disabled = false;
-  googleButton.disabled = false;
+  setOAuthDisabled(false);
 } catch (error) {
   console.error('[login] Could not load Supabase client', error);
   showAlert(TEXT.network);
 }
 
-/** Show the signed-in message, then open the dashboard. */
-function showSignedIn() {
+/** Shows the signed-in message and opens the app with this session. */
+function openApp(session) {
   view.classList.add('hidden');
   success.classList.remove('hidden');
   success.focus?.();
-  setTimeout(() => window.location.replace(DASHBOARD_URL), DASHBOARD_DELAY_MS);
+  const hash = new URLSearchParams({
+    access_token: session.access_token,
+    refresh_token: session.refresh_token,
+    expires_in: String(session.expires_in ?? ''),
+    token_type: 'bearer',
+  });
+  window.location.replace(`${APP_CALLBACK_URL}#${hash}`);
 }
 
-/* Already signed in, or just back from Google / an email link. */
-const hashError = new URLSearchParams(window.location.hash.slice(1)).get('error_description');
-if (supabase) {
-  const { data } = await supabase.auth.getSession();
-  if (data.session) showSignedIn();
-  else if (hashError) {
-    history.replaceState(null, '', window.location.pathname + window.location.search);
-    showAlert(TEXT.unknown);
-  }
+/* Back from Google / Facebook or an email link: the result is in the fragment. */
+const returned = Object.fromEntries(new URLSearchParams(window.location.hash.slice(1)));
+if (returned.access_token || returned.error || returned.error_description) {
+  // Take the tokens out of the address bar and history straight away.
+  history.replaceState(null, '', window.location.pathname + window.location.search);
+  if (returned.access_token && returned.refresh_token) openApp(returned);
+  else showAlert(TEXT.unknown);
 }
 
 form.addEventListener('submit', async (event) => {
@@ -200,12 +209,12 @@ form.addEventListener('submit', async (event) => {
   if (!values) return;
 
   setLoading(submit, true, TEXT.signingIn);
-  googleButton.disabled = true;
+  setOAuthDisabled(true);
   try {
     const { data, error } = await supabase.auth.signInWithPassword(values);
     if (error) throw error;
     if (!data.session) throw new Error('No session returned');
-    showSignedIn();
+    openApp(data.session);
   } catch (error) {
     console.error('[login]', error);
     const text = translateError(error);
@@ -215,23 +224,32 @@ form.addEventListener('submit', async (event) => {
     }
     showAlert(text);
     setLoading(submit, false, TEXT.submit);
-    googleButton.disabled = false;
+    setOAuthDisabled(false);
   }
 });
 
-googleButton.addEventListener('click', async () => {
-  if (!supabase) return showAlert(TEXT.network);
-  clearErrors();
-  setLoading(googleButton, true);
-  googleButton.querySelector('svg:not(.icon)')?.classList.add('hidden');
-  try {
-    const { error } = await supabase.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: LOGIN_URL } });
-    if (error) throw error;
-    // The browser is now redirecting to Google.
-  } catch (error) {
-    console.error('[login] Google OAuth failed', error);
-    showAlert(translateError(error) === TEXT.network ? TEXT.network : TEXT.googleFailed);
-    setLoading(googleButton, false);
-    googleButton.querySelector('svg:not(.icon)')?.classList.remove('hidden');
-  }
-});
+/** One handler for every sign-in provider button (data-oauth="google" / "facebook"). */
+oauthButtons.forEach((button) =>
+  button.addEventListener('click', async () => {
+    if (!supabase) return showAlert(TEXT.network);
+    clearErrors();
+    setOAuthDisabled(true);
+    setLoading(button, true);
+    const icon = button.querySelector('svg:not(.icon)');
+    icon?.classList.add('hidden');
+    try {
+      const { error } = await supabase.auth.signInWithOAuth({ provider: button.dataset.oauth, options: { redirectTo: LOGIN_URL } });
+      if (error) throw error;
+      // The browser is now redirecting to the provider.
+    } catch (error) {
+      console.error('[login] OAuth failed', button.dataset.oauth, error);
+      showAlert(translateError(error) === TEXT.network ? TEXT.network : TEXT.oauthFailed);
+      setLoading(button, false);
+      setOAuthDisabled(false);
+      icon?.classList.remove('hidden');
+    }
+  })
+);
+
+/* Coming back with the browser's Back button can restore this page with its buttons still disabled. */
+window.addEventListener('pageshow', (event) => event.persisted && window.location.reload());
