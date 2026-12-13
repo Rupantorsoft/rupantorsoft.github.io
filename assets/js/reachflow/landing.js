@@ -5,7 +5,7 @@
  * who are already signed in. The page works without this script.
  */
 
-import { esc, fetchServices, formatBdt, getSession, PLATFORM_META, PLATFORM_ORDER, platformDot, priceOrder, ROUTES } from './core.js';
+import { categoryLabel, esc, fetchServices, formatBdt, getSession, PLATFORM_META, PLATFORM_ORDER, platformDot, priceOrder, ROUTES } from './core.js';
 
 /** @typedef {import('./core.js').PublicService} PublicService */
 /** @typedef {import('./core.js').Platform} Platform */
@@ -16,12 +16,12 @@ const grid = /** @type {HTMLElement} */ (document.querySelector('[data-price-gri
 /* Signed in? Point the calls to action at the app. */
 getSession().then((session) => {
   if (!session) return;
-  document.querySelectorAll('[data-app-cta]').forEach((a) => {
+  // The navbar stays exactly like the Post Pilot navbar; only the page buttons change.
+  document.querySelectorAll('main [data-app-cta], body > div [data-app-cta]').forEach((a) => {
     a.setAttribute('href', ROUTES.dashboard);
     const label = [...a.childNodes].find((n) => n.nodeType === Node.TEXT_NODE && n.textContent?.trim());
-    if (label) label.textContent = 'Open ReachFlow ';
+    if (label) label.textContent = 'ReachFlow খুলুন ';
   });
-  document.querySelector('[data-signin-link]')?.classList.add('!hidden');
 }).catch(() => {});
 
 /** @type {PublicService[]} */
@@ -50,8 +50,8 @@ function render(/** @type {Platform} */ platform) {
   grid.innerHTML = cheapest(platform).map((s) => `
     <a href="${ROUTES.dashboard}?platform=${s.platform}&category=${encodeURIComponent(s.category_label)}" class="rf-option flex items-center gap-3">
       ${platformDot(s.platform, 'h-9 w-9 text-xs rounded-lg')}
-      <span class="flex-1"><span class="block font-semibold text-white">${esc(s.category_label)}</span><span class="block text-xs text-slate-500">${esc(PLATFORM_META[s.platform].label)}${s.supports_refill ? ' · refill available' : ''}</span></span>
-      <span class="text-right"><span class="block text-xs text-slate-500">from</span><span class="font-bold tabular-nums text-brand-200">${formatBdt(s.sell_rate_bdt)}</span></span>
+      <span class="flex-1"><span class="block font-semibold text-white">${esc(categoryLabel(s.category_label))}</span><span class="block text-xs text-slate-500">${esc(PLATFORM_META[s.platform].label)}${s.supports_refill ? ' · রিফিল আছে' : ''}</span></span>
+      <span class="text-right"><span class="block text-xs text-slate-500">প্রতি ১,০০০</span><span class="font-bold tabular-nums text-brand-200">${formatBdt(s.sell_rate_bdt)}</span></span>
     </a>`).join('');
 }
 
@@ -63,7 +63,7 @@ if (platforms.length) {
   });
   render(platforms[0]);
 } else {
-  grid.innerHTML = '<p class="col-span-full text-sm text-slate-400">Live prices appear here once services are published. Sign in to see the full catalog.</p>';
+  grid.innerHTML = '<p class="col-span-full text-sm text-slate-400">সার্ভিস চালু হলেই এখানে লাইভ দাম দেখা যাবে। পুরো তালিকা দেখতে লগইন করুন।</p>';
 }
 
 /* Starter pack prices from the cheapest matching service. */
@@ -74,6 +74,6 @@ document.querySelectorAll('[data-pack]').forEach((card) => {
   const match = services.filter((s) => s.platform === platform && s.category_label === category).sort((a, b) => a.sell_rate_bdt - b.sell_rate_bdt)[0];
   const target = card.querySelector('[data-pack-price]');
   if (match && target) {
-    target.innerHTML = `<span class="text-slate-500">From</span> <span class="font-display text-xl font-bold text-white">${formatBdt(priceOrder(qty, 1, match.sell_rate_bdt).totalBdt)}</span>`;
+    target.innerHTML = `<span class="font-display text-xl font-bold text-white">${formatBdt(priceOrder(qty, 1, match.sell_rate_bdt).totalBdt)}</span> <span class="text-slate-500">থেকে শুরু</span>`;
   }
 });

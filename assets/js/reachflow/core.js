@@ -40,12 +40,12 @@ export const TRANSACTION_COLUMNS = 'id,type,amount_bdt,balance_after,reference_i
 
 /** @type {Record<Platform, { label: string; color: string; unit: string }>} */
 export const PLATFORM_META = {
-  facebook: { label: 'Facebook', color: 'bg-[#1877F2]', unit: 'likes' },
-  instagram: { label: 'Instagram', color: 'bg-gradient-to-br from-[#f58529] via-[#dd2a7b] to-[#8134af]', unit: 'likes' },
-  tiktok: { label: 'TikTok', color: 'bg-gradient-to-br from-[#25F4EE] to-[#FE2C55]', unit: 'views' },
-  youtube: { label: 'YouTube', color: 'bg-[#FF0000]', unit: 'views' },
-  x: { label: 'X', color: 'bg-slate-700', unit: 'likes' },
-  telegram: { label: 'Telegram', color: 'bg-[#229ED9]', unit: 'members' },
+  facebook: { label: 'Facebook', color: 'bg-[#1877F2]', unit: 'লাইক' },
+  instagram: { label: 'Instagram', color: 'bg-gradient-to-br from-[#f58529] via-[#dd2a7b] to-[#8134af]', unit: 'লাইক' },
+  tiktok: { label: 'TikTok', color: 'bg-gradient-to-br from-[#25F4EE] to-[#FE2C55]', unit: 'ভিউ' },
+  youtube: { label: 'YouTube', color: 'bg-[#FF0000]', unit: 'ভিউ' },
+  x: { label: 'X', color: 'bg-slate-700', unit: 'লাইক' },
+  telegram: { label: 'Telegram', color: 'bg-[#229ED9]', unit: 'মেম্বার' },
 };
 
 /** @type {Platform[]} */
@@ -111,7 +111,7 @@ export async function callFunction(name, body) {
   const session = await getSession();
   if (!session) {
     location.replace(ROUTES.login);
-    throw new ApiRequestError('unauthorized', 'Please sign in.', 401);
+    throw new ApiRequestError('unauthorized', 'অনুগ্রহ করে লগইন করুন।', 401);
   }
   let response;
   try {
@@ -125,15 +125,102 @@ export async function callFunction(name, body) {
       body: JSON.stringify(body ?? {}),
     });
   } catch {
-    throw new ApiRequestError('network', 'Could not connect. Check your internet connection and try again.', 0);
+    throw new ApiRequestError('network', 'সংযোগ করা যায়নি। ইন্টারনেট কানেকশন দেখে আবার চেষ্টা করুন।', 0);
   }
   const payload = await response.json().catch(() => null);
   if (!response.ok) {
     const error = /** @type {ApiError | null} */ (payload)?.error;
     if (response.status === 401) location.replace(ROUTES.login);
-    throw new ApiRequestError(error?.code ?? 'internal', error?.message ?? 'Something went wrong. Please try again.', response.status);
+    throw new ApiRequestError(error?.code ?? 'internal', toBangla(error?.message ?? 'Something went wrong. Please try again.'), response.status);
   }
   return /** @type {T} */ (payload);
+}
+
+/* ------------------------------------------------------------------ */
+/* Bangla copy for messages that come from the server                  */
+/* ------------------------------------------------------------------ */
+
+/** Server error messages and wallet notes are written in English; show them in Bangla. */
+const MESSAGE_BN = new Map([
+  ['Please sign in.', 'অনুগ্রহ করে লগইন করুন।'],
+  ['Missing credentials.', 'অনুগ্রহ করে লগইন করুন।'],
+  ['Your session has expired. Please sign in again.', 'আপনার সেশনের মেয়াদ শেষ। আবার লগইন করুন।'],
+  ['Something went wrong. Please try again.', 'কিছু একটা সমস্যা হয়েছে। আবার চেষ্টা করুন।'],
+  ['Choose a service.', 'একটি সার্ভিস বেছে নিন।'],
+  ['Choose an order.', 'একটি অর্ডার বেছে নিন।'],
+  ['Enter a quantity.', 'পরিমাণ লিখুন।'],
+  ['Add at least one comment, one per line.', 'অন্তত একটি কমেন্ট লিখুন, প্রতি লাইনে একটি।'],
+  ['Too many comments.', 'কমেন্টের সংখ্যা অনেক বেশি।'],
+  ['This service is not available right now.', 'এই সার্ভিসটি এখন পাওয়া যাচ্ছে না।'],
+  ['Your wallet balance is too low for this order. Top up and try again.', 'এই অর্ডারের জন্য ওয়ালেটে যথেষ্ট ব্যালেন্স নেই। টপ-আপ করে আবার চেষ্টা করুন।'],
+  ['Paste the link to your post, profile or video.', 'আপনার পোস্ট, প্রোফাইল বা ভিডিওর লিংক দিন।'],
+  ['That link does not look right. Check it and try again.', 'লিংকটি সঠিক মনে হচ্ছে না। একবার দেখে আবার চেষ্টা করুন।'],
+  ['Only web links (https://) are supported.', 'শুধু ওয়েব লিংক (https://) দেওয়া যাবে।'],
+  ['Runs must be a whole number.', 'ধাপের সংখ্যা পূর্ণসংখ্যা হতে হবে।'],
+  ['Natural Flow is not available for this service.', 'এই সার্ভিসে Natural Flow নেই।'],
+  ['Natural Flow is not available for custom comments.', 'নিজের লেখা কমেন্টের অর্ডারে Natural Flow ব্যবহার করা যায় না।'],
+  ['That schedule is too long.', 'শিডিউলটি অনেক লম্বা হয়ে গেছে।'],
+  ['Order not found.', 'অর্ডারটি পাওয়া যায়নি।'],
+  ['This service does not include refills.', 'এই সার্ভিসে রিফিল নেই।'],
+  ['Refills are available once an order is completed.', 'অর্ডার সম্পন্ন হওয়ার পরই রিফিল চাওয়া যায়।'],
+  ['A refill for this order is already in progress.', 'এই অর্ডারের একটি রিফিল এখন চলছে।'],
+  ['You can request one refill per order every 24 hours.', 'প্রতিটি অর্ডারে ২৪ ঘণ্টায় একবার রিফিল চাওয়া যায়।'],
+  ['This order is not eligible for a refill yet.', 'এই অর্ডারটি এখনো রিফিলের যোগ্য হয়নি।'],
+  ['We could not request a refill right now. Please try again later.', 'এই মুহূর্তে রিফিল চাওয়া গেল না। একটু পরে আবার চেষ্টা করুন।'],
+  ['No refill has been requested for this order.', 'এই অর্ডারে কোনো রিফিল চাওয়া হয়নি।'],
+  ['Could not check the refill right now.', 'এই মুহূর্তে রিফিলের অবস্থা দেখা গেল না।'],
+  ['Admins only.', 'শুধু অ্যাডমিনদের জন্য।'],
+  ['No account with that email.', 'এই ইমেইলে কোনো অ্যাকাউন্ট নেই।'],
+  ['Enter the customer email.', 'কাস্টমারের ইমেইল লিখুন।'],
+  ['Could not reach the fulfilment provider.', 'ডেলিভারি সিস্টেমের সাথে যোগাযোগ করা যায়নি।'],
+  ['Could not fetch the catalog from the fulfilment provider.', 'ডেলিভারি সিস্টেম থেকে সার্ভিসের তালিকা আনা যায়নি।'],
+  ['Order placed', 'অর্ডার করা হয়েছে'],
+  ['Order canceled; refunded in full', 'অর্ডার বাতিল হয়েছে; পুরো টাকা ফেরত'],
+  ['Order could not be started; refunded in full', 'অর্ডার শুরু করা যায়নি; পুরো টাকা ফেরত'],
+  ['Wallet top-up', 'ওয়ালেট টপ-আপ'],
+]);
+
+/** @type {[RegExp, string][]} */
+const PATTERN_BN = [
+  [/^Quantity must be between ([\d,]+) and ([\d,]+)\.$/, 'পরিমাণ $1 থেকে $2-এর মধ্যে হতে হবে।'],
+  [/^This service needs an? (.+) link\.$/, 'এই সার্ভিসের জন্য $1-এর লিংক দিন।'],
+  [/^The gap between drops must be at least (\d+) minutes\.$/, 'প্রতি ধাপের মাঝে অন্তত $1 মিনিট বিরতি দিন।'],
+  [/^Partially delivered; refunded ([\d,]+) undelivered$/, 'আংশিক ডেলিভারি হয়েছে; বাকি $1টির টাকা ফেরত'],
+];
+
+/** Returns the Bangla version of a known server message, or the message unchanged. */
+export function toBangla(/** @type {string} */ message) {
+  const exact = MESSAGE_BN.get(message);
+  if (exact) return exact;
+  for (const [pattern, replacement] of PATTERN_BN) {
+    if (pattern.test(message)) return bnDigits(message.replace(pattern, replacement));
+  }
+  return message;
+}
+
+/** @type {Record<string, string>} */
+const CATEGORY_BN = {
+  likes: 'লাইক',
+  followers: 'ফলোয়ার',
+  views: 'ভিউ',
+  comments: 'কমেন্ট',
+  members: 'মেম্বার',
+  subscribers: 'সাবস্ক্রাইবার',
+  shares: 'শেয়ার',
+  reactions: 'রিঅ্যাকশন',
+  'page likes': 'পেজ লাইক',
+  saves: 'সেভ',
+  retweets: 'রিপোস্ট',
+  reposts: 'রিপোস্ট',
+  'live views': 'লাইভ ভিউ',
+  'story views': 'স্টোরি ভিউ',
+  'watch time': 'ওয়াচ টাইম',
+  other: 'অন্যান্য',
+};
+
+/** Bangla name for a catalog category such as "Followers" (unknown labels are shown as they are). */
+export function categoryLabel(/** @type {string} */ category) {
+  return CATEGORY_BN[category.trim().toLowerCase()] ?? category;
 }
 
 /** Wallet balance in BDT for the signed-in user (0 when no wallet yet). */
@@ -176,35 +263,40 @@ export function priceOrder(quantity, runs, sellRateBdt) {
 
 /** @param {number} totalMins */
 export function formatDuration(totalMins) {
-  if (totalMins < 60) return `${totalMins} mins`;
-  if (totalMins >= 1440 && totalMins % 1440 === 0) return `${totalMins / 1440} day${totalMins === 1440 ? '' : 's'}`;
-  const hours = round2(totalMins / 60);
-  return `${hours} hour${hours === 1 ? '' : 's'}`;
+  if (totalMins < 60) return `${bnDigits(totalMins)} মিনিট`;
+  if (totalMins >= 1440 && totalMins % 1440 === 0) return `${bnDigits(totalMins / 1440)} দিন`;
+  return `${bnDigits(round2(totalMins / 60))} ঘণ্টা`;
 }
 
 /**
- * "200 likes every 60 mins for 5 hours"
+ * "প্রতি ১ ঘণ্টা পর পর ২০০ লাইক, মোট ৫ ঘণ্টা ধরে"
  * @param {number} quantity
  * @param {number} runs
  * @param {number} intervalMins
  * @param {string} unit
  */
 export function describeSchedule(quantity, runs, intervalMins, unit) {
-  return `${formatNumber(quantity)} ${unit} every ${intervalMins} mins for ${formatDuration(runs * intervalMins)}`;
+  return `প্রতি ${formatDuration(intervalMins)} পর পর ${formatNumber(quantity)} ${unit}, মোট ${formatDuration(runs * intervalMins)} ধরে`;
 }
 
-/** Lower-case unit for a category label, e.g. "Followers" -> "followers". */
+/** Unit for a category label in Bangla, e.g. "Followers" -> "ফলোয়ার". */
 export function unitFor(/** @type {string} */ category) {
   const c = category.trim().toLowerCase();
-  return c && c !== 'other' ? c : 'units';
+  return c && c !== 'other' ? categoryLabel(category) : 'টি';
 }
 
 /* ------------------------------------------------------------------ */
 /* Formatting                                                          */
 /* ------------------------------------------------------------------ */
 
-const bdt = new Intl.NumberFormat('en-BD', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-const int = new Intl.NumberFormat('en-US');
+const bdt = new Intl.NumberFormat('bn-BD', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const int = new Intl.NumberFormat('bn-BD');
+const BN_DIGITS = '০১২৩৪৫৬৭৮৯';
+
+/** Writes the digits 0-9 in a value as Bangla digits. */
+export function bnDigits(/** @type {unknown} */ value) {
+  return String(value).replace(/[0-9]/g, (d) => BN_DIGITS[Number(d)]);
+}
 
 /** @param {number} value */
 export function formatBdt(value) {
@@ -218,17 +310,17 @@ export function formatNumber(value) {
 
 /** @param {string} iso */
 export function formatDateTime(iso) {
-  return new Date(iso).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+  return new Date(iso).toLocaleString('bn-BD', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' });
 }
 
 /** @param {string} iso */
 export function timeAgo(iso) {
   const secs = Math.round((Date.now() - new Date(iso).getTime()) / 1000);
-  if (secs < 60) return 'just now';
+  if (secs < 60) return 'এইমাত্র';
   const mins = Math.round(secs / 60);
-  if (mins < 60) return `${mins} min ago`;
+  if (mins < 60) return `${bnDigits(mins)} মিনিট আগে`;
   const hours = Math.round(mins / 60);
-  if (hours < 24) return `${hours} h ago`;
+  if (hours < 24) return `${bnDigits(hours)} ঘণ্টা আগে`;
   return formatDateTime(iso);
 }
 
@@ -262,10 +354,21 @@ const STATUS_STYLE = {
   Failed: 'bg-rose-400/10 text-rose-200 ring-rose-400/30',
 };
 
+/** @type {Record<OrderStatus, string>} */
+export const STATUS_LABEL = {
+  Pending: 'অপেক্ষমাণ',
+  Processing: 'প্রসেসিং',
+  'In progress': 'চলছে',
+  Partial: 'আংশিক',
+  Completed: 'সম্পন্ন',
+  Canceled: 'বাতিল',
+  Failed: 'ব্যর্থ',
+};
+
 /** @param {OrderStatus} status */
 export function statusBadge(status) {
   const live = status === 'In progress' || status === 'Processing';
-  return `<span class="rf-badge ${STATUS_STYLE[status] ?? STATUS_STYLE.Pending}">${live ? '<span class="rf-live-dot"></span>' : ''}${esc(status)}</span>`;
+  return `<span class="rf-badge ${STATUS_STYLE[status] ?? STATUS_STYLE.Pending}">${live ? '<span class="rf-live-dot"></span>' : ''}${esc(STATUS_LABEL[status] ?? status)}</span>`;
 }
 
 /* ------------------------------------------------------------------ */
@@ -313,9 +416,9 @@ export function setBusy(button, busy) {
 /* ------------------------------------------------------------------ */
 
 const NAV = [
-  { key: 'dashboard', href: ROUTES.dashboard, label: 'New order', icon: 'i-plus' },
-  { key: 'orders', href: ROUTES.orders, label: 'Orders', icon: 'i-list' },
-  { key: 'wallet', href: ROUTES.wallet, label: 'Wallet', icon: 'i-wallet' },
+  { key: 'dashboard', href: ROUTES.dashboard, label: 'নতুন অর্ডার', icon: 'i-plus' },
+  { key: 'orders', href: ROUTES.orders, label: 'আমার অর্ডার', icon: 'i-list' },
+  { key: 'wallet', href: ROUTES.wallet, label: 'ওয়ালেট', icon: 'i-wallet' },
 ];
 
 /**
@@ -328,51 +431,141 @@ export async function mountShell(active, session) {
   if (!host) throw new Error('missing [data-rf-shell]');
 
   const { data: isAdmin } = await supabase.rpc('reachflow_is_admin');
-  const items = isAdmin ? [...NAV, { key: 'admin', href: ROUTES.admin, label: 'Admin', icon: 'i-sliders' }] : NAV;
+  const items = isAdmin ? [...NAV, { key: 'admin', href: ROUTES.admin, label: 'অ্যাডমিন', icon: 'i-sliders' }] : NAV;
   const email = session.user.email ?? '';
 
+  const meta = /** @type {Record<string, unknown>} */ (session.user.user_metadata ?? {});
+  const name = String(meta.full_name ?? meta.name ?? email.split('@')[0] ?? '').trim();
+  const avatarUrl = typeof meta.avatar_url === 'string' && /^https:\/\//.test(meta.avatar_url) ? meta.avatar_url : '';
+  const initials = (name.replace(/^(md|mohammad|mohammed)\.?\s+/i, '').trim().split(/\s+/).slice(0, 2).map((w) => w[0] ?? '').join('') || '?').toUpperCase();
+  const avatar = (/** @type {string} */ size) =>
+    avatarUrl
+      ? `<img src="${esc(avatarUrl)}" alt="" aria-hidden="true" referrerpolicy="no-referrer" class="${size} shrink-0 rounded-full object-cover ring-1 ring-white/10">`
+      : `<span class="flex ${size} shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-brand-400 to-violet-500 font-display font-bold text-white" aria-hidden="true">${esc(initials)}</span>`;
+  const isActive = (/** @type {string} */ key) => key === active;
+
+  // Same top bar as the Post Pilot app: brand on the left, a segmented menu in the
+  // middle (a row under the bar on phones), and the main action and account menu on the right.
+  host.className = 'sticky top-0 z-40 border-b border-white/[0.06] bg-ink-950/80 backdrop-blur-xl';
   host.innerHTML = `
-    <div class="container-page flex items-center justify-between gap-3 py-3">
-      <a href="${ROUTES.home}" class="flex items-center gap-2.5" aria-label="ReachFlow home">
-        <span class="rf-logo">${icon('i-waves', 'h-4 w-4')}</span>
-        <span class="font-display text-lg font-bold text-white">Reach<span class="text-brand-400">Flow</span></span>
-      </a>
-      <div class="flex items-center gap-2 sm:gap-3">
-        <a href="${ROUTES.wallet}" class="rf-balance" title="Wallet balance">
-          ${icon('i-wallet', 'h-4 w-4 text-brand-300')}
-          <span data-rf-balance class="tabular-nums">…</span>
+    <div class="mx-auto grid h-16 max-w-7xl grid-cols-[1fr_auto] items-center gap-3 px-4 sm:px-6 lg:grid-cols-[1fr_auto_1fr] lg:px-8">
+      <div class="flex min-w-0 items-center gap-3">
+        <a href="${ROUTES.dashboard}" class="flex items-center gap-3" aria-label="ReachFlow by Rupantorsoft — হোম">
+          <img src="/assets/img/logo-96.webp" alt="" width="40" height="40" class="h-9 w-9">
+          <span class="hidden flex-col leading-tight sm:flex">
+            <span class="font-display text-lg font-bold tracking-tight text-white">Rupantor<span class="text-brand-300">soft</span></span>
+          </span>
         </a>
-        <button type="button" class="rounded-full border border-white/10 p-2 text-slate-400 transition hover:border-rose-400/50 hover:text-rose-200" title="Sign out ${esc(email)}" aria-label="Sign out" data-rf-signout>
-          ${icon('i-log-out', 'h-4 w-4')}
-        </button>
+        <span class="h-6 w-px shrink-0 bg-white/10" aria-hidden="true"></span>
+        <a href="${ROUTES.home}" class="flex min-w-0 items-center gap-2 rounded-xl px-2 py-1.5 transition hover:bg-white/[0.05]">
+          <span class="rf-logo h-7 w-7">${icon('i-waves', 'h-4 w-4')}</span>
+          <span class="truncate font-display text-sm font-bold text-white">ReachFlow</span>
+        </a>
       </div>
-    </div>
-    <nav class="container-page -mb-px flex gap-1 overflow-x-auto" aria-label="ReachFlow">
-      ${
+
+      <nav aria-label="প্রধান নেভিগেশন" class="hidden lg:block">
+        <ul class="flex items-center gap-0.5 rounded-full border border-white/[0.07] bg-white/[0.03] p-1">
+          ${
     items.map((item) =>
-      `<a href="${item.href}" class="rf-tab" ${item.key === active ? 'aria-current="page"' : ''}>${icon(item.icon, 'h-4 w-4')} ${item.label}</a>`
+      `<li><a href="${item.href}" ${isActive(item.key) ? 'aria-current="page"' : ''} class="flex items-center gap-2 rounded-full px-3.5 py-1.5 text-sm transition ${
+        isActive(item.key) ? 'bg-ink-900 font-semibold text-white shadow-sm ring-1 ring-white/10' : 'text-slate-400 hover:bg-white/[0.05] hover:text-white'
+      }">${icon(item.icon, `hidden h-4 w-4 xl:block ${isActive(item.key) ? 'text-brand-300' : 'text-slate-500'}`)}<span>${item.label}</span></a></li>`
     ).join('')
   }
+        </ul>
+      </nav>
+
+      <div class="flex items-center justify-end gap-2 sm:gap-2.5">
+        <a href="${ROUTES.wallet}" class="hidden items-center gap-2 rounded-full border border-white/[0.08] bg-white/[0.03] px-3 py-1.5 text-sm font-semibold text-white transition hover:border-brand-400/50 sm:inline-flex" title="ওয়ালেট ব্যালেন্স">
+          ${icon('i-wallet', 'h-4 w-4 text-brand-300')}<span class="tabular-nums" data-rf-balance>…</span>
+        </a>
+        <a href="${ROUTES.dashboard}" class="btn-primary rounded-full px-3.5 py-1.5 text-sm" aria-label="নতুন অর্ডার">
+          ${icon('i-plus', 'h-4 w-4')}<span class="hidden sm:inline lg:hidden xl:inline">নতুন অর্ডার</span>
+        </a>
+        <div class="relative" data-rf-profile>
+          <button type="button" aria-haspopup="menu" aria-expanded="false" aria-controls="rf-account-menu" class="flex items-center rounded-full ring-2 ring-transparent transition hover:ring-brand-400/40 focus-visible:ring-brand-400" data-rf-profile-toggle>
+            <span class="sr-only">অ্যাকাউন্ট মেনু</span>${avatar('h-9 w-9 text-xs')}
+          </button>
+          <div id="rf-account-menu" role="menu" aria-label="অ্যাকাউন্ট" hidden class="absolute right-0 top-full z-50 mt-2 w-64 overflow-hidden rounded-2xl border border-white/10 bg-ink-800/95 p-1.5 shadow-[0_24px_48px_-12px_rgba(0,0,0,0.8)] backdrop-blur-xl">
+            <div class="flex items-center gap-3 px-3 py-3">
+              ${avatar('h-10 w-10 text-sm')}
+              <div class="min-w-0">
+                <p class="truncate text-sm font-semibold text-white">${esc(name)}</p>
+                <p class="truncate text-xs text-slate-500">${esc(email)}</p>
+              </div>
+            </div>
+            <div class="my-1 h-px bg-white/[0.06]"></div>
+            <a href="${ROUTES.wallet}" role="menuitem" class="flex items-center justify-between gap-3 rounded-xl px-3 py-2.5 text-sm text-slate-300 outline-none hover:bg-white/[0.05] hover:text-white focus-visible:bg-white/[0.06]">
+              <span class="flex items-center gap-3">${icon('i-wallet', 'h-4 w-4 text-slate-500')}ওয়ালেট</span><span class="tabular-nums text-xs text-slate-400" data-rf-balance-menu>…</span>
+            </a>
+            <a href="${ROUTES.orders}" role="menuitem" class="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm text-slate-300 outline-none hover:bg-white/[0.05] hover:text-white focus-visible:bg-white/[0.06]">${icon('i-list', 'h-4 w-4 text-slate-500')}আমার অর্ডার</a>
+            <a href="/saas" role="menuitem" class="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm text-slate-300 outline-none hover:bg-white/[0.05] hover:text-white focus-visible:bg-white/[0.06]">${icon('i-sparkles', 'h-4 w-4 text-slate-500')}আমাদের সব সফটওয়্যার</a>
+            <div class="my-1 h-px bg-white/[0.06]"></div>
+            <button type="button" role="menuitem" class="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-sm text-rose-300 outline-none hover:bg-rose-500/10 focus-visible:bg-rose-500/10" data-rf-signout>
+              ${icon('i-log-out', 'h-4 w-4')}লগআউট
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+    <nav aria-label="প্রধান নেভিগেশন" class="px-3 pb-2 lg:hidden">
+      <ul class="mx-auto grid ${isAdmin ? 'max-w-2xl grid-cols-4' : 'max-w-lg grid-cols-3'} gap-1 rounded-xl border border-white/[0.07] bg-white/[0.03] p-0.5">
+        ${
+    items.map((item) =>
+      `<li><a href="${item.href}" ${isActive(item.key) ? 'aria-current="page"' : ''} class="flex items-center justify-center gap-1.5 rounded-[10px] px-1 py-1.5 text-[12px] transition ${
+        isActive(item.key) ? 'bg-ink-900 font-semibold text-white shadow-sm ring-1 ring-white/10' : 'text-slate-400 hover:text-white'
+      }">${icon(item.icon, `hidden h-4 w-4 min-[400px]:block ${isActive(item.key) ? 'text-brand-300' : 'text-slate-500'}`)}<span class="truncate">${item.label}</span></a></li>`
+    ).join('')
+  }
+      </ul>
     </nav>`;
+
+  // Account menu: opens below the avatar, closes on outside click or Escape.
+  const profile = /** @type {HTMLElement} */ (host.querySelector('[data-rf-profile]'));
+  const toggle = /** @type {HTMLButtonElement} */ (host.querySelector('[data-rf-profile-toggle]'));
+  const menu = /** @type {HTMLElement} */ (host.querySelector('#rf-account-menu'));
+  const setOpen = (/** @type {boolean} */ open) => {
+    menu.hidden = !open;
+    toggle.setAttribute('aria-expanded', String(open));
+    if (open) /** @type {HTMLElement | null} */ (menu.querySelector('[role=menuitem]'))?.focus();
+  };
+  toggle.addEventListener('click', () => setOpen(menu.hidden));
+  document.addEventListener('pointerdown', (e) => {
+    if (!menu.hidden && !profile.contains(/** @type {Node} */ (e.target))) setOpen(false);
+  });
+  document.addEventListener('keydown', (e) => {
+    if (menu.hidden) return;
+    if (e.key === 'Escape') {
+      setOpen(false);
+      toggle.focus();
+    }
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+      const entries = /** @type {HTMLElement[]} */ ([...menu.querySelectorAll('[role=menuitem]')]);
+      const i = entries.indexOf(/** @type {HTMLElement} */ (document.activeElement));
+      e.preventDefault();
+      entries[e.key === 'ArrowDown' ? (i + 1) % entries.length : (i - 1 + entries.length) % entries.length]?.focus();
+    }
+  });
 
   host.querySelector('[data-rf-signout]')?.addEventListener('click', async () => {
     await supabase.auth.signOut().catch(() => {});
     location.replace(ROUTES.login);
   });
 
-  const balanceEl = /** @type {HTMLElement} */ (host.querySelector('[data-rf-balance]'));
+  const balanceEls = /** @type {HTMLElement[]} */ ([...host.querySelectorAll('[data-rf-balance],[data-rf-balance-menu]')]);
+  const showBalance = (/** @type {string} */ text) => balanceEls.forEach((el) => (el.textContent = text));
   const refreshBalance = async () => {
     try {
       const balance = await fetchBalance();
-      balanceEl.textContent = formatBdt(balance);
+      showBalance(formatBdt(balance));
       return balance;
     } catch {
-      balanceEl.textContent = '—';
+      showBalance('—');
       return 0;
     }
   };
   /** @param {number} value */
-  const setBalance = (value) => (balanceEl.textContent = formatBdt(value));
+  const setBalance = (value) => showBalance(formatBdt(value));
   await refreshBalance();
   return { isAdmin: Boolean(isAdmin), refreshBalance, setBalance };
 }

@@ -5,7 +5,7 @@
  * on the server (refunds, admin top-ups, future payment callbacks).
  */
 
-import { esc, formatBdt, formatDateTime, mountShell, requireSession, reveal, setBusy, supabase, toast, TRANSACTION_COLUMNS } from './core.js';
+import { esc, formatBdt, formatDateTime, formatNumber, mountShell, requireSession, reveal, setBusy, supabase, toast, toBangla, TRANSACTION_COLUMNS } from './core.js';
 import { TOPUP_PROVIDERS } from './topup.js';
 
 /** @typedef {import('./core.js').PublicWalletTransaction} PublicWalletTransaction */
@@ -27,11 +27,11 @@ const el = {
 
 /** @type {Record<string, { label: string; tone: string }>} */
 const TYPE = {
-  topup: { label: 'Top-up', tone: 'bg-emerald-400/10 text-emerald-200 ring-emerald-400/30' },
-  order_debit: { label: 'Order', tone: 'bg-white/5 text-slate-300 ring-white/15' },
-  order_refund: { label: 'Refund', tone: 'bg-brand-400/10 text-brand-200 ring-brand-400/30' },
-  partial_refund: { label: 'Partial refund', tone: 'bg-violet-400/10 text-violet-200 ring-violet-400/30' },
-  admin_adjustment: { label: 'Adjustment', tone: 'bg-amber-400/10 text-amber-200 ring-amber-400/30' },
+  topup: { label: 'টপ-আপ', tone: 'bg-emerald-400/10 text-emerald-200 ring-emerald-400/30' },
+  order_debit: { label: 'অর্ডার', tone: 'bg-white/5 text-slate-300 ring-white/15' },
+  order_refund: { label: 'ফেরত', tone: 'bg-brand-400/10 text-brand-200 ring-brand-400/30' },
+  partial_refund: { label: 'আংশিক ফেরত', tone: 'bg-violet-400/10 text-violet-200 ring-violet-400/30' },
+  admin_adjustment: { label: 'সমন্বয়', tone: 'bg-amber-400/10 text-amber-200 ring-amber-400/30' },
 };
 
 const state = { limit: PAGE, filter: 'all', method: 'manual' };
@@ -57,8 +57,8 @@ async function loadLedger() {
     return `<tr>
       <td class="whitespace-nowrap text-slate-400">${esc(formatDateTime(t.created_at))}</td>
       <td><span class="rf-badge ${type.tone}">${esc(type.label)}</span></td>
-      <td class="max-w-[240px] truncate text-slate-300">${esc(t.note ?? '')}${
-      t.reference_id && t.type !== 'topup' ? ` <a class="text-xs text-brand-300 hover:underline" href="/saas/reachflow/orders/">View orders</a>` : ''
+      <td class="max-w-[240px] truncate text-slate-300">${esc(toBangla(t.note ?? ''))}${
+      t.reference_id && t.type !== 'topup' ? ` <a class="text-xs text-brand-300 hover:underline" href="/saas/reachflow/orders/">অর্ডার দেখুন</a>` : ''
     }</td>
       <td class="whitespace-nowrap text-right font-semibold tabular-nums ${amount > 0 ? 'text-emerald-300' : 'text-white'}">${amount > 0 ? '+' : '−'}${formatBdt(Math.abs(amount))}</td>
       <td class="whitespace-nowrap text-right tabular-nums text-slate-400">${formatBdt(Number(t.balance_after))}</td>
@@ -71,7 +71,7 @@ async function loadLedger() {
 /* ---------- Top-up ---------- */
 
 el.amounts.innerHTML = [500, 1000, 2000, 5000, 10000, 20000].map((a) =>
-  `<button type="button" class="rf-chip justify-center px-2 py-2 text-sm tabular-nums" aria-pressed="${a === 500}" data-amount="${a}">৳${a.toLocaleString('en-US')}</button>`
+  `<button type="button" class="rf-chip justify-center px-2 py-2 text-sm tabular-nums" aria-pressed="${a === 500}" data-amount="${a}">৳${formatNumber(a)}</button>`
 ).join('');
 el.amounts.addEventListener('click', (event) => {
   const button = /** @type {HTMLElement} */ (event.target).closest('[data-amount]');
@@ -92,7 +92,7 @@ el.methods.addEventListener('change', (event) => (state.method = /** @type {HTML
 el.start.addEventListener('click', async () => {
   const amount = Math.round(Number(el.amount.value));
   if (!Number.isFinite(amount) || amount < 100) {
-    toast('The minimum top-up is ৳100.', 'error');
+    toast('কমপক্ষে ৳১০০ যোগ করতে হবে।', 'error');
     el.amount.focus();
     return;
   }
@@ -122,17 +122,17 @@ el.ledgerFilters.addEventListener('click', async (event) => {
   state.filter = button.getAttribute('data-ledger-filter') ?? 'all';
   state.limit = PAGE;
   el.ledgerFilters.querySelectorAll('[data-ledger-filter]').forEach((b) => b.setAttribute('aria-selected', String(b === button)));
-  await loadLedger().catch(() => toast('Could not load transactions.', 'error'));
+  await loadLedger().catch(() => toast('লেনদেনগুলো লোড করা যায়নি।', 'error'));
 });
 el.ledgerMore.addEventListener('click', async () => {
   state.limit += PAGE;
-  await loadLedger().catch(() => toast('Could not load transactions.', 'error'));
+  await loadLedger().catch(() => toast('লেনদেনগুলো লোড করা যায়নি।', 'error'));
 });
 
 try {
   await Promise.all([loadBalance(), loadLedger()]);
 } catch (error) {
   console.error('[reachflow] wallet', error);
-  toast('Could not load your wallet. Refresh to try again.', 'error');
+  toast('আপনার ওয়ালেট লোড করা যায়নি। রিফ্রেশ করে আবার চেষ্টা করুন।', 'error');
 }
 reveal();

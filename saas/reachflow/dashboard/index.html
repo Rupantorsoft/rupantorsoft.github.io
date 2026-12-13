@@ -1,10 +1,10 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="bn">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>New order — ReachFlow</title>
-  <meta name="description" content="New order in your ReachFlow account.">
+  <title>নতুন অর্ডার — ReachFlow</title>
+  <meta name="description" content="আপনার ReachFlow অ্যাকাউন্টে নতুন অর্ডার দিন।">
   <meta name="theme-color" content="#060b18">
   <link rel="canonical" href="https://rupantorsoft.com/saas/reachflow/dashboard/">
   <meta name="robots" content="noindex">
@@ -13,8 +13,9 @@
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://rupantorsoft.com/saas/reachflow/dashboard/">
   <meta property="og:site_name" content="Rupantorsoft">
-  <meta property="og:title" content="New order — ReachFlow">
-  <meta property="og:description" content="New order in your ReachFlow account.">
+  <meta property="og:title" content="নতুন অর্ডার — ReachFlow">
+  <meta property="og:description" content="আপনার ReachFlow অ্যাকাউন্টে নতুন অর্ডার দিন।">
+  <meta property="og:locale" content="bn_BD">
   <meta property="og:image" content="https://rupantorsoft.com/rupantorsoft_logo.png">
   <meta name="twitter:card" content="summary">
 
@@ -33,68 +34,74 @@
   <script type="module" src="/assets/js/reachflow/dashboard.js"></script>
 </head>
 
-<body class="min-h-screen">
-  <a href="#main" class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[60] focus:rounded-lg focus:bg-brand-400 focus:px-4 focus:py-2 focus:font-semibold focus:text-ink-950">Skip to content</a>
+<body class="relative min-h-screen">
+  <a href="#main" class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[60] focus:rounded-lg focus:bg-brand-400 focus:px-4 focus:py-2 focus:font-semibold focus:text-ink-950">মূল অংশে যান</a>
 
   <!-- App header: rendered by /assets/js/reachflow/core.js (mountShell) -->
-  <header class="sticky top-0 z-40 border-b border-white/10 bg-ink-950/85 backdrop-blur-lg" data-rf-shell>
-    <div class="container-page flex h-[104px] items-center"><span class="font-display text-lg font-bold text-white">Reach<span class="text-brand-400">Flow</span></span></div>
+  <div class="pointer-events-none fixed inset-0 -z-10" aria-hidden="true">
+    <div class="bg-glow absolute -top-40 left-1/3 h-96 w-[36rem] opacity-40"></div>
+    <div class="bg-grid absolute inset-0 opacity-40"></div>
+  </div>
+
+  <!-- App top bar (same as the Post Pilot app): rendered by /assets/js/reachflow/core.js (mountShell) -->
+  <header class="sticky top-0 z-40 border-b border-white/[0.06] bg-ink-950/80 backdrop-blur-xl" data-rf-shell>
+    <div class="mx-auto flex h-16 max-w-7xl items-center px-4 sm:px-6 lg:px-8"><img src="/assets/img/logo-96.webp" alt="" width="40" height="40" class="h-9 w-9"></div>
   </header>
 
-  <main id="main" class="container-page py-8 md:py-10">
-    <p class="flex items-center gap-2 py-24 text-slate-400" role="status" data-rf-loading>
-      <svg class="icon h-5 w-5 animate-spin" aria-hidden="true"><use href="/assets/img/icons.svg#i-loader"/></svg> Loading…
+  <main id="main" class="mx-auto max-w-7xl px-4 py-6 sm:px-6 md:py-8 lg:px-8">
+    <p class="flex items-center justify-center gap-2 py-24 text-slate-400" role="status" data-rf-loading>
+      <svg class="icon h-5 w-5 animate-spin" aria-hidden="true"><use href="/assets/img/icons.svg#i-loader"/></svg> লোড হচ্ছে…
     </p>
 
     <div class="hidden" data-rf-view>
-      <div class="mb-6">
-        <h1 class="text-2xl font-bold md:text-3xl">New order</h1>
-        <p class="mt-1 text-slate-400">Pick a service, paste your link and choose how fast it should arrive.</p>
+      <div class="mb-8">
+        <h1 class="font-display text-3xl font-bold tracking-tight text-white sm:text-4xl">নতুন অর্ডার</h1>
+        <p class="mt-2 text-slate-500">সার্ভিস বেছে নিন, লিংক দিন, আর ঠিক করে দিন কত দ্রুত ডেলিভারি চান।</p>
       </div>
       <div class="grid gap-6 lg:grid-cols-[1fr_360px]">
         <form class="space-y-6" novalidate data-order-form>
           <!-- 1. Platform -->
           <section class="rf-panel" aria-labelledby="step-platform">
-            <h2 id="step-platform" class="mb-4 flex items-center gap-2 text-base font-semibold"><span class="rf-step">1</span> Choose a platform</h2>
-            <div class="flex flex-wrap gap-2" role="tablist" aria-label="Platform" data-platforms></div>
+            <h2 id="step-platform" class="mb-4 flex items-center gap-2 text-base font-semibold"><span class="rf-step">১</span> প্ল্যাটফর্ম বেছে নিন</h2>
+            <div class="flex flex-wrap gap-2" role="tablist" aria-label="প্ল্যাটফর্ম" data-platforms></div>
           </section>
 
           <!-- 2. Service -->
           <section class="rf-panel" aria-labelledby="step-service">
-            <h2 id="step-service" class="mb-4 flex items-center gap-2 text-base font-semibold"><span class="rf-step">2</span> Pick a service</h2>
+            <h2 id="step-service" class="mb-4 flex items-center gap-2 text-base font-semibold"><span class="rf-step">২</span> সার্ভিস বেছে নিন</h2>
             <div class="mb-4 flex flex-wrap gap-2" data-categories></div>
             <div class="grid gap-3 sm:grid-cols-2" data-services></div>
-            <p class="hidden rounded-xl border border-white/10 bg-white/5 p-4 text-sm text-slate-400" data-services-empty>No services are available for this platform yet. Check back soon.</p>
+            <p class="hidden rounded-xl border border-white/10 bg-white/5 p-4 text-sm text-slate-400" data-services-empty>এই প্ল্যাটফর্মে এখনো কোনো সার্ভিস নেই। শীঘ্রই আবার দেখুন।</p>
           </section>
 
           <!-- 3. Details -->
           <section class="rf-panel space-y-5" aria-labelledby="step-details">
-            <h2 id="step-details" class="flex items-center gap-2 text-base font-semibold"><span class="rf-step">3</span> Add your link</h2>
+            <h2 id="step-details" class="flex items-center gap-2 text-base font-semibold"><span class="rf-step">৩</span> লিংক দিন</h2>
             <div>
-              <label for="rf-url" class="form-label">Post, profile or video link</label>
+              <label for="rf-url" class="form-label">পোস্ট, প্রোফাইল বা ভিডিওর লিংক</label>
               <div class="relative">
                 <span class="pointer-events-none absolute inset-y-0 left-3.5 flex items-center text-slate-500"><svg class="icon h-4 w-4" aria-hidden="true"><use href="/assets/img/reachflow-icons.svg#i-link"/></svg></span>
                 <input id="rf-url" name="url" type="url" inputmode="url" autocomplete="off" required class="field-light pl-10" placeholder="https://instagram.com/p/…" aria-describedby="rf-url-hint rf-url-error" data-url>
               </div>
-              <p id="rf-url-hint" class="mt-1.5 text-xs text-slate-500">Make sure the post or profile is public. We never ask for your password.</p>
+              <p id="rf-url-hint" class="mt-1.5 text-xs text-slate-500">পোস্ট বা প্রোফাইলটি পাবলিক কিনা দেখে নিন। আমরা কখনো পাসওয়ার্ড চাই না।</p>
               <p id="rf-url-error" class="mt-1.5 text-sm text-rose-400" hidden data-url-error></p>
             </div>
 
             <div data-qty-wrap>
               <div class="mb-2 flex items-baseline justify-between gap-3">
-                <label for="rf-qty" class="form-label mb-0">Quantity<span class="text-slate-500" data-per-drop hidden> per drop</span></label>
+                <label for="rf-qty" class="form-label mb-0">পরিমাণ<span class="text-slate-500" data-per-drop hidden> (প্রতি ধাপে)</span></label>
                 <span class="text-xs text-slate-500" data-qty-limits></span>
               </div>
               <div class="flex items-center gap-4">
-                <input type="range" class="rf-range h-2 flex-1 cursor-pointer" aria-label="Quantity slider" data-qty-range>
+                <input type="range" class="rf-range h-2 flex-1 cursor-pointer" aria-label="পরিমাণ স্লাইডার" data-qty-range>
                 <input id="rf-qty" name="quantity" type="number" inputmode="numeric" class="field-light w-32 text-right tabular-nums" aria-describedby="rf-qty-error" data-qty>
               </div>
               <p id="rf-qty-error" class="mt-1.5 text-sm text-rose-400" hidden data-qty-error></p>
             </div>
 
             <div class="hidden" data-comments-wrap>
-              <label for="rf-comments" class="form-label">Your comments <span class="text-slate-500">(one per line)</span></label>
-              <textarea id="rf-comments" name="comments" rows="6" class="field-light" placeholder="Love this!&#10;Where can I buy it?&#10;Great work 🔥" aria-describedby="rf-comments-count" data-comments></textarea>
+              <label for="rf-comments" class="form-label">আপনার কমেন্ট <span class="text-slate-500">(প্রতি লাইনে একটি)</span></label>
+              <textarea id="rf-comments" name="comments" rows="6" class="field-light" placeholder="দারুণ হয়েছে!&#10;কোথা থেকে কিনতে পারব?&#10;অসাধারণ কাজ 🔥" aria-describedby="rf-comments-count" data-comments></textarea>
               <p id="rf-comments-count" class="mt-1.5 text-xs text-slate-500" data-comments-count></p>
             </div>
           </section>
@@ -104,29 +111,29 @@
             <div class="flex items-start justify-between gap-4">
               <div>
                 <h2 id="step-flow" class="flex items-center gap-2 text-base font-semibold"><svg class="icon h-5 w-5 text-brand-300" aria-hidden="true"><use href="/assets/img/reachflow-icons.svg#i-waves"/></svg> Natural Flow</h2>
-                <p class="mt-1 text-sm text-slate-400">Spread delivery into smaller drops over time, so growth looks steady instead of sudden.</p>
+                <p class="mt-1 text-sm text-slate-400">অর্ডারটি কয়েকটি ধাপে ভাগ করে সময় নিয়ে ডেলিভারি হবে, তাই গ্রোথ হঠাৎ না দেখিয়ে স্বাভাবিক দেখাবে।</p>
               </div>
               <button type="button" role="switch" aria-checked="false" aria-labelledby="step-flow" class="rf-switch mt-1" data-flow-toggle></button>
             </div>
-            <p class="mt-3 hidden text-sm text-slate-500" data-flow-unavailable>Natural Flow isn’t available for this service.</p>
+            <p class="mt-3 hidden text-sm text-slate-500" data-flow-unavailable>এই সার্ভিসে Natural Flow নেই।</p>
             <div class="mt-5 hidden space-y-5" data-flow-fields>
               <div class="grid gap-4 sm:grid-cols-2">
                 <div>
-                  <label for="rf-runs" class="form-label">Number of drops</label>
+                  <label for="rf-runs" class="form-label">কয় ধাপে ডেলিভারি</label>
                   <input id="rf-runs" type="number" inputmode="numeric" min="2" max="1000" value="5" class="field-light tabular-nums" data-runs>
                 </div>
                 <div>
-                  <label for="rf-interval" class="form-label">Time between drops</label>
+                  <label for="rf-interval" class="form-label">প্রতি ধাপের মাঝে বিরতি</label>
                   <select id="rf-interval" class="field-light" data-interval>
-                    <option value="5">5 minutes</option>
-                    <option value="10">10 minutes</option>
-                    <option value="15">15 minutes</option>
-                    <option value="30">30 minutes</option>
-                    <option value="60" selected>1 hour</option>
-                    <option value="120">2 hours</option>
-                    <option value="360">6 hours</option>
-                    <option value="720">12 hours</option>
-                    <option value="1440">24 hours</option>
+                    <option value="5">৫ মিনিট</option>
+                    <option value="10">১০ মিনিট</option>
+                    <option value="15">১৫ মিনিট</option>
+                    <option value="30">৩০ মিনিট</option>
+                    <option value="60" selected>১ ঘণ্টা</option>
+                    <option value="120">২ ঘণ্টা</option>
+                    <option value="360">৬ ঘণ্টা</option>
+                    <option value="720">১২ ঘণ্টা</option>
+                    <option value="1440">২৪ ঘণ্টা</option>
                   </select>
                 </div>
               </div>
@@ -141,23 +148,23 @@
         </form>
 
         <!-- Summary -->
-        <aside class="lg:sticky lg:top-32 lg:self-start" aria-labelledby="summary-title">
+        <aside class="lg:sticky lg:top-6 lg:self-start" aria-labelledby="summary-title">
           <div class="rf-panel">
-            <h2 id="summary-title" class="text-base font-semibold">Order summary</h2>
+            <h2 id="summary-title" class="text-base font-semibold">অর্ডারের সারসংক্ষেপ</h2>
             <div class="mt-4 flex items-center gap-3 rounded-xl border border-white/10 bg-white/[0.03] p-3" data-summary-service>
-              <span class="text-sm text-slate-500">Choose a service to see the price.</span>
+              <span class="text-sm text-slate-500">দাম দেখতে একটি সার্ভিস বেছে নিন।</span>
             </div>
             <dl class="mt-4 space-y-2.5 text-sm">
-              <div class="flex justify-between gap-3"><dt class="text-slate-400">Price per 1,000</dt><dd class="tabular-nums text-white" data-sum-rate>—</dd></div>
-              <div class="flex justify-between gap-3"><dt class="text-slate-400">Total quantity</dt><dd class="tabular-nums text-white" data-sum-qty>—</dd></div>
-              <div class="flex justify-between gap-3" data-sum-flow-row hidden><dt class="text-slate-400">Delivery</dt><dd class="text-right text-white" data-sum-flow></dd></div>
-              <div class="flex justify-between gap-3 border-t border-white/10 pt-3 text-base"><dt class="font-semibold text-white">Total</dt><dd class="font-bold tabular-nums text-white" data-sum-total>৳0.00</dd></div>
-              <div class="flex justify-between gap-3"><dt class="text-slate-400">Wallet balance</dt><dd class="tabular-nums" data-sum-balance>—</dd></div>
-              <div class="flex justify-between gap-3"><dt class="text-slate-400">After this order</dt><dd class="tabular-nums" data-sum-after>—</dd></div>
+              <div class="flex justify-between gap-3"><dt class="text-slate-400">প্রতি ১,০০০-এর দাম</dt><dd class="tabular-nums text-white" data-sum-rate>—</dd></div>
+              <div class="flex justify-between gap-3"><dt class="text-slate-400">মোট পরিমাণ</dt><dd class="tabular-nums text-white" data-sum-qty>—</dd></div>
+              <div class="flex justify-between gap-3" data-sum-flow-row hidden><dt class="text-slate-400">ডেলিভারি</dt><dd class="text-right text-white" data-sum-flow></dd></div>
+              <div class="flex justify-between gap-3 border-t border-white/10 pt-3 text-base"><dt class="font-semibold text-white">মোট</dt><dd class="font-bold tabular-nums text-white" data-sum-total>৳0.00</dd></div>
+              <div class="flex justify-between gap-3"><dt class="text-slate-400">ওয়ালেট ব্যালেন্স</dt><dd class="tabular-nums" data-sum-balance>—</dd></div>
+              <div class="flex justify-between gap-3"><dt class="text-slate-400">অর্ডারের পর ব্যালেন্স</dt><dd class="tabular-nums" data-sum-after>—</dd></div>
             </dl>
             <div class="mt-4 hidden items-start gap-2 rounded-xl border border-amber-400/30 bg-amber-500/10 p-3 text-sm text-amber-100" data-sum-low>
               <svg class="icon mt-0.5 h-4 w-4 shrink-0" aria-hidden="true"><use href="/assets/img/icons.svg#i-circle-alert"/></svg>
-              <p>Your balance is too low for this order. <a href="/saas/reachflow/wallet/" class="font-semibold underline underline-offset-2">Top up your wallet</a></p>
+              <p>এই অর্ডারের জন্য ব্যালেন্স যথেষ্ট নয়। <a href="/saas/reachflow/wallet/" class="font-semibold underline underline-offset-2">ওয়ালেটে টাকা যোগ করুন</a></p>
             </div>
             <div class="mt-4 hidden items-start gap-2 rounded-xl border border-rose-400/30 bg-rose-500/10 p-3 text-sm text-rose-100" role="alert" data-order-alert>
               <svg class="icon mt-0.5 h-4 w-4 shrink-0" aria-hidden="true"><use href="/assets/img/icons.svg#i-circle-alert"/></svg>
@@ -165,9 +172,9 @@
             </div>
             <button type="button" class="btn-primary mt-5 w-full rounded-xl py-3.5 text-base" disabled data-place-order>
               <svg class="icon hidden h-5 w-5 animate-spin" aria-hidden="true" data-spinner><use href="/assets/img/icons.svg#i-loader"/></svg>
-              <span>Place order</span>
+              <span>অর্ডার করুন</span>
             </button>
-            <p class="mt-3 flex items-center justify-center gap-1.5 text-xs text-slate-500"><svg class="icon h-3.5 w-3.5 text-emerald-400" aria-hidden="true"><use href="/assets/img/icons.svg#i-shield-check"/></svg> Undelivered amounts are refunded to your wallet automatically.</p>
+            <p class="mt-3 flex items-center justify-center gap-1.5 text-xs text-slate-500"><svg class="icon h-3.5 w-3.5 text-emerald-400" aria-hidden="true"><use href="/assets/img/icons.svg#i-shield-check"/></svg> ডেলিভারি না হলে টাকা অটোমেটিক ওয়ালেটে ফেরত আসে।</p>
           </div>
         </aside>
       </div>

@@ -35,46 +35,67 @@
   <script type="module" src="/assets/js/login.js?v=4"></script>
 </head>
 
-<body>
+<body class="min-h-screen bg-ink-950">
   <a href="#main" class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[60] focus:rounded-lg focus:bg-brand-400 focus:px-4 focus:py-2 focus:font-semibold focus:text-ink-950">মূল অংশে যান</a>
 
-  <header class="border-b border-white/10 bg-ink-950/80 backdrop-blur-lg">
-    <div class="container-page flex items-center justify-between gap-4 py-4">
-      <a href="/" class="flex shrink-0 items-center gap-3" aria-label="Rupantorsoft — হোম">
-        <img src="/assets/img/logo-96.webp" alt="" width="40" height="40" class="h-10 w-10">
-        <span class="font-display text-xl font-bold tracking-tight text-white">Rupantor<span class="text-brand-400">soft</span></span>
-      </a>
-      <a href="/saas/postpilot" class="inline-flex items-center gap-1.5 text-sm font-medium text-slate-300 transition hover:text-brand-300"><svg class="icon h-4 w-4" aria-hidden="true"><use href="/assets/img/icons.svg#i-arrow-left"/></svg> Post Pilot-এ ফিরে যান</a>
+  <div class="pointer-events-none fixed inset-0 -z-10 overflow-hidden" aria-hidden="true">
+    <div class="bg-grid absolute inset-0 opacity-60"></div>
+    <div class="bg-glow absolute -left-40 top-10 h-[34rem] w-[34rem]"></div>
+    <div class="bg-glow absolute -right-40 bottom-0 h-[28rem] w-[28rem] opacity-60"></div>
+  </div>
+
+  <header class="sticky top-0 z-40 border-b border-white/[0.06] bg-ink-950/80 backdrop-blur-xl">
+    <div class="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
+      <div class="flex min-w-0 items-center gap-3">
+        <a href="/" class="flex shrink-0 items-center gap-2.5" aria-label="Rupantorsoft — হোম">
+          <img src="/assets/img/logo-96.webp" alt="" width="36" height="36" class="h-9 w-9">
+          <span class="hidden font-display text-lg font-bold tracking-tight text-white sm:inline">Rupantor<span class="text-brand-400">soft</span></span>
+        </a>
+        <span class="h-6 w-px bg-white/10" aria-hidden="true"></span>
+        <a href="/saas/postpilot" class="flex min-w-0 items-center gap-2"><span class="flex h-8 w-8 items-center justify-center rounded-lg bg-brand-400/15 text-brand-300 ring-1 ring-brand-400/30"><svg class="icon h-4 w-4" aria-hidden="true"><use href="/assets/img/icons.svg#i-bot"/></svg></span><span class="font-display text-[15px] font-bold text-white">Post Pilot</span></a>
+      </div>
+      <a href="/saas/postpilot" class="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-white/10 bg-white/[0.04] px-3.5 py-1.5 text-sm font-medium text-slate-300 transition hover:border-white/20 hover:text-white"><svg class="icon h-4 w-4" aria-hidden="true"><use href="/assets/img/icons.svg#i-arrow-left"/></svg><span class="hidden sm:inline">Post Pilot-এ</span> ফিরে যান</a>
     </div>
   </header>
 
-  <main id="main" class="container-page relative py-8 md:py-14">
-    <div class="mx-auto grid max-w-5xl overflow-hidden rounded-3xl border border-white/10 bg-gradient-to-b from-white/[0.06] to-white/[0.02] lg:grid-cols-[0.85fr_1fr]">
-      <!-- Value panel (desktop) -->
-      <aside class="relative hidden flex-col justify-between overflow-hidden border-r border-white/10 bg-ink-950/70 p-10 text-slate-300 lg:flex">
-        <div class="bg-glow pointer-events-none absolute -right-24 -top-24 h-72 w-72" aria-hidden="true"></div>
-        <div class="relative">
-          <div class="mb-6 flex items-center gap-3">
-            <span class="icon-tile h-11 w-11 rounded-2xl"><svg class="icon h-5 w-5" aria-hidden="true"><use href="/assets/img/icons.svg#i-bot"/></svg></span>
-            <span class="flex items-center gap-2 font-head text-xl font-extrabold text-white">Post Pilot <span class="pill-live">বেটা লাইভ</span></span>
-          </div>
-          <h2 class="text-2xl font-bold leading-snug text-white">আবার স্বাগতম!<br>আপনার পেজ অপেক্ষা করছে</h2>
-          <ul class="mt-6 space-y-4 text-[15px] leading-7">
-            <li class="flex gap-3"><svg class="icon mt-0.5 h-5 w-5 text-emerald-400" aria-hidden="true"><use href="/assets/img/icons.svg#i-circle-check"/></svg><span>AI শিখে নেয় আপনার পেজের Brand DNA</span></li>
-            <li class="flex gap-3"><svg class="icon mt-0.5 h-5 w-5 text-emerald-400" aria-hidden="true"><use href="/assets/img/icons.svg#i-circle-check"/></svg><span>বাংলা, বাংলিশ বা ইংরেজিতে পোস্ট আর ছবি</span></li>
-            <li class="flex gap-3"><svg class="icon mt-0.5 h-5 w-5 text-emerald-400" aria-hidden="true"><use href="/assets/img/icons.svg#i-circle-check"/></svg><span>সঠিক সময়ে BST-তে অটো শিডিউল</span></li>
-            <li class="flex gap-3"><svg class="icon mt-0.5 h-5 w-5 text-emerald-400" aria-hidden="true"><use href="/assets/img/icons.svg#i-circle-check"/></svg><span>আপনি অ্যাপ্রুভ করলেই পোস্ট যায়</span></li>
-          </ul>
-        </div>
-        <p class="relative mt-10 rounded-2xl border border-white/10 bg-white/5 p-4 text-sm text-slate-500"><svg class="icon h-4 w-4 -mt-0.5 text-emerald-400" aria-hidden="true"><use href="/assets/img/icons.svg#i-shield-check"/></svg> ক্রেডিট কার্ড লাগবে না • অফিশিয়াল Meta API</p>
+  <main id="main" class="mx-auto grid min-h-[calc(100vh-4rem)] max-w-6xl items-center gap-12 px-4 py-8 sm:px-6 sm:py-12 lg:grid-cols-[minmax(0,1fr)_28rem] lg:gap-16 lg:px-8">
+      <!-- Product panel (desktop) -->
+      <aside class="hidden lg:block" aria-label="Post Pilot সম্পর্কে">
+        <p class="mb-6 inline-flex items-center gap-2.5 rounded-full border border-white/10 bg-white/[0.04] py-1.5 pl-1.5 pr-3.5"><span class="flex h-8 w-8 items-center justify-center rounded-lg bg-brand-400/15 text-brand-300 ring-1 ring-brand-400/30"><svg class="icon h-4 w-4" aria-hidden="true"><use href="/assets/img/icons.svg#i-bot"/></svg></span><span class="font-display text-[15px] font-bold text-white">Post Pilot</span> <span class="pill-live">বেটা লাইভ</span></p>
+        <h2 class="font-display text-4xl font-bold leading-[1.2] tracking-tight text-white xl:text-[2.75rem]">আপনার Facebook পেজ চলুক<br><span class="text-gradient">AI অটোপাইলটে</span></h2>
+        <p class="mt-4 max-w-lg text-lg leading-8 text-slate-400">৫ মিনিটের চ্যাটেই পুরো মাসের কনটেন্ট তৈরি। আপনি অ্যাপ্রুভ করলেই পোস্ট যায়।</p>
+        <ul class="mt-8 grid max-w-xl grid-cols-2 gap-3">
+            <li class="rounded-2xl border border-white/[0.07] bg-white/[0.03] p-4">
+              <span class="mb-3 flex h-9 w-9 items-center justify-center rounded-xl bg-brand-400/10 text-brand-300 ring-1 ring-brand-400/20"><svg class="icon h-[18px] w-[18px]" aria-hidden="true"><use href="/assets/img/icons.svg#i-sparkles"/></svg></span>
+              <p class="font-semibold text-white">Brand DNA</p>
+              <p class="mt-1 text-sm leading-6 text-slate-400">AI শিখে নেয় আপনার পেজের ধরন</p>
+            </li>
+            <li class="rounded-2xl border border-white/[0.07] bg-white/[0.03] p-4">
+              <span class="mb-3 flex h-9 w-9 items-center justify-center rounded-xl bg-brand-400/10 text-brand-300 ring-1 ring-brand-400/20"><svg class="icon h-[18px] w-[18px]" aria-hidden="true"><use href="/assets/img/icons.svg#i-messages-square"/></svg></span>
+              <p class="font-semibold text-white">আপনার ভাষায়</p>
+              <p class="mt-1 text-sm leading-6 text-slate-400">বাংলা, বাংলিশ বা ইংরেজিতে পোস্ট ও ছবি</p>
+            </li>
+            <li class="rounded-2xl border border-white/[0.07] bg-white/[0.03] p-4">
+              <span class="mb-3 flex h-9 w-9 items-center justify-center rounded-xl bg-brand-400/10 text-brand-300 ring-1 ring-brand-400/20"><svg class="icon h-[18px] w-[18px]" aria-hidden="true"><use href="/assets/img/icons.svg#i-calendar-check"/></svg></span>
+              <p class="font-semibold text-white">অটো শিডিউল</p>
+              <p class="mt-1 text-sm leading-6 text-slate-400">বাংলাদেশ সময়ে, ঠিক সময়মতো</p>
+            </li>
+            <li class="rounded-2xl border border-white/[0.07] bg-white/[0.03] p-4">
+              <span class="mb-3 flex h-9 w-9 items-center justify-center rounded-xl bg-brand-400/10 text-brand-300 ring-1 ring-brand-400/20"><svg class="icon h-[18px] w-[18px]" aria-hidden="true"><use href="/assets/img/icons.svg#i-shield-check"/></svg></span>
+              <p class="font-semibold text-white">আপনার নিয়ন্ত্রণে</p>
+              <p class="mt-1 text-sm leading-6 text-slate-400">অ্যাপ্রুভ না করলে কিছুই পোস্ট হয় না</p>
+            </li>
+        </ul>
+        <p class="mt-8 flex flex-wrap gap-x-6 gap-y-2 text-sm text-slate-400"><span class="inline-flex items-center gap-1.5"><svg class="icon h-4 w-4 text-emerald-400" aria-hidden="true"><use href="/assets/img/icons.svg#i-lock"/></svg>ক্রেডিট কার্ড লাগবে না</span><span class="inline-flex items-center gap-1.5"><svg class="icon h-4 w-4 text-emerald-400" aria-hidden="true"><use href="/assets/img/icons.svg#i-shield-check"/></svg>অফিশিয়াল Meta API</span></p>
       </aside>
 
       <!-- Form card -->
-      <section class="p-6 sm:p-10" aria-labelledby="login-title">
+      <div>
+        <section class="auth-card" aria-labelledby="auth-title">
         <div data-login-view>
-          <p class="mb-2 inline-flex items-center gap-2 text-sm font-semibold text-brand-300 lg:hidden"><svg class="icon h-4 w-4" aria-hidden="true"><use href="/assets/img/icons.svg#i-bot"/></svg> Post Pilot <span class="pill-live">বেটা লাইভ</span></p>
-          <h1 id="login-title" class="text-2xl font-bold md:text-3xl">Post Pilot-এ লগইন করুন</h1>
-          <p class="mt-2 text-slate-400">আপনার Facebook পেজের অটোপাইলট এক জায়গায়।</p>
+          <nav class="auth-seg" aria-label="লগইন বা নতুন অ্যাকাউন্ট"><a class="auth-seg-item" aria-current="page" href="/saas/postpilot/login/">লগইন</a><a class="auth-seg-item" href="/saas/postpilot/signup">অ্যাকাউন্ট খুলুন</a></nav>
+          <h1 id="auth-title" class="mt-6 font-display text-2xl font-bold tracking-tight text-white sm:text-[1.75rem]">আবার স্বাগতম!</h1>
+          <p class="mt-1.5 text-slate-400">Post Pilot-এ লগইন করে আপনার পেজের কাজ চালিয়ে যান।</p>
 
           <div aria-live="polite">
           <div class="mt-6 hidden items-start gap-2.5 rounded-xl border border-emerald-400/25 bg-emerald-500/10 p-3.5 text-sm leading-6 text-emerald-100" role="status" data-notice="registered">
@@ -96,7 +117,16 @@
             <p data-login-alert-text></p>
           </div>
 
-          <form class="mt-6 space-y-5" method="post" action="#" novalidate data-login-form>
+          <div class="mt-6">
+          <div class="grid gap-3 sm:grid-cols-2">
+            <button type="button" class="auth-social" disabled data-oauth="google"><svg class="h-5 w-5 shrink-0" viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.611 20.083H42V20H24v8h11.303c-1.649 4.657-6.08 8-11.303 8-6.627 0-12-5.373-12-12s5.373-12 12-12c3.059 0 5.842 1.154 7.961 3.039l5.657-5.657C34.046 6.053 29.268 4 24 4 12.955 4 4 12.955 4 24s8.955 20 20 20 20-8.955 20-20c0-1.341-.138-2.65-.389-3.917z"/><path fill="#FF3D00" d="m6.306 14.691 6.571 4.819C14.655 15.108 18.961 12 24 12c3.059 0 5.842 1.154 7.961 3.039l5.657-5.657C34.046 6.053 29.268 4 24 4 16.318 4 9.656 8.337 6.306 14.691z"/><path fill="#4CAF50" d="M24 44c5.166 0 9.86-1.977 13.409-5.192l-6.19-5.238A11.91 11.91 0 0 1 24 36c-5.202 0-9.619-3.317-11.283-7.946l-6.522 5.025C9.505 39.556 16.227 44 24 44z"/><path fill="#1976D2" d="M43.611 20.083H42V20H24v8h11.303a12.04 12.04 0 0 1-4.087 5.571l.003-.002 6.19 5.238C36.971 39.205 44 34 44 24c0-1.341-.138-2.65-.389-3.917z"/></svg><svg class="icon hidden h-5 w-5 shrink-0 animate-spin" aria-hidden="true" data-spinner><use href="/assets/img/icons.svg#i-loader"/></svg><span>Google দিয়ে</span></button>
+            <button type="button" class="auth-social" disabled data-oauth="facebook"><svg class="h-5 w-5 shrink-0" viewBox="0 0 24 24" aria-hidden="true"><path fill="#1877F2" d="M24 12.07C24 5.41 18.63 0 12 0S0 5.41 0 12.07C0 18.1 4.39 23.1 10.13 24v-8.44H7.08v-3.49h3.04V9.41c0-3.02 1.8-4.7 4.54-4.7 1.31 0 2.68.24 2.68.24v2.97h-1.5c-1.5 0-1.96.93-1.96 1.89v2.26h3.32l-.53 3.5h-2.8V24C19.62 23.1 24 18.1 24 12.07"/></svg><svg class="icon hidden h-5 w-5 shrink-0 animate-spin" aria-hidden="true" data-spinner><use href="/assets/img/icons.svg#i-loader"/></svg><span>Facebook দিয়ে</span></button>
+          </div>
+
+          <div class="my-6 flex items-center gap-3 text-xs font-medium text-slate-500" aria-hidden="true"><span class="h-px flex-1 bg-white/10"></span>অথবা ইমেইল দিয়ে<span class="h-px flex-1 bg-white/10"></span></div>
+          </div>
+
+          <form class="space-y-5" method="post" action="#" novalidate data-login-form>
             <div>
               <label for="email" class="mb-1.5 block text-sm font-semibold text-slate-200">ইমেইল</label>
               <input id="email" name="email" type="email" autocomplete="email" inputmode="email" required class="field-light" placeholder="you@example.com" aria-describedby="email-error">
@@ -114,43 +144,29 @@
               <p id="password-error" class="mt-1.5 text-sm text-rose-400" data-error-for="password" hidden></p>
             </div>
 
-            <button type="submit" class="btn-cta w-full rounded-xl py-3.5 text-base" disabled data-login-submit>
-              <svg class="icon hidden h-5 w-5 animate-spin" aria-hidden="true" data-spinner><use href="/assets/img/icons.svg#i-loader"/></svg>
+            <button type="submit" class="btn-primary w-full rounded-xl py-3.5 text-base" disabled data-login-submit>
+              <svg class="icon hidden h-5 w-5 shrink-0 animate-spin" aria-hidden="true" data-spinner><use href="/assets/img/icons.svg#i-loader"/></svg>
               <span data-label>লগইন করুন</span>
             </button>
           </form>
 
-          <div class="my-6 flex items-center gap-3 text-sm text-slate-500" aria-hidden="true">
-            <span class="h-px flex-1 bg-white/10"></span>অথবা<span class="h-px flex-1 bg-white/10"></span>
-          </div>
-
-          <button type="button" class="btn-ghost w-full rounded-xl py-3 text-base font-semibold" disabled data-oauth="google">
-            <svg class="h-5 w-5" viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.611 20.083H42V20H24v8h11.303c-1.649 4.657-6.08 8-11.303 8-6.627 0-12-5.373-12-12s5.373-12 12-12c3.059 0 5.842 1.154 7.961 3.039l5.657-5.657C34.046 6.053 29.268 4 24 4 12.955 4 4 12.955 4 24s8.955 20 20 20 20-8.955 20-20c0-1.341-.138-2.65-.389-3.917z"/><path fill="#FF3D00" d="m6.306 14.691 6.571 4.819C14.655 15.108 18.961 12 24 12c3.059 0 5.842 1.154 7.961 3.039l5.657-5.657C34.046 6.053 29.268 4 24 4 16.318 4 9.656 8.337 6.306 14.691z"/><path fill="#4CAF50" d="M24 44c5.166 0 9.86-1.977 13.409-5.192l-6.19-5.238A11.91 11.91 0 0 1 24 36c-5.202 0-9.619-3.317-11.283-7.946l-6.522 5.025C9.505 39.556 16.227 44 24 44z"/><path fill="#1976D2" d="M43.611 20.083H42V20H24v8h11.303a12.04 12.04 0 0 1-4.087 5.571l.003-.002 6.19 5.238C36.971 39.205 44 34 44 24c0-1.341-.138-2.65-.389-3.917z"/></svg>
-            <svg class="icon hidden h-5 w-5 animate-spin text-slate-500" aria-hidden="true" data-spinner><use href="/assets/img/icons.svg#i-loader"/></svg>
-            <span>Google দিয়ে চালিয়ে যান</span>
-          </button>
-          <button type="button" class="btn-ghost mt-3 w-full rounded-xl py-3 text-base font-semibold" disabled data-oauth="facebook">
-            <svg class="h-5 w-5" viewBox="0 0 24 24" aria-hidden="true"><path fill="#1877F2" d="M24 12.07C24 5.41 18.63 0 12 0S0 5.41 0 12.07C0 18.1 4.39 23.1 10.13 24v-8.44H7.08v-3.49h3.04V9.41c0-3.02 1.8-4.7 4.54-4.7 1.31 0 2.68.24 2.68.24v2.97h-1.5c-1.5 0-1.96.93-1.96 1.89v2.26h3.32l-.53 3.5h-2.8V24C19.62 23.1 24 18.1 24 12.07"/></svg>
-            <svg class="icon hidden h-5 w-5 animate-spin text-slate-500" aria-hidden="true" data-spinner><use href="/assets/img/icons.svg#i-loader"/></svg>
-            <span>Facebook দিয়ে চালিয়ে যান</span>
-          </button>
-
-          <p class="mt-8 text-center text-sm text-slate-400">নতুন ব্যবহারকারী? <a href="/saas/postpilot/signup" class="font-semibold text-brand-300 hover:underline">ফ্রি অ্যাকাউন্ট খুলুন</a></p>
+          <p class="mt-6 text-center text-sm text-slate-400">নতুন ব্যবহারকারী? <a href="/saas/postpilot/signup" class="font-semibold text-brand-300 hover:underline">ফ্রি অ্যাকাউন্ট খুলুন</a></p>
         </div>
 
         <!-- Shown after a successful login -->
         <div class="hidden outline-none" tabindex="-1" role="status" aria-live="polite" data-login-success>
-          <div class="rounded-2xl border border-emerald-400/25 bg-emerald-500/10 p-6 text-center">
-            <span class="mx-auto mb-4 inline-flex h-14 w-14 items-center justify-center rounded-full bg-emerald-400 text-ink-950"><svg class="icon h-7 w-7" aria-hidden="true"><use href="/assets/img/icons.svg#i-circle-check"/></svg></span>
-            <h2 class="text-xl font-bold text-emerald-100">লগইন সফল! 🎉</h2>
-            <p class="mt-2 leading-7 text-emerald-100">আপনাকে ড্যাশবোর্ডে নিয়ে যাওয়া হচ্ছে…</p>
-            <a href="/postpilot/dashboard" class="btn-primary mt-5 px-6 py-3">ড্যাশবোর্ডে যান</a>
+          <div class="py-4 text-center">
+            <span class="mx-auto mb-4 inline-flex h-14 w-14 items-center justify-center rounded-full bg-emerald-400/15 text-emerald-300 ring-1 ring-emerald-400/30"><svg class="icon h-7 w-7" aria-hidden="true"><use href="/assets/img/icons.svg#i-circle-check"/></svg></span>
+            <h2 class="font-display text-xl font-bold text-white">লগইন সফল হয়েছে</h2>
+            <p class="mt-2 leading-7 text-slate-400">আপনাকে ড্যাশবোর্ডে নিয়ে যাওয়া হচ্ছে…</p>
+            <a href="/postpilot/dashboard" class="btn-primary mt-5 w-full rounded-xl py-3">ড্যাশবোর্ডে যান</a>
           </div>
         </div>
 
-        <p class="mt-8 text-center text-xs leading-6 text-slate-500">লগইন করার মাধ্যমে আপনি আমাদের <a href="/privacy" class="underline underline-offset-2 hover:text-brand-300">প্রাইভেসি পলিসি</a> ও <a href="/data-deletion" class="underline underline-offset-2 hover:text-brand-300">ডেটা মুছে ফেলার নীতি</a> মেনে নিচ্ছেন।</p>
-      </section>
-    </div>
+        <p class="mt-6 border-t border-white/[0.06] pt-5 text-center text-xs leading-6 text-slate-500">লগইন করার মাধ্যমে আপনি আমাদের <a href="/privacy" class="underline underline-offset-2 hover:text-brand-300">প্রাইভেসি পলিসি</a> ও <a href="/data-deletion" class="underline underline-offset-2 hover:text-brand-300">ডেটা মুছে ফেলার নীতি</a> মেনে নিচ্ছেন।</p>
+        </section>
+        <p class="mt-5 text-center text-xs leading-6 text-slate-500">একটি Rupantorsoft অ্যাকাউন্টেই Post Pilot আর ReachFlow দুটোই চলে।</p>
+      </div>
   </main>
 </body>
 </html>
