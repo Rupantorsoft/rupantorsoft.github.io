@@ -1,0 +1,18 @@
+# Supabase CLI settings for the ReachFlow Edge Functions.
+# Link the project first: supabase link --project-ref byekvckxvsqsxpsiefzl
+
+project_id = "rupantorsoft"
+
+# The functions verify the caller themselves (Supabase access token,
+# admin table or cron secret), so the gateway JWT check is off.
+[functions.reachflow-order]
+verify_jwt = false
+
+[functions.reachflow-refill]
+verify_jwt = false
+
+[functions.reachflow-sync-status]
+verify_jwt = false
+
+[functions.reachflow-admin]
+verify_jwt = false

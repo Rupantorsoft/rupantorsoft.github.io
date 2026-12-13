@@ -1,0 +1,18 @@
+{
+  "compilerOptions": {
+    "strict": true,
+    "noImplicitReturns": true,
+    "noFallthroughCasesInSwitch": true
+  },
+  "lint": {
+    "rules": { "tags": ["recommended"] }
+  },
+  "fmt": {
+    "lineWidth": 140,
+    "singleQuote": true
+  },
+  "tasks": {
+    "check": "deno check **/*.ts",
+    "test": "deno test --allow-env --allow-net=127.0.0.1 _shared/"
+  }
+}
