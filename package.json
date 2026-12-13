@@ -2,12 +2,22 @@
   "name": "rupantorsoft-website",
   "version": "2.0.0",
   "private": true,
-  "description": "Rupantorsoft marketing site, served by GitHub Pages at rupantorsoft.com",
+  "description": "Rupantorsoft website (rupantorsoft.com, deployed by Vercel) and the ReachFlow Supabase backend",
   "scripts": {
     "build": "tailwindcss -i ./src/styles.css -o ./assets/css/styles.css --minify",
-    "dev": "tailwindcss -i ./src/styles.css -o ./assets/css/styles.css --watch"
+    "dev": "tailwindcss -i ./src/styles.css -o ./assets/css/styles.css --watch",
+    "typecheck": "tsc -p tsconfig.json && cd supabase/functions && deno check **/*.ts",
+    "lint": "deno lint supabase/functions assets/js/reachflow",
+    "test": "npm run test:functions && npm run test:db",
+    "test:functions": "cd supabase/functions && deno test --allow-env _shared/",
+    "test:db": "node --test supabase/tests/migrations.test.mjs",
+    "check": "npm run typecheck && npm run lint && npm run test && npm run build"
   },
   "devDependencies": {
-    "tailwindcss": "3.4.17"
+    "@electric-sql/pglite": "^0.6.3",
+    "@supabase/supabase-js": "^2.120.0",
+    "deno": "^2.9.9",
+    "tailwindcss": "3.4.17",
+    "typescript": "^5.9.3"
   }
 }

@@ -30,6 +30,9 @@ assets/img/games/       Game icons, screenshots and feature graphics
 src/styles.css          Stylesheet source (Tailwind + custom components)
 tailwind.config.js      Brand colours and fonts
 rupantorsoft_logo.png   Full-size logo (used for social sharing previews)
+saas/reachflow/         /saas/reachflow — ReachFlow landing, login, dashboard, orders, wallet, admin
+assets/js/reachflow/    ReachFlow browser code (ES modules, JSDoc-typed, checked by tsc)
+supabase/               ReachFlow backend: migrations, Edge Functions, tests (see below)
 ```
 
 Pages use GitHub Pages clean URLs (`saas/postpilot/index.html` is served at
@@ -73,3 +76,55 @@ Icons are SVG `<symbol>`s in `assets/img/icons.svg`, used as
 `<svg class="icon h-5 w-5"><use href="/assets/img/icons.svg#i-name"/></svg>`. Interface icons come
 from [Lucide](https://lucide.dev) 1.60.0 (ISC licence). To add one, copy the
 inner paths from the icon's SVG into a new `<symbol>`.
+
+## ReachFlow backend (Supabase)
+
+ReachFlow (`/saas/reachflow`) is a static front end on this site plus a
+Supabase backend in `supabase/`:
+
+```
+supabase/migrations/          Tables, RLS, wallet RPCs, pg_cron status sync
+supabase/functions/_shared/   SAFollowClient, pricing, validation, order logic, types, tests
+supabase/functions/reachflow-order        POST  place an order (debit → provider → refund on failure)
+supabase/functions/reachflow-refill       POST  request / poll a refill
+supabase/functions/reachflow-sync-status  POST  cron: batch status sync + auto refunds
+supabase/functions/reachflow-admin        POST  admin: catalog sync, balance, pricing, top-ups
+supabase/tests/               Migration + RLS tests on an in-memory Postgres (PGlite)
+```
+
+The fulfilment provider's key, name, service IDs and wholesale rates exist
+only in the Edge Functions and admin-only columns; the browser reads its
+own rows through RLS and column grants.
+
+### Checks
+
+```bash
+npm install
+npm run check   # typecheck (tsc + deno check), deno lint, unit + DB tests, CSS build
+```
+
+### Going live
+
+1. **Apply the migrations** to project `byekvckxvsqsxpsiefzl`:
+   `supabase link --project-ref byekvckxvsqsxpsiefzl && supabase db push`
+   (or paste the three files in `supabase/migrations/` into the SQL editor, in order,
+   if another repo manages this project's migration history).
+2. **Set the function secrets** (never commit these):
+   ```bash
+   supabase secrets set SAFOLLOW_API_KEY=… REACHFLOW_CRON_SECRET=$(openssl rand -hex 32)
+   # optional: REACHFLOW_ALLOWED_ORIGINS=https://rupantorsoft.com,https://www.rupantorsoft.com
+   ```
+   `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY` are provided by Supabase automatically.
+3. **Deploy the functions:** `supabase functions deploy reachflow-order reachflow-refill reachflow-sync-status reachflow-admin`
+   (`supabase/config.toml` turns the gateway JWT check off; each function verifies the caller itself).
+4. **Enable the cron job's secrets** in the SQL editor (pg_cron and pg_net must be enabled):
+   ```sql
+   select vault.create_secret('https://byekvckxvsqsxpsiefzl.supabase.co', 'reachflow_project_url');
+   select vault.create_secret('<REACHFLOW_CRON_SECRET>', 'reachflow_cron_secret');
+   ```
+5. **Auth redirect URL:** add `https://rupantorsoft.com/saas/reachflow/login/**` under
+   Authentication → URL Configuration → Redirect URLs (Google / Facebook / email links).
+6. **Make yourself an admin:**
+   `insert into reachflow_admins (user_id) select id from auth.users where email = 'you@…';`
+7. Open `/saas/reachflow/admin/`, set the USD→BDT rate and markup, press **Sync catalog**,
+   then rename and activate the services you want to sell (new services arrive inactive).
