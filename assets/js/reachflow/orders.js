@@ -119,8 +119,8 @@ function card(o) {
 
     <div class="mt-4">
       <div class="mb-1.5 flex justify-between text-xs text-slate-400">
-        <span>${formatNumber(o.total_quantity)} ${esc(unit)}-এর মধ্যে ${formatNumber(delivered)} ডেলিভারি হয়েছে</span>
-        <span class="tabular-nums">${pct}%</span>
+        <span>ডেলিভারি হয়েছে ${formatNumber(delivered)} / ${formatNumber(o.total_quantity)} ${esc(unit)}</span>
+        <span class="tabular-nums">${formatNumber(pct)}%</span>
       </div>
       <div class="rf-progress" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pct}" aria-label="ডেলিভারির অগ্রগতি"><span style="width:${pct}%"></span></div>
     </div>
@@ -129,7 +129,7 @@ function card(o) {
       <div><dt class="text-slate-500">অর্ডারের সময়</dt><dd class="text-slate-300" title="${esc(formatDateTime(o.created_at))}">${esc(timeAgo(o.created_at))}</dd></div>
       <div><dt class="text-slate-500">শুরুর সংখ্যা</dt><dd class="tabular-nums text-slate-300">${o.start_count === null ? '—' : formatNumber(o.start_count)}</dd></div>
       <div><dt class="text-slate-500">বাকি</dt><dd class="tabular-nums text-slate-300">${o.remains === null ? '—' : formatNumber(o.remains)}</dd></div>
-      <div><dt class="text-slate-500">ডেলিভারি</dt><dd class="text-slate-300">${o.drip_runs ? `${o.drip_runs}টি ড্রপ · ${esc(formatDuration(o.drip_interval_mins ?? 0))} পর পর` : 'স্ট্যান্ডার্ড'}</dd></div>
+      <div><dt class="text-slate-500">ডেলিভারি</dt><dd class="text-slate-300">${o.drip_runs ? `${formatNumber(o.drip_runs)} ধাপে · প্রতি ${esc(formatDuration(o.drip_interval_mins ?? 0))} পর পর` : 'একবারে'}</dd></div>
     </dl>
 
     ${o.status === 'Failed' ? '<p class="mt-4 rounded-lg bg-rose-500/10 px-3 py-2 text-xs text-rose-200">এই অর্ডারটি শুরু করা যায়নি। পুরো টাকা আপনার ওয়ালেটে ফেরত দেওয়া হয়েছে।</p>' : ''}
@@ -187,7 +187,7 @@ list.addEventListener('click', async (event) => {
   try {
     /** @type {RefillResponse} */
     const result = await callFunction('reachflow-refill', { order_id: orderId, action: check ? 'status' : 'request' });
-    toast(check ? `রিফিলের অবস্থা: ${refillLabel(result.refill_status ?? 'unknown')}` : 'রিফিলের অনুরোধ পাঠানো হয়েছে। কমে যাওয়া সংখ্যা আবার পূরণ করে দেওয়া হবে।', 'success');
+    toast(check ? `রিফিলের অবস্থা: ${refillLabel(result.refill_status ?? 'unknown')}` : 'রিফিলের অনুরোধ পাঠানো হয়েছে। কমে যাওয়া সংখ্যা শীঘ্রই আবার পূরণ করে দেওয়া হবে।', 'success');
     await load();
   } catch (error) {
     toast(/** @type {Error} */ (error).message, 'error');

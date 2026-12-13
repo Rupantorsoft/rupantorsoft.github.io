@@ -133,7 +133,7 @@ function renderServices() {
       <span class="mt-3 flex flex-wrap gap-1.5 text-xs">
         <span class="rounded-full bg-white/5 px-2 py-0.5 text-slate-400">${formatNumber(s.min_qty)}–${formatNumber(s.max_qty)}</span>
         ${s.supports_refill ? '<span class="rounded-full bg-emerald-400/10 px-2 py-0.5 text-emerald-300">রিফিল</span>' : ''}
-        ${s.supports_dripfeed ? '<span class="rounded-full bg-brand-400/10 px-2 py-0.5 text-brand-200">ন্যাচারাল ফ্লো</span>' : ''}
+        ${s.supports_dripfeed ? '<span class="rounded-full bg-brand-400/10 px-2 py-0.5 text-brand-200">Natural Flow</span>' : ''}
         ${s.service_type === 'Custom Comments' ? '<span class="rounded-full bg-violet-400/10 px-2 py-0.5 text-violet-200">নিজের লেখা কমেন্ট</span>' : ''}
       </span>
     </button>`).join('');
@@ -197,7 +197,7 @@ function update() {
   if (s && quantity && (quantity < s.min_qty || quantity > s.max_qty)) {
     qtyError = `${formatNumber(s.min_qty)} থেকে ${formatNumber(s.max_qty)}-এর মধ্যে একটি সংখ্যা দিন।`;
   }
-  if (state.flow && (runs < 2 || runs > 1000)) flowError = 'ড্রপের সংখ্যা ২ থেকে ১,০০০-এর মধ্যে দিন।';
+  if (state.flow && (runs < 2 || runs > 1000)) flowError = 'ধাপের সংখ্যা ২ থেকে ১,০০০-এর মধ্যে দিন।';
   el.qtyError.hidden = !qtyError || custom;
   el.qtyError.textContent = qtyError ?? '';
   el.flowError.hidden = !flowError;
@@ -206,11 +206,11 @@ function update() {
   const unit = s ? unitFor(s.category_label) : 'টি';
   if (state.flow && runs >= 2) {
     el.flowSummary.textContent = describeSchedule(quantity, runs, interval, unit);
-    el.flowDetail.textContent = `মোট ${formatNumber(quantity * runs)} ${unit} · প্রথম ড্রপ কয়েক মিনিটের মধ্যে শুরু · শেষ হবে প্রায় ${formatDuration(runs * interval)} পরে`;
+    el.flowDetail.textContent = `মোট ${formatNumber(quantity * runs)} ${unit} · প্রথম ধাপ কয়েক মিনিটের মধ্যেই শুরু হবে, সব শেষ হবে প্রায় ${formatDuration(runs * interval)} পর`;
     const bars = Math.min(runs, 24);
     el.flowBars.innerHTML = Array.from({ length: bars }, (_, i) =>
       `<span class="flex-1 rounded-sm bg-gradient-to-t from-brand-500/60 to-brand-300/80" style="height:${45 + ((i * 37) % 50)}%"></span>`
-    ).join('') + (runs > bars ? `<span class="self-center pl-1 text-xs text-slate-500">+${runs - bars}</span>` : '');
+    ).join('') + (runs > bars ? `<span class="self-center pl-1 text-xs text-slate-500">+${formatNumber(runs - bars)}</span>` : '');
   }
 
   if (!s) {
@@ -226,7 +226,7 @@ function update() {
   el.sumRate.textContent = s ? formatBdt(s.sell_rate_bdt) : '—';
   el.sumQty.textContent = price ? `${formatNumber(price.totalQuantity)} ${unit}` : '—';
   el.sumFlowRow.hidden = !(state.flow && runs >= 2);
-  el.sumFlow.textContent = `${runs}টি ড্রপ, ${formatDuration(interval)} পর পর`;
+  el.sumFlow.textContent = `${formatNumber(runs)} ধাপে, প্রতি ${formatDuration(interval)} পর পর`;
   el.sumTotal.textContent = formatBdt(price?.totalBdt ?? 0);
   el.sumBalance.textContent = formatBdt(state.balance);
   const after = state.balance - (price?.totalBdt ?? 0);
@@ -308,7 +308,7 @@ el.submit.addEventListener('click', async () => {
     const result = await callFunction('reachflow-order', body);
     state.balance = result.balance_bdt;
     shell.setBalance(result.balance_bdt);
-    toast('অর্ডার হয়ে গেছে! “আমার অর্ডার” পেজে অগ্রগতি দেখুন।', 'success');
+    toast('অর্ডার সফল হয়েছে! অগ্রগতি দেখতে “আমার অর্ডার” পেজে যান।', 'success');
     setTimeout(() => location.assign(`${ROUTES.orders}?new=${result.order.id}`), 700);
   } catch (error) {
     const e = /** @type {import('./core.js').ApiRequestError} */ (error);

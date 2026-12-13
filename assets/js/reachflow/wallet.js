@@ -5,7 +5,7 @@
  * on the server (refunds, admin top-ups, future payment callbacks).
  */
 
-import { esc, formatBdt, formatDateTime, mountShell, requireSession, reveal, setBusy, supabase, toast, toBangla, TRANSACTION_COLUMNS } from './core.js';
+import { esc, formatBdt, formatDateTime, formatNumber, mountShell, requireSession, reveal, setBusy, supabase, toast, toBangla, TRANSACTION_COLUMNS } from './core.js';
 import { TOPUP_PROVIDERS } from './topup.js';
 
 /** @typedef {import('./core.js').PublicWalletTransaction} PublicWalletTransaction */
@@ -71,7 +71,7 @@ async function loadLedger() {
 /* ---------- Top-up ---------- */
 
 el.amounts.innerHTML = [500, 1000, 2000, 5000, 10000, 20000].map((a) =>
-  `<button type="button" class="rf-chip justify-center px-2 py-2 text-sm tabular-nums" aria-pressed="${a === 500}" data-amount="${a}">৳${a.toLocaleString('en-US')}</button>`
+  `<button type="button" class="rf-chip justify-center px-2 py-2 text-sm tabular-nums" aria-pressed="${a === 500}" data-amount="${a}">৳${formatNumber(a)}</button>`
 ).join('');
 el.amounts.addEventListener('click', (event) => {
   const button = /** @type {HTMLElement} */ (event.target).closest('[data-amount]');
@@ -92,7 +92,7 @@ el.methods.addEventListener('change', (event) => (state.method = /** @type {HTML
 el.start.addEventListener('click', async () => {
   const amount = Math.round(Number(el.amount.value));
   if (!Number.isFinite(amount) || amount < 100) {
-    toast('সর্বনিম্ন টপ-আপ ৳100।', 'error');
+    toast('কমপক্ষে ৳১০০ যোগ করতে হবে।', 'error');
     el.amount.focus();
     return;
   }

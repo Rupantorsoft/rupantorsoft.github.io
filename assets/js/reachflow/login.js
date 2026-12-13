@@ -40,7 +40,7 @@ function showNotice(message) {
 function applyMode() {
   const signup = mode === 'signup';
   $('[data-title]').textContent = signup ? 'ReachFlow অ্যাকাউন্ট খুলুন' : 'ReachFlow-এ লগইন করুন';
-  $('[data-subtitle]').textContent = signup ? 'অ্যাকাউন্ট খোলা ফ্রি। অর্ডার করার সময় হলে তখন টপ-আপ করুন।' : 'আবার স্বাগতম! আপনার অর্ডার আর ওয়ালেট অপেক্ষা করছে।';
+  $('[data-subtitle]').textContent = signup ? 'অ্যাকাউন্ট খোলা সম্পূর্ণ ফ্রি। অর্ডার দেওয়ার সময় ওয়ালেটে টাকা যোগ করলেই হবে।' : 'আবার স্বাগতম! আপনার অর্ডার আর ওয়ালেট অপেক্ষা করছে।';
   $('[data-label]').textContent = signup ? 'অ্যাকাউন্ট খুলুন' : 'লগইন';
   $('[data-switch-text]').textContent = signup ? 'আগে থেকেই অ্যাকাউন্ট আছে?' : 'ReachFlow-এ নতুন?';
   $('[data-switch]').textContent = signup ? 'লগইন করুন' : 'অ্যাকাউন্ট খুলুন';
@@ -56,7 +56,7 @@ function translate(error) {
   if (e.code === 'invalid_credentials' || msg.includes('invalid login credentials')) return 'ইমেইল বা পাসওয়ার্ড সঠিক নয়।';
   if (e.code === 'email_not_confirmed') return 'আগে আপনার ইমেইল কনফার্ম করুন। ইনবক্স (আর স্প্যাম ফোল্ডার) দেখুন।';
   if (e.code === 'user_already_exists' || msg.includes('already registered')) return 'এই ইমেইলে আগেই অ্যাকাউন্ট আছে। লগইন করুন।';
-  if (e.code === 'weak_password') return 'আরও শক্ত পাসওয়ার্ড দিন (অন্তত ৮ অক্ষর)।';
+  if (e.code === 'weak_password') return 'আরও শক্তিশালী পাসওয়ার্ড দিন (অন্তত ৮ অক্ষরের)।';
   if (e.status === 429) return 'অনেকবার চেষ্টা করা হয়েছে। কয়েক মিনিট পরে আবার চেষ্টা করুন।';
   if (!navigator.onLine || msg.includes('fetch')) return 'সংযোগ করা যায়নি। ইন্টারনেট কানেকশন দেখুন।';
   return 'কিছু একটা সমস্যা হয়েছে। আবার চেষ্টা করুন।';

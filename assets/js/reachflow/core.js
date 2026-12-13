@@ -156,9 +156,9 @@ const MESSAGE_BN = new Map([
   ['Paste the link to your post, profile or video.', 'আপনার পোস্ট, প্রোফাইল বা ভিডিওর লিংক দিন।'],
   ['That link does not look right. Check it and try again.', 'লিংকটি সঠিক মনে হচ্ছে না। একবার দেখে আবার চেষ্টা করুন।'],
   ['Only web links (https://) are supported.', 'শুধু ওয়েব লিংক (https://) দেওয়া যাবে।'],
-  ['Runs must be a whole number.', 'ড্রপের সংখ্যা পূর্ণসংখ্যা হতে হবে।'],
-  ['Natural Flow is not available for this service.', 'এই সার্ভিসে ন্যাচারাল ফ্লো নেই।'],
-  ['Natural Flow is not available for custom comments.', 'নিজের লেখা কমেন্টের অর্ডারে ন্যাচারাল ফ্লো নেই।'],
+  ['Runs must be a whole number.', 'ধাপের সংখ্যা পূর্ণসংখ্যা হতে হবে।'],
+  ['Natural Flow is not available for this service.', 'এই সার্ভিসে Natural Flow নেই।'],
+  ['Natural Flow is not available for custom comments.', 'নিজের লেখা কমেন্টের অর্ডারে Natural Flow ব্যবহার করা যায় না।'],
   ['That schedule is too long.', 'শিডিউলটি অনেক লম্বা হয়ে গেছে।'],
   ['Order not found.', 'অর্ডারটি পাওয়া যায়নি।'],
   ['This service does not include refills.', 'এই সার্ভিসে রিফিল নেই।'],
@@ -175,8 +175,8 @@ const MESSAGE_BN = new Map([
   ['Could not reach the fulfilment provider.', 'ডেলিভারি সিস্টেমের সাথে যোগাযোগ করা যায়নি।'],
   ['Could not fetch the catalog from the fulfilment provider.', 'ডেলিভারি সিস্টেম থেকে সার্ভিসের তালিকা আনা যায়নি।'],
   ['Order placed', 'অর্ডার করা হয়েছে'],
-  ['Order canceled; refunded in full', 'অর্ডার বাতিল হয়েছে, পুরো টাকা ফেরত'],
-  ['Order could not be started; refunded in full', 'অর্ডার শুরু করা যায়নি, পুরো টাকা ফেরত'],
+  ['Order canceled; refunded in full', 'অর্ডার বাতিল হয়েছে; পুরো টাকা ফেরত'],
+  ['Order could not be started; refunded in full', 'অর্ডার শুরু করা যায়নি; পুরো টাকা ফেরত'],
   ['Wallet top-up', 'ওয়ালেট টপ-আপ'],
 ]);
 
@@ -184,8 +184,8 @@ const MESSAGE_BN = new Map([
 const PATTERN_BN = [
   [/^Quantity must be between ([\d,]+) and ([\d,]+)\.$/, 'পরিমাণ $1 থেকে $2-এর মধ্যে হতে হবে।'],
   [/^This service needs an? (.+) link\.$/, 'এই সার্ভিসের জন্য $1-এর লিংক দিন।'],
-  [/^The gap between drops must be at least (\d+) minutes\.$/, 'দুই ড্রপের মাঝে অন্তত $1 মিনিট বিরতি দিন।'],
-  [/^Partially delivered; refunded ([\d,]+) undelivered$/, 'আংশিক ডেলিভারি হয়েছে, বাকি $1-এর টাকা ফেরত'],
+  [/^The gap between drops must be at least (\d+) minutes\.$/, 'প্রতি ধাপের মাঝে অন্তত $1 মিনিট বিরতি দিন।'],
+  [/^Partially delivered; refunded ([\d,]+) undelivered$/, 'আংশিক ডেলিভারি হয়েছে; বাকি $1টির টাকা ফেরত'],
 ];
 
 /** Returns the Bangla version of a known server message, or the message unchanged. */
@@ -193,7 +193,7 @@ export function toBangla(/** @type {string} */ message) {
   const exact = MESSAGE_BN.get(message);
   if (exact) return exact;
   for (const [pattern, replacement] of PATTERN_BN) {
-    if (pattern.test(message)) return message.replace(pattern, replacement);
+    if (pattern.test(message)) return bnDigits(message.replace(pattern, replacement));
   }
   return message;
 }
@@ -263,13 +263,13 @@ export function priceOrder(quantity, runs, sellRateBdt) {
 
 /** @param {number} totalMins */
 export function formatDuration(totalMins) {
-  if (totalMins < 60) return `${totalMins} মিনিট`;
-  if (totalMins >= 1440 && totalMins % 1440 === 0) return `${totalMins / 1440} দিন`;
-  return `${round2(totalMins / 60)} ঘণ্টা`;
+  if (totalMins < 60) return `${bnDigits(totalMins)} মিনিট`;
+  if (totalMins >= 1440 && totalMins % 1440 === 0) return `${bnDigits(totalMins / 1440)} দিন`;
+  return `${bnDigits(round2(totalMins / 60))} ঘণ্টা`;
 }
 
 /**
- * "প্রতি 60 মিনিট পর পর 200 লাইক, মোট 5 ঘণ্টা ধরে"
+ * "প্রতি ১ ঘণ্টা পর পর ২০০ লাইক, মোট ৫ ঘণ্টা ধরে"
  * @param {number} quantity
  * @param {number} runs
  * @param {number} intervalMins
@@ -289,8 +289,14 @@ export function unitFor(/** @type {string} */ category) {
 /* Formatting                                                          */
 /* ------------------------------------------------------------------ */
 
-const bdt = new Intl.NumberFormat('en-BD', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-const int = new Intl.NumberFormat('en-US');
+const bdt = new Intl.NumberFormat('bn-BD', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const int = new Intl.NumberFormat('bn-BD');
+const BN_DIGITS = '০১২৩৪৫৬৭৮৯';
+
+/** Writes the digits 0-9 in a value as Bangla digits. */
+export function bnDigits(/** @type {unknown} */ value) {
+  return String(value).replace(/[0-9]/g, (d) => BN_DIGITS[Number(d)]);
+}
 
 /** @param {number} value */
 export function formatBdt(value) {
@@ -304,7 +310,7 @@ export function formatNumber(value) {
 
 /** @param {string} iso */
 export function formatDateTime(iso) {
-  return new Date(iso).toLocaleString('bn-BD-u-nu-latn', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' });
+  return new Date(iso).toLocaleString('bn-BD', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' });
 }
 
 /** @param {string} iso */
@@ -312,9 +318,9 @@ export function timeAgo(iso) {
   const secs = Math.round((Date.now() - new Date(iso).getTime()) / 1000);
   if (secs < 60) return 'এইমাত্র';
   const mins = Math.round(secs / 60);
-  if (mins < 60) return `${mins} মিনিট আগে`;
+  if (mins < 60) return `${bnDigits(mins)} মিনিট আগে`;
   const hours = Math.round(mins / 60);
-  if (hours < 24) return `${hours} ঘণ্টা আগে`;
+  if (hours < 24) return `${bnDigits(hours)} ঘণ্টা আগে`;
   return formatDateTime(iso);
 }
 

@@ -50,7 +50,7 @@
     <div class="hidden" data-rf-view>
       <div class="mb-6">
         <h1 class="text-2xl font-bold md:text-3xl">নতুন অর্ডার</h1>
-        <p class="mt-1 text-slate-400">সার্ভিস বেছে নিন, লিংক দিন, আর ঠিক করুন কত দ্রুত ডেলিভারি চান।</p>
+        <p class="mt-1 text-slate-400">সার্ভিস বেছে নিন, লিংক দিন, আর ঠিক করে দিন কত দ্রুত ডেলিভারি চান।</p>
       </div>
       <div class="grid gap-6 lg:grid-cols-[1fr_360px]">
         <form class="space-y-6" novalidate data-order-form>
@@ -83,7 +83,7 @@
 
             <div data-qty-wrap>
               <div class="mb-2 flex items-baseline justify-between gap-3">
-                <label for="rf-qty" class="form-label mb-0">পরিমাণ<span class="text-slate-500" data-per-drop hidden> (প্রতি ড্রপে)</span></label>
+                <label for="rf-qty" class="form-label mb-0">পরিমাণ<span class="text-slate-500" data-per-drop hidden> (প্রতি ধাপে)</span></label>
                 <span class="text-xs text-slate-500" data-qty-limits></span>
               </div>
               <div class="flex items-center gap-4">
@@ -104,20 +104,20 @@
           <section class="rf-panel" aria-labelledby="step-flow" data-flow>
             <div class="flex items-start justify-between gap-4">
               <div>
-                <h2 id="step-flow" class="flex items-center gap-2 text-base font-semibold"><svg class="icon h-5 w-5 text-brand-300" aria-hidden="true"><use href="/assets/img/reachflow-icons.svg#i-waves"/></svg> ন্যাচারাল ফ্লো</h2>
-                <p class="mt-1 text-sm text-slate-400">ডেলিভারিকে ছোট ছোট ড্রপে সময় নিয়ে ভাগ করুন, যাতে গ্রোথ হঠাৎ না দেখিয়ে স্বাভাবিক দেখায়।</p>
+                <h2 id="step-flow" class="flex items-center gap-2 text-base font-semibold"><svg class="icon h-5 w-5 text-brand-300" aria-hidden="true"><use href="/assets/img/reachflow-icons.svg#i-waves"/></svg> Natural Flow</h2>
+                <p class="mt-1 text-sm text-slate-400">অর্ডারটি কয়েকটি ধাপে ভাগ করে সময় নিয়ে ডেলিভারি হবে, তাই গ্রোথ হঠাৎ না দেখিয়ে স্বাভাবিক দেখাবে।</p>
               </div>
               <button type="button" role="switch" aria-checked="false" aria-labelledby="step-flow" class="rf-switch mt-1" data-flow-toggle></button>
             </div>
-            <p class="mt-3 hidden text-sm text-slate-500" data-flow-unavailable>এই সার্ভিসে ন্যাচারাল ফ্লো নেই।</p>
+            <p class="mt-3 hidden text-sm text-slate-500" data-flow-unavailable>এই সার্ভিসে Natural Flow নেই।</p>
             <div class="mt-5 hidden space-y-5" data-flow-fields>
               <div class="grid gap-4 sm:grid-cols-2">
                 <div>
-                  <label for="rf-runs" class="form-label">ড্রপের সংখ্যা</label>
+                  <label for="rf-runs" class="form-label">কয় ধাপে ডেলিভারি</label>
                   <input id="rf-runs" type="number" inputmode="numeric" min="2" max="1000" value="5" class="field-light tabular-nums" data-runs>
                 </div>
                 <div>
-                  <label for="rf-interval" class="form-label">দুই ড্রপের মাঝে বিরতি</label>
+                  <label for="rf-interval" class="form-label">প্রতি ধাপের মাঝে বিরতি</label>
                   <select id="rf-interval" class="field-light" data-interval>
                     <option value="5">৫ মিনিট</option>
                     <option value="10">১০ মিনিট</option>
@@ -154,7 +154,7 @@
               <div class="flex justify-between gap-3" data-sum-flow-row hidden><dt class="text-slate-400">ডেলিভারি</dt><dd class="text-right text-white" data-sum-flow></dd></div>
               <div class="flex justify-between gap-3 border-t border-white/10 pt-3 text-base"><dt class="font-semibold text-white">মোট</dt><dd class="font-bold tabular-nums text-white" data-sum-total>৳0.00</dd></div>
               <div class="flex justify-between gap-3"><dt class="text-slate-400">ওয়ালেট ব্যালেন্স</dt><dd class="tabular-nums" data-sum-balance>—</dd></div>
-              <div class="flex justify-between gap-3"><dt class="text-slate-400">অর্ডারের পর বাকি</dt><dd class="tabular-nums" data-sum-after>—</dd></div>
+              <div class="flex justify-between gap-3"><dt class="text-slate-400">অর্ডারের পর ব্যালেন্স</dt><dd class="tabular-nums" data-sum-after>—</dd></div>
             </dl>
             <div class="mt-4 hidden items-start gap-2 rounded-xl border border-amber-400/30 bg-amber-500/10 p-3 text-sm text-amber-100" data-sum-low>
               <svg class="icon mt-0.5 h-4 w-4 shrink-0" aria-hidden="true"><use href="/assets/img/icons.svg#i-circle-alert"/></svg>
@@ -168,7 +168,7 @@
               <svg class="icon hidden h-5 w-5 animate-spin" aria-hidden="true" data-spinner><use href="/assets/img/icons.svg#i-loader"/></svg>
               <span>অর্ডার করুন</span>
             </button>
-            <p class="mt-3 flex items-center justify-center gap-1.5 text-xs text-slate-500"><svg class="icon h-3.5 w-3.5 text-emerald-400" aria-hidden="true"><use href="/assets/img/icons.svg#i-shield-check"/></svg> ডেলিভারি না হলে টাকা নিজে থেকেই ওয়ালেটে ফেরত আসে।</p>
+            <p class="mt-3 flex items-center justify-center gap-1.5 text-xs text-slate-500"><svg class="icon h-3.5 w-3.5 text-emerald-400" aria-hidden="true"><use href="/assets/img/icons.svg#i-shield-check"/></svg> ডেলিভারি না হলে টাকা অটোমেটিক ওয়ালেটে ফেরত আসে।</p>
           </div>
         </aside>
       </div>

@@ -31,7 +31,7 @@ export const TOPUP_PROVIDERS = [
   {
     id: 'manual',
     label: 'সেন্ড মানি করে আমাদের মেসেজ দিন',
-    hint: 'bKash / Nagad-এ সেন্ড মানি। আমরা কনফার্ম করলেই ব্যালেন্স যোগ হবে, সাধারণত এক ঘণ্টার মধ্যে।',
+    hint: 'bKash / Nagad-এ সেন্ড মানি করুন। আমরা নিশ্চিত হলেই ব্যালেন্স যোগ হবে, সাধারণত এক ঘণ্টার মধ্যে।',
     available: true,
     start: (amountBdt, email) =>
       Promise.resolve({
@@ -40,7 +40,7 @@ export const TOPUP_PROVIDERS = [
           <ol class="mt-2 list-decimal space-y-1 pl-5">
             <li>bKash বা Nagad থেকে ${esc(formatBdt(amountBdt))} সেন্ড মানি করুন।</li>
             <li>Transaction ID আর আপনার অ্যাকাউন্টের ইমেইল <span class="font-semibold text-white">${esc(email)}</span> লিখে <a class="font-semibold text-brand-300 underline underline-offset-2" href="${FACEBOOK_MESSAGE_URL}" target="_blank" rel="noopener">Facebook-এ আমাদের মেসেজ দিন</a>।</li>
-            <li>পেমেন্ট কনফার্ম হলেই এখানে আপনার ব্যালেন্স আপডেট হয়ে যাবে।</li>
+            <li>পেমেন্ট নিশ্চিত হলেই এখানে আপনার ব্যালেন্স আপডেট হয়ে যাবে।</li>
           </ol>`,
       }),
   },
