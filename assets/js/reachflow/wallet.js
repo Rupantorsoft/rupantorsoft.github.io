@@ -1,0 +1,138 @@
+// @ts-check
+/**
+ * ReachFlow wallet & ledger (/saas/reachflow/wallet/).
+ * Balance and transactions are read through RLS; credits only ever happen
+ * on the server (refunds, admin top-ups, future payment callbacks).
+ */
+
+import { esc, formatBdt, formatDateTime, mountShell, requireSession, reveal, setBusy, supabase, toast, TRANSACTION_COLUMNS } from './core.js';
+import { TOPUP_PROVIDERS } from './topup.js';
+
+/** @typedef {import('./core.js').PublicWalletTransaction} PublicWalletTransaction */
+
+const PAGE = 25;
+const $ = (/** @type {string} */ sel) => /** @type {HTMLElement} */ (document.querySelector(sel));
+const el = {
+  balance: $('[data-wallet-balance]'),
+  amounts: $('[data-topup-amounts]'),
+  amount: /** @type {HTMLInputElement} */ ($('[data-topup-amount]')),
+  methods: $('[data-topup-methods]'),
+  start: /** @type {HTMLButtonElement} */ ($('[data-topup-start]')),
+  result: $('[data-topup-result]'),
+  ledger: $('[data-ledger]'),
+  ledgerEmpty: $('[data-ledger-empty]'),
+  ledgerMore: /** @type {HTMLButtonElement} */ ($('[data-ledger-more]')),
+  ledgerFilters: $('[data-ledger-filters]'),
+};
+
+/** @type {Record<string, { label: string; tone: string }>} */
+const TYPE = {
+  topup: { label: 'Top-up', tone: 'bg-emerald-400/10 text-emerald-200 ring-emerald-400/30' },
+  order_debit: { label: 'Order', tone: 'bg-white/5 text-slate-300 ring-white/15' },
+  order_refund: { label: 'Refund', tone: 'bg-brand-400/10 text-brand-200 ring-brand-400/30' },
+  partial_refund: { label: 'Partial refund', tone: 'bg-violet-400/10 text-violet-200 ring-violet-400/30' },
+  admin_adjustment: { label: 'Adjustment', tone: 'bg-amber-400/10 text-amber-200 ring-amber-400/30' },
+};
+
+const state = { limit: PAGE, filter: 'all', method: 'manual' };
+
+const session = await requireSession();
+const shell = await mountShell('wallet', session);
+
+async function loadBalance() {
+  el.balance.textContent = formatBdt(await shell.refreshBalance());
+}
+
+async function loadLedger() {
+  let query = supabase.from('reachflow_wallet_transactions').select(TRANSACTION_COLUMNS).order('created_at', { ascending: false }).limit(state.limit + 1);
+  if (state.filter === 'in') query = query.gt('amount_bdt', 0);
+  if (state.filter === 'out') query = query.lt('amount_bdt', 0);
+  const { data, error } = await query;
+  if (error) throw error;
+  const rows = /** @type {PublicWalletTransaction[]} */ (data ?? []);
+  const shown = rows.slice(0, state.limit);
+  el.ledger.innerHTML = shown.map((t) => {
+    const type = TYPE[t.type] ?? TYPE.admin_adjustment;
+    const amount = Number(t.amount_bdt);
+    return `<tr>
+      <td class="whitespace-nowrap text-slate-400">${esc(formatDateTime(t.created_at))}</td>
+      <td><span class="rf-badge ${type.tone}">${esc(type.label)}</span></td>
+      <td class="max-w-[240px] truncate text-slate-300">${esc(t.note ?? '')}${
+      t.reference_id && t.type !== 'topup' ? ` <a class="text-xs text-brand-300 hover:underline" href="/saas/reachflow/orders/">View orders</a>` : ''
+    }</td>
+      <td class="whitespace-nowrap text-right font-semibold tabular-nums ${amount > 0 ? 'text-emerald-300' : 'text-white'}">${amount > 0 ? '+' : '−'}${formatBdt(Math.abs(amount))}</td>
+      <td class="whitespace-nowrap text-right tabular-nums text-slate-400">${formatBdt(Number(t.balance_after))}</td>
+    </tr>`;
+  }).join('');
+  el.ledgerEmpty.classList.toggle('hidden', shown.length > 0);
+  el.ledgerMore.classList.toggle('hidden', rows.length <= state.limit);
+}
+
+/* ---------- Top-up ---------- */
+
+el.amounts.innerHTML = [500, 1000, 2000, 5000, 10000, 20000].map((a) =>
+  `<button type="button" class="rf-chip justify-center px-2 py-2 text-sm tabular-nums" aria-pressed="${a === 500}" data-amount="${a}">৳${a.toLocaleString('en-US')}</button>`
+).join('');
+el.amounts.addEventListener('click', (event) => {
+  const button = /** @type {HTMLElement} */ (event.target).closest('[data-amount]');
+  if (!button) return;
+  el.amount.value = button.getAttribute('data-amount') ?? '';
+  el.amounts.querySelectorAll('[data-amount]').forEach((b) => b.setAttribute('aria-pressed', String(b === button)));
+});
+el.amount.addEventListener('input', () => el.amounts.querySelectorAll('[data-amount]').forEach((b) => b.setAttribute('aria-pressed', String(b.getAttribute('data-amount') === el.amount.value))));
+
+el.methods.innerHTML = TOPUP_PROVIDERS.map((p) =>
+  `<label class="flex cursor-pointer items-start gap-3 rounded-xl border border-white/10 bg-white/[0.03] p-3 transition has-[:checked]:border-brand-400 has-[:checked]:bg-brand-400/10 ${p.available ? '' : 'cursor-not-allowed opacity-50'}">
+    <input type="radio" name="method" value="${p.id}" class="mt-1 accent-[#22cdf0]" ${p.id === state.method ? 'checked' : ''} ${p.available ? '' : 'disabled'}>
+    <span><span class="block text-sm font-semibold text-white">${esc(p.label)}</span><span class="block text-xs text-slate-400">${esc(p.hint)}</span></span>
+  </label>`
+).join('');
+el.methods.addEventListener('change', (event) => (state.method = /** @type {HTMLInputElement} */ (event.target).value));
+
+el.start.addEventListener('click', async () => {
+  const amount = Math.round(Number(el.amount.value));
+  if (!Number.isFinite(amount) || amount < 100) {
+    toast('The minimum top-up is ৳100.', 'error');
+    el.amount.focus();
+    return;
+  }
+  const provider = TOPUP_PROVIDERS.find((p) => p.id === state.method);
+  if (!provider) return;
+  setBusy(el.start, true);
+  try {
+    const result = await provider.start(amount, session.user.email ?? '');
+    if (result.kind === 'redirect') {
+      location.assign(result.url);
+      return;
+    }
+    el.result.innerHTML = result.html;
+    el.result.classList.remove('hidden');
+  } catch (error) {
+    toast(/** @type {Error} */ (error).message, 'error');
+  } finally {
+    setBusy(el.start, false);
+  }
+});
+
+/* ---------- Ledger ---------- */
+
+el.ledgerFilters.addEventListener('click', async (event) => {
+  const button = /** @type {HTMLElement} */ (event.target).closest('[data-ledger-filter]');
+  if (!button) return;
+  state.filter = button.getAttribute('data-ledger-filter') ?? 'all';
+  state.limit = PAGE;
+  el.ledgerFilters.querySelectorAll('[data-ledger-filter]').forEach((b) => b.setAttribute('aria-selected', String(b === button)));
+  await loadLedger().catch(() => toast('Could not load transactions.', 'error'));
+});
+el.ledgerMore.addEventListener('click', async () => {
+  state.limit += PAGE;
+  await loadLedger().catch(() => toast('Could not load transactions.', 'error'));
+});
+
+try {
+  await Promise.all([loadBalance(), loadLedger()]);
+} catch (error) {
+  console.error('[reachflow] wallet', error);
+  toast('Could not load your wallet. Refresh to try again.', 'error');
+}
+reveal();

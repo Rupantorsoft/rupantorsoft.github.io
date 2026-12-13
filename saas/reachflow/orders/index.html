@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Orders — ReachFlow</title>
+  <meta name="description" content="Orders in your ReachFlow account.">
+  <meta name="theme-color" content="#060b18">
+  <link rel="canonical" href="https://rupantorsoft.com/saas/reachflow/orders/">
+  <meta name="robots" content="noindex">
+
+  <!-- Social sharing -->
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://rupantorsoft.com/saas/reachflow/orders/">
+  <meta property="og:site_name" content="Rupantorsoft">
+  <meta property="og:title" content="Orders — ReachFlow">
+  <meta property="og:description" content="Orders in your ReachFlow account.">
+  <meta property="og:image" content="https://rupantorsoft.com/rupantorsoft_logo.png">
+  <meta name="twitter:card" content="summary">
+
+  <!-- Icons -->
+  <link rel="icon" type="image/png" sizes="32x32" href="/assets/img/favicon-32.png">
+  <link rel="apple-touch-icon" href="/assets/img/apple-touch-icon.png">
+
+  <!-- Fonts (same as the homepage) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Space+Grotesk:wght@500;700&display=swap">
+
+  <!-- Styles: built from src/styles.css with `npm run build` -->
+  <link rel="stylesheet" href="/assets/css/styles.css">
+  <script>document.documentElement.classList.add('js');</script>
+  <script type="module" src="/assets/js/reachflow/orders.js"></script>
+</head>
+
+<body class="min-h-screen">
+  <a href="#main" class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[60] focus:rounded-lg focus:bg-brand-400 focus:px-4 focus:py-2 focus:font-semibold focus:text-ink-950">Skip to content</a>
+
+  <!-- App header: rendered by /assets/js/reachflow/core.js (mountShell) -->
+  <header class="sticky top-0 z-40 border-b border-white/10 bg-ink-950/85 backdrop-blur-lg" data-rf-shell>
+    <div class="container-page flex h-[104px] items-center"><span class="font-display text-lg font-bold text-white">Reach<span class="text-brand-400">Flow</span></span></div>
+  </header>
+
+  <main id="main" class="container-page py-8 md:py-10">
+    <p class="flex items-center gap-2 py-24 text-slate-400" role="status" data-rf-loading>
+      <svg class="icon h-5 w-5 animate-spin" aria-hidden="true"><use href="/assets/img/icons.svg#i-loader"/></svg> Loading…
+    </p>
+
+    <div class="hidden" data-rf-view>
+      <div class="mb-6">
+        <h1 class="text-2xl font-bold md:text-3xl">Your orders</h1>
+        <p class="mt-1 text-slate-400">Live progress for everything you’ve ordered. Updates every few minutes.</p>
+      </div>
+      <div class="mb-5 flex flex-wrap items-center gap-2" role="tablist" aria-label="Filter orders" data-filters>
+        <button type="button" class="rf-chip" role="tab" aria-selected="true" data-filter="all">All</button>
+        <button type="button" class="rf-chip" role="tab" aria-selected="false" data-filter="active">Active</button>
+        <button type="button" class="rf-chip" role="tab" aria-selected="false" data-filter="Completed">Completed</button>
+        <button type="button" class="rf-chip" role="tab" aria-selected="false" data-filter="refunded">Refunded</button>
+        <span class="ml-auto flex items-center gap-1.5 text-xs text-slate-500" data-updated><span class="h-1.5 w-1.5 animate-pulse rounded-full bg-emerald-400"></span> Live</span>
+      </div>
+      <div class="space-y-3" data-orders></div>
+      <div class="hidden rf-panel text-center" data-orders-empty>
+        <span class="icon-tile mx-auto mb-4 h-12 w-12"><svg class="icon h-6 w-6" aria-hidden="true"><use href="/assets/img/icons.svg#i-inbox"/></svg></span>
+        <h2 class="text-lg font-semibold">No orders yet</h2>
+        <p class="mt-1 text-slate-400">Your orders and their live progress will show up here.</p>
+        <a href="/saas/reachflow/dashboard/" class="btn-primary mt-5 px-6 py-3">Place your first order</a>
+      </div>
+      <div class="mt-6 text-center"><button type="button" class="btn-ghost hidden px-5 py-2.5 text-sm" data-load-more>Load more</button></div>
+    </div>
+  </main>
+</body>
+</html>

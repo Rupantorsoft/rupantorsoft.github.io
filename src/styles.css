@@ -206,6 +206,98 @@
   }
 }
 
+/* ===== ReachFlow (/saas/reachflow) ===== */
+@layer components {
+  .rf-logo {
+    @apply inline-flex h-8 w-8 items-center justify-center rounded-lg bg-gradient-to-br from-brand-300 to-violet-500 text-ink-950;
+  }
+
+  .rf-balance {
+    @apply inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/5 px-3.5 py-1.5 text-sm font-semibold text-white transition hover:border-brand-400/50;
+  }
+
+  .rf-tab {
+    @apply inline-flex shrink-0 items-center gap-2 border-b-2 border-transparent px-3 py-3 text-sm font-medium text-slate-400 transition hover:text-white aria-[current=page]:border-brand-400 aria-[current=page]:text-white;
+  }
+
+  .rf-step {
+    @apply inline-flex h-6 w-6 items-center justify-center rounded-full bg-brand-400/15 text-xs font-bold text-brand-200 ring-1 ring-inset ring-brand-400/30;
+  }
+
+  .rf-panel {
+    @apply rounded-2xl border border-white/10 bg-gradient-to-b from-white/[0.05] to-white/[0.02] p-5 sm:p-6;
+  }
+
+  .rf-badge {
+    @apply inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 py-0.5 text-xs font-semibold ring-1 ring-inset;
+  }
+
+  .rf-live-dot {
+    @apply h-1.5 w-1.5 animate-pulse rounded-full bg-current;
+  }
+
+  .rf-chip {
+    @apply inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/5 px-3.5 py-2 text-sm font-medium text-slate-300 transition hover:border-brand-400/50 hover:text-white aria-pressed:border-brand-400 aria-pressed:bg-brand-400/15 aria-pressed:text-white aria-selected:border-brand-400 aria-selected:bg-brand-400/15 aria-selected:text-white;
+  }
+
+  .rf-option {
+    @apply block w-full rounded-xl border border-white/10 bg-white/[0.03] p-4 text-left transition hover:border-brand-400/40 aria-pressed:border-brand-400 aria-pressed:bg-brand-400/10;
+  }
+
+  .rf-switch {
+    @apply relative inline-flex h-6 w-11 shrink-0 cursor-pointer items-center rounded-full bg-white/15 transition aria-checked:bg-brand-400;
+  }
+
+  .rf-switch::after {
+    content: '';
+    @apply absolute left-0.5 h-5 w-5 rounded-full bg-white shadow transition;
+  }
+
+  .rf-switch[aria-checked='true']::after {
+    @apply translate-x-5;
+  }
+
+  .rf-progress {
+    @apply h-2 overflow-hidden rounded-full bg-white/10;
+  }
+
+  .rf-progress > span {
+    @apply block h-full rounded-full bg-gradient-to-r from-brand-400 to-violet-400 transition-[width] duration-500;
+  }
+
+  .rf-table th {
+    @apply px-3 py-2.5 text-left text-xs font-semibold uppercase tracking-wider text-slate-500;
+  }
+
+  .rf-table td {
+    @apply border-t border-white/5 px-3 py-3 align-middle;
+  }
+}
+
+.rf-bar {
+  transform-origin: bottom;
+  animation: rf-grow 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+@keyframes rf-grow {
+  from {
+    transform: scaleY(0.1);
+    opacity: 0.4;
+  }
+  to {
+    transform: none;
+    opacity: 1;
+  }
+}
+
+.rf-toast {
+  animation: demo-fade 0.25s ease both;
+}
+
+input[type='range'].rf-range {
+  accent-color: #22cdf0;
+}
+
 /* Open the software dropdown on hover only where hover exists (not on touch). */
 @media (hover: hover) {
   [data-dropdown]:hover .dropdown-panel {
