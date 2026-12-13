@@ -1,10 +1,10 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="bn">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Admin — ReachFlow</title>
-  <meta name="description" content="Admin in your ReachFlow account.">
+  <title>অ্যাডমিন — ReachFlow</title>
+  <meta name="description" content="ReachFlow অ্যাডমিন প্যানেল।">
   <meta name="theme-color" content="#060b18">
   <link rel="canonical" href="https://rupantorsoft.com/saas/reachflow/admin/">
   <meta name="robots" content="noindex">
@@ -13,8 +13,9 @@
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://rupantorsoft.com/saas/reachflow/admin/">
   <meta property="og:site_name" content="Rupantorsoft">
-  <meta property="og:title" content="Admin — ReachFlow">
-  <meta property="og:description" content="Admin in your ReachFlow account.">
+  <meta property="og:title" content="অ্যাডমিন — ReachFlow">
+  <meta property="og:description" content="ReachFlow অ্যাডমিন প্যানেল।">
+  <meta property="og:locale" content="bn_BD">
   <meta property="og:image" content="https://rupantorsoft.com/rupantorsoft_logo.png">
   <meta name="twitter:card" content="summary">
 
@@ -34,85 +35,85 @@
 </head>
 
 <body class="min-h-screen">
-  <a href="#main" class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[60] focus:rounded-lg focus:bg-brand-400 focus:px-4 focus:py-2 focus:font-semibold focus:text-ink-950">Skip to content</a>
+  <a href="#main" class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[60] focus:rounded-lg focus:bg-brand-400 focus:px-4 focus:py-2 focus:font-semibold focus:text-ink-950">মূল অংশে যান</a>
 
   <!-- App header: rendered by /assets/js/reachflow/core.js (mountShell) -->
   <header class="sticky top-0 z-40 border-b border-white/10 bg-ink-950/85 backdrop-blur-lg" data-rf-shell>
-    <div class="container-page flex h-[104px] items-center"><span class="font-display text-lg font-bold text-white">Reach<span class="text-brand-400">Flow</span></span></div>
+    <div class="container-page flex h-[108px] items-start pt-3"><img src="/assets/img/logo-96.webp" alt="" width="40" height="40" class="h-10 w-10"></div>
   </header>
 
   <main id="main" class="container-page py-8 md:py-10">
     <p class="flex items-center gap-2 py-24 text-slate-400" role="status" data-rf-loading>
-      <svg class="icon h-5 w-5 animate-spin" aria-hidden="true"><use href="/assets/img/icons.svg#i-loader"/></svg> Loading…
+      <svg class="icon h-5 w-5 animate-spin" aria-hidden="true"><use href="/assets/img/icons.svg#i-loader"/></svg> লোড হচ্ছে…
     </p>
 
     <div class="hidden" data-rf-view>
       <div class="mb-6">
-        <h1 class="text-2xl font-bold md:text-3xl">Admin</h1>
-        <p class="mt-1 text-slate-400">Fulfilment balance, pricing and the service catalog.</p>
+        <h1 class="text-2xl font-bold md:text-3xl">অ্যাডমিন</h1>
+        <p class="mt-1 text-slate-400">ডেলিভারি ব্যালেন্স, দাম নির্ধারণ আর সার্ভিসের তালিকা।</p>
       </div>
       <div class="mb-6 hidden items-start gap-3 rounded-2xl border border-rose-400/30 bg-rose-500/10 p-4 text-rose-100" role="alert" data-low-balance>
         <svg class="icon mt-0.5 h-5 w-5 shrink-0 text-rose-300" aria-hidden="true"><use href="/assets/img/icons.svg#i-circle-alert"/></svg>
-        <div><p class="font-semibold">Fulfilment balance is low</p><p class="text-sm" data-low-balance-text></p></div>
+        <div><p class="font-semibold">ডেলিভারি ব্যালেন্স কমে গেছে</p><p class="text-sm" data-low-balance-text></p></div>
       </div>
 
       <div class="grid gap-4 md:grid-cols-3">
         <section class="rf-panel" aria-labelledby="bal-title">
-          <p id="bal-title" class="text-sm text-slate-400">Fulfilment balance</p>
+          <p id="bal-title" class="text-sm text-slate-400">ডেলিভারি ব্যালেন্স</p>
           <p class="mt-2 font-display text-3xl font-bold tabular-nums text-white" data-provider-balance>—</p>
           <p class="mt-1 text-xs text-slate-500" data-provider-threshold></p>
-          <button type="button" class="btn-ghost mt-4 px-4 py-2 text-sm" data-refresh-balance><svg class="icon hidden h-5 w-5 animate-spin" aria-hidden="true" data-spinner><use href="/assets/img/icons.svg#i-loader"/></svg><span>Refresh</span></button>
+          <button type="button" class="btn-ghost mt-4 px-4 py-2 text-sm" data-refresh-balance><svg class="icon hidden h-5 w-5 animate-spin" aria-hidden="true" data-spinner><use href="/assets/img/icons.svg#i-loader"/></svg><span>রিফ্রেশ</span></button>
         </section>
         <section class="rf-panel" aria-labelledby="cat-title">
-          <p id="cat-title" class="text-sm text-slate-400">Catalog</p>
+          <p id="cat-title" class="text-sm text-slate-400">ক্যাটালগ</p>
           <p class="mt-2 font-display text-3xl font-bold tabular-nums text-white" data-catalog-count>—</p>
           <p class="mt-1 text-xs text-slate-500" data-catalog-detail></p>
           <div class="mt-4 flex flex-wrap gap-2">
-            <button type="button" class="btn-primary px-4 py-2 text-sm" data-sync-catalog><svg class="icon hidden h-5 w-5 animate-spin" aria-hidden="true" data-spinner><use href="/assets/img/icons.svg#i-loader"/></svg><span>Sync catalog</span></button>
-            <button type="button" class="btn-ghost px-4 py-2 text-sm" data-run-sync><svg class="icon hidden h-5 w-5 animate-spin" aria-hidden="true" data-spinner><use href="/assets/img/icons.svg#i-loader"/></svg><span>Sync orders now</span></button>
+            <button type="button" class="btn-primary px-4 py-2 text-sm" data-sync-catalog><svg class="icon hidden h-5 w-5 animate-spin" aria-hidden="true" data-spinner><use href="/assets/img/icons.svg#i-loader"/></svg><span>ক্যাটালগ সিঙ্ক</span></button>
+            <button type="button" class="btn-ghost px-4 py-2 text-sm" data-run-sync><svg class="icon hidden h-5 w-5 animate-spin" aria-hidden="true" data-spinner><use href="/assets/img/icons.svg#i-loader"/></svg><span>এখনই অর্ডার সিঙ্ক</span></button>
           </div>
         </section>
         <section class="rf-panel" aria-labelledby="credit-title">
-          <p id="credit-title" class="text-sm text-slate-400">Manual top-up</p>
+          <p id="credit-title" class="text-sm text-slate-400">ম্যানুয়াল টপ-আপ</p>
           <form class="mt-3 space-y-2" novalidate data-credit-form>
-            <input type="email" name="email" required placeholder="customer@email.com" class="field-light py-2 text-sm" aria-label="Customer email">
+            <input type="email" name="email" required placeholder="customer@email.com" class="field-light py-2 text-sm" aria-label="কাস্টমারের ইমেইল">
             <div class="flex gap-2">
-              <input type="number" name="amount" min="1" required placeholder="Amount ৳" class="field-light py-2 text-sm tabular-nums" aria-label="Amount in BDT">
-              <button type="submit" class="btn-primary shrink-0 px-4 py-2 text-sm"><svg class="icon hidden h-5 w-5 animate-spin" aria-hidden="true" data-spinner><use href="/assets/img/icons.svg#i-loader"/></svg><span>Credit</span></button>
+              <input type="number" name="amount" min="1" required placeholder="পরিমাণ ৳" class="field-light py-2 text-sm tabular-nums" aria-label="টাকার পরিমাণ">
+              <button type="submit" class="btn-primary shrink-0 px-4 py-2 text-sm"><svg class="icon hidden h-5 w-5 animate-spin" aria-hidden="true" data-spinner><use href="/assets/img/icons.svg#i-loader"/></svg><span>যোগ করুন</span></button>
             </div>
-            <input type="text" name="note" maxlength="200" placeholder="Note (e.g. bKash TrxID)" class="field-light py-2 text-sm" aria-label="Note">
+            <input type="text" name="note" maxlength="200" placeholder="নোট (যেমন bKash TrxID)" class="field-light py-2 text-sm" aria-label="নোট">
           </form>
         </section>
       </div>
 
       <section class="rf-panel mt-6" aria-labelledby="pricing-title">
-        <h2 id="pricing-title" class="text-base font-semibold">Pricing rules</h2>
+        <h2 id="pricing-title" class="text-base font-semibold">প্রাইসিং নিয়ম</h2>
         <form class="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-6" novalidate data-settings-form>
           <label class="block"><span class="form-label">USD → BDT</span><input name="usd_to_bdt" type="number" step="0.01" min="1" class="field-light tabular-nums"></label>
-          <label class="block"><span class="form-label">Markup %</span><input name="markup_pct" type="number" step="0.1" min="0" class="field-light tabular-nums"></label>
-          <label class="block"><span class="form-label">Margin floor %</span><input name="min_margin_pct" type="number" step="0.1" min="0" class="field-light tabular-nums"></label>
-          <label class="block"><span class="form-label">If below floor</span><select name="margin_policy" class="field-light"><option value="reprice">Reprice</option><option value="pause">Pause service</option></select></label>
-          <label class="block"><span class="form-label">Low balance alert ($)</span><input name="low_balance_usd" type="number" step="1" min="0" class="field-light tabular-nums"></label>
+          <label class="block"><span class="form-label">মার্কআপ %</span><input name="markup_pct" type="number" step="0.1" min="0" class="field-light tabular-nums"></label>
+          <label class="block"><span class="form-label">ন্যূনতম মার্জিন %</span><input name="min_margin_pct" type="number" step="0.1" min="0" class="field-light tabular-nums"></label>
+          <label class="block"><span class="form-label">মার্জিন কম হলে</span><select name="margin_policy" class="field-light"><option value="reprice">দাম নতুন করে বসাও</option><option value="pause">সার্ভিস বন্ধ রাখো</option></select></label>
+          <label class="block"><span class="form-label">লো ব্যালেন্স সতর্কতা ($)</span><input name="low_balance_usd" type="number" step="1" min="0" class="field-light tabular-nums"></label>
           <div class="flex items-end gap-2">
-            <button type="submit" class="btn-primary flex-1 px-4 py-3 text-sm"><svg class="icon hidden h-5 w-5 animate-spin" aria-hidden="true" data-spinner><use href="/assets/img/icons.svg#i-loader"/></svg><span>Save</span></button>
+            <button type="submit" class="btn-primary flex-1 px-4 py-3 text-sm"><svg class="icon hidden h-5 w-5 animate-spin" aria-hidden="true" data-spinner><use href="/assets/img/icons.svg#i-loader"/></svg><span>সেভ</span></button>
           </div>
         </form>
         <div class="mt-4 flex flex-wrap items-center gap-3 border-t border-white/5 pt-4 text-sm text-slate-400">
-          <p>Prices are customer price per 1,000. Markup and floor are over wholesale cost.</p>
-          <button type="button" class="btn-ghost ml-auto px-4 py-2 text-sm" data-reprice-all><svg class="icon hidden h-5 w-5 animate-spin" aria-hidden="true" data-spinner><use href="/assets/img/icons.svg#i-loader"/></svg><span>Reprice all from markup</span></button>
+          <p>দাম মানে কাস্টমারের প্রতি ১,০০০-এর দাম। মার্কআপ আর ন্যূনতম মার্জিন পাইকারি খরচের ওপর হিসাব হয়।</p>
+          <button type="button" class="btn-ghost ml-auto px-4 py-2 text-sm" data-reprice-all><svg class="icon hidden h-5 w-5 animate-spin" aria-hidden="true" data-spinner><use href="/assets/img/icons.svg#i-loader"/></svg><span>সব দাম নতুন করে হিসাব</span></button>
         </div>
       </section>
 
       <section class="rf-panel mt-6 p-0 sm:p-0" aria-labelledby="services-title">
         <div class="flex flex-wrap items-center gap-3 p-5 sm:p-6">
-          <h2 id="services-title" class="mr-auto text-base font-semibold">Services</h2>
-          <input type="search" placeholder="Search name or ID" class="field-light w-56 py-2 text-sm" aria-label="Search services" data-svc-search>
-          <select class="field-light w-40 py-2 text-sm" aria-label="Platform" data-svc-platform><option value="">All platforms</option></select>
-          <select class="field-light w-36 py-2 text-sm" aria-label="Status" data-svc-status><option value="">All</option><option value="active">Active</option><option value="inactive">Inactive</option><option value="paused">Margin paused</option></select>
+          <h2 id="services-title" class="mr-auto text-base font-semibold">সার্ভিস</h2>
+          <input type="search" placeholder="নাম বা ID দিয়ে খুঁজুন" class="field-light w-56 py-2 text-sm" aria-label="সার্ভিস খুঁজুন" data-svc-search>
+          <select class="field-light w-40 py-2 text-sm" aria-label="প্ল্যাটফর্ম" data-svc-platform><option value="">সব প্ল্যাটফর্ম</option></select>
+          <select class="field-light w-36 py-2 text-sm" aria-label="অবস্থা" data-svc-status><option value="">সব</option><option value="active">চালু</option><option value="inactive">বন্ধ</option><option value="paused">মার্জিনের কারণে বন্ধ</option></select>
         </div>
         <div class="overflow-x-auto">
           <table class="rf-table w-full min-w-[1100px] text-sm">
-            <thead><tr><th scope="col">Active</th><th scope="col">Service</th><th scope="col">Platform</th><th scope="col">Category</th><th scope="col">Type</th><th scope="col" class="!text-right">Cost $/1k</th><th scope="col" class="!text-right">Price ৳/1k</th><th scope="col" class="!text-right">Margin</th><th scope="col">Min–max</th><th scope="col">Flow</th><th scope="col">Refill</th><th scope="col">Sort</th></tr></thead>
+            <thead><tr><th scope="col">চালু</th><th scope="col">সার্ভিস</th><th scope="col">প্ল্যাটফর্ম</th><th scope="col">ক্যাটাগরি</th><th scope="col">ধরন</th><th scope="col" class="!text-right">খরচ $/1k</th><th scope="col" class="!text-right">দাম ৳/1k</th><th scope="col" class="!text-right">মার্জিন</th><th scope="col">সর্বনিম্ন–সর্বোচ্চ</th><th scope="col">ফ্লো</th><th scope="col">রিফিল</th><th scope="col">ক্রম</th></tr></thead>
             <tbody data-svc-rows></tbody>
           </table>
         </div>

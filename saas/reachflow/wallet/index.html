@@ -1,10 +1,10 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="bn">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Wallet — ReachFlow</title>
-  <meta name="description" content="Wallet in your ReachFlow account.">
+  <title>ওয়ালেট — ReachFlow</title>
+  <meta name="description" content="আপনার ReachFlow ওয়ালেট: ব্যালেন্স, টপ-আপ আর সব লেনদেন।">
   <meta name="theme-color" content="#060b18">
   <link rel="canonical" href="https://rupantorsoft.com/saas/reachflow/wallet/">
   <meta name="robots" content="noindex">
@@ -13,8 +13,9 @@
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://rupantorsoft.com/saas/reachflow/wallet/">
   <meta property="og:site_name" content="Rupantorsoft">
-  <meta property="og:title" content="Wallet — ReachFlow">
-  <meta property="og:description" content="Wallet in your ReachFlow account.">
+  <meta property="og:title" content="ওয়ালেট — ReachFlow">
+  <meta property="og:description" content="আপনার ReachFlow ওয়ালেট: ব্যালেন্স, টপ-আপ আর সব লেনদেন।">
+  <meta property="og:locale" content="bn_BD">
   <meta property="og:image" content="https://rupantorsoft.com/rupantorsoft_logo.png">
   <meta name="twitter:card" content="summary">
 
@@ -34,64 +35,64 @@
 </head>
 
 <body class="min-h-screen">
-  <a href="#main" class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[60] focus:rounded-lg focus:bg-brand-400 focus:px-4 focus:py-2 focus:font-semibold focus:text-ink-950">Skip to content</a>
+  <a href="#main" class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[60] focus:rounded-lg focus:bg-brand-400 focus:px-4 focus:py-2 focus:font-semibold focus:text-ink-950">মূল অংশে যান</a>
 
   <!-- App header: rendered by /assets/js/reachflow/core.js (mountShell) -->
   <header class="sticky top-0 z-40 border-b border-white/10 bg-ink-950/85 backdrop-blur-lg" data-rf-shell>
-    <div class="container-page flex h-[104px] items-center"><span class="font-display text-lg font-bold text-white">Reach<span class="text-brand-400">Flow</span></span></div>
+    <div class="container-page flex h-[108px] items-start pt-3"><img src="/assets/img/logo-96.webp" alt="" width="40" height="40" class="h-10 w-10"></div>
   </header>
 
   <main id="main" class="container-page py-8 md:py-10">
     <p class="flex items-center gap-2 py-24 text-slate-400" role="status" data-rf-loading>
-      <svg class="icon h-5 w-5 animate-spin" aria-hidden="true"><use href="/assets/img/icons.svg#i-loader"/></svg> Loading…
+      <svg class="icon h-5 w-5 animate-spin" aria-hidden="true"><use href="/assets/img/icons.svg#i-loader"/></svg> লোড হচ্ছে…
     </p>
 
     <div class="hidden" data-rf-view>
       <div class="mb-6">
-        <h1 class="text-2xl font-bold md:text-3xl">Wallet</h1>
-        <p class="mt-1 text-slate-400">Your balance and every top-up, order and refund.</p>
+        <h1 class="text-2xl font-bold md:text-3xl">ওয়ালেট</h1>
+        <p class="mt-1 text-slate-400">আপনার ব্যালেন্স, আর প্রতিটি টপ-আপ, অর্ডার ও ফেরতের হিসাব।</p>
       </div>
       <div class="grid gap-6 lg:grid-cols-[360px_1fr]">
         <div class="space-y-6">
           <section class="relative overflow-hidden rounded-2xl border border-brand-400/25 bg-gradient-to-br from-brand-500/20 via-ink-800 to-violet-600/20 p-6" aria-labelledby="balance-title">
             <div class="bg-glow pointer-events-none absolute -right-20 -top-20 h-56 w-56" aria-hidden="true"></div>
-            <p id="balance-title" class="relative text-sm font-medium text-brand-100">Available balance</p>
+            <p id="balance-title" class="relative text-sm font-medium text-brand-100">বর্তমান ব্যালেন্স</p>
             <p class="relative mt-2 font-display text-4xl font-bold tabular-nums text-white" data-wallet-balance>—</p>
-            <p class="relative mt-1 text-xs text-slate-400">Bangladeshi Taka (BDT)</p>
+            <p class="relative mt-1 text-xs text-slate-400">বাংলাদেশি টাকা (BDT)</p>
           </section>
 
           <section class="rf-panel" aria-labelledby="topup-title">
-            <h2 id="topup-title" class="text-base font-semibold">Add funds</h2>
-            <p class="mt-1 text-sm text-slate-400">Choose an amount and a payment method.</p>
+            <h2 id="topup-title" class="text-base font-semibold">টাকা যোগ করুন</h2>
+            <p class="mt-1 text-sm text-slate-400">পরিমাণ আর পেমেন্টের মাধ্যম বেছে নিন।</p>
             <div class="mt-4 grid grid-cols-3 gap-2" data-topup-amounts></div>
-            <label for="rf-topup-amount" class="form-label mt-4">Amount (BDT)</label>
+            <label for="rf-topup-amount" class="form-label mt-4">পরিমাণ (টাকা)</label>
             <input id="rf-topup-amount" type="number" inputmode="numeric" min="100" step="1" class="field-light tabular-nums" value="500" data-topup-amount>
             <fieldset class="mt-4">
-              <legend class="form-label">Payment method</legend>
+              <legend class="form-label">পেমেন্টের মাধ্যম</legend>
               <div class="space-y-2" data-topup-methods></div>
             </fieldset>
-            <button type="button" class="btn-primary mt-5 w-full rounded-xl py-3" data-topup-start><svg class="icon hidden h-5 w-5 animate-spin" aria-hidden="true" data-spinner><use href="/assets/img/icons.svg#i-loader"/></svg><span>Continue</span></button>
+            <button type="button" class="btn-primary mt-5 w-full rounded-xl py-3" data-topup-start><svg class="icon hidden h-5 w-5 animate-spin" aria-hidden="true" data-spinner><use href="/assets/img/icons.svg#i-loader"/></svg><span>এগিয়ে যান</span></button>
             <div class="mt-4 hidden rounded-xl border border-white/10 bg-white/5 p-4 text-sm leading-6 text-slate-300" role="status" data-topup-result></div>
           </section>
         </div>
 
         <section class="rf-panel overflow-hidden p-0 sm:p-0" aria-labelledby="ledger-title">
           <div class="flex items-center justify-between gap-3 p-5 sm:p-6">
-            <h2 id="ledger-title" class="text-base font-semibold">Transactions</h2>
-            <div class="flex gap-1.5" role="tablist" aria-label="Filter transactions" data-ledger-filters>
-              <button type="button" class="rf-chip px-3 py-1.5 text-xs" role="tab" aria-selected="true" data-ledger-filter="all">All</button>
-              <button type="button" class="rf-chip px-3 py-1.5 text-xs" role="tab" aria-selected="false" data-ledger-filter="in">Money in</button>
-              <button type="button" class="rf-chip px-3 py-1.5 text-xs" role="tab" aria-selected="false" data-ledger-filter="out">Spent</button>
+            <h2 id="ledger-title" class="text-base font-semibold">লেনদেন</h2>
+            <div class="flex gap-1.5" role="tablist" aria-label="লেনদেন ফিল্টার" data-ledger-filters>
+              <button type="button" class="rf-chip px-3 py-1.5 text-xs" role="tab" aria-selected="true" data-ledger-filter="all">সব</button>
+              <button type="button" class="rf-chip px-3 py-1.5 text-xs" role="tab" aria-selected="false" data-ledger-filter="in">জমা</button>
+              <button type="button" class="rf-chip px-3 py-1.5 text-xs" role="tab" aria-selected="false" data-ledger-filter="out">খরচ</button>
             </div>
           </div>
           <div class="overflow-x-auto">
             <table class="rf-table w-full min-w-[560px] text-sm">
-              <thead><tr><th scope="col">Date</th><th scope="col">Type</th><th scope="col">Details</th><th scope="col" class="!text-right">Amount</th><th scope="col" class="!text-right">Balance</th></tr></thead>
+              <thead><tr><th scope="col">তারিখ</th><th scope="col">ধরন</th><th scope="col">বিবরণ</th><th scope="col" class="!text-right">পরিমাণ</th><th scope="col" class="!text-right">ব্যালেন্স</th></tr></thead>
               <tbody data-ledger></tbody>
             </table>
           </div>
-          <p class="hidden p-6 text-center text-sm text-slate-500" data-ledger-empty>No transactions yet. Add funds to get started.</p>
-          <div class="p-4 text-center"><button type="button" class="btn-ghost hidden px-5 py-2 text-sm" data-ledger-more>Load more</button></div>
+          <p class="hidden p-6 text-center text-sm text-slate-500" data-ledger-empty>এখনো কোনো লেনদেন নেই। শুরু করতে টাকা যোগ করুন।</p>
+          <div class="p-4 text-center"><button type="button" class="btn-ghost hidden px-5 py-2 text-sm" data-ledger-more>আরও দেখুন</button></div>
         </section>
       </div>
     </div>

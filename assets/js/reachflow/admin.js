@@ -47,16 +47,16 @@ if (!shell.isAdmin) location.replace(ROUTES.dashboard);
 /** @param {AdminBalanceResponse | null} b */
 function renderBalance(b) {
   if (!b) {
-    el.balance.textContent = 'Unavailable';
-    el.threshold.textContent = 'Could not reach the fulfilment provider.';
+    el.balance.textContent = 'পাওয়া যায়নি';
+    el.threshold.textContent = 'ডেলিভারি সিস্টেমের সাথে যোগাযোগ করা যায়নি।';
     return;
   }
   el.balance.textContent = `$${b.balance_usd.toFixed(2)}`;
   el.balance.classList.toggle('text-rose-300', b.low_balance);
-  el.threshold.textContent = `Alert below $${b.threshold_usd.toFixed(2)} ${b.currency}`;
+  el.threshold.textContent = `$${b.threshold_usd.toFixed(2)} ${b.currency}-এর নিচে নামলে সতর্কতা`;
   el.low.classList.toggle('hidden', !b.low_balance);
   el.low.classList.toggle('flex', b.low_balance);
-  el.lowText.textContent = `Only $${b.balance_usd.toFixed(2)} left (alert at $${b.threshold_usd.toFixed(2)}). New orders will fail and be refunded when it runs out. Top up the provider account.`;
+  el.lowText.textContent = `মাত্র $${b.balance_usd.toFixed(2)} বাকি (সতর্কতা $${b.threshold_usd.toFixed(2)}-এ)। শেষ হয়ে গেলে নতুন অর্ডার ব্যর্থ হবে আর টাকা ফেরত যাবে। ডেলিভারি অ্যাকাউন্টে টপ-আপ করুন।`;
 }
 
 /** @param {SettingsRow} s */
@@ -70,8 +70,8 @@ function renderSettings(s) {
 function renderCatalogStats() {
   const active = state.services.filter((s) => s.is_active).length;
   const paused = state.services.filter((s) => s.paused_for_margin).length;
-  el.count.textContent = `${formatNumber(active)} active`;
-  el.detail.textContent = `${formatNumber(state.services.length)} imported · ${paused} paused for margin`;
+  el.count.textContent = `${formatNumber(active)}টি চালু`;
+  el.detail.textContent = `${formatNumber(state.services.length)}টি ইমপোর্ট করা · মার্জিনের কারণে ${paused}টি বন্ধ`;
 }
 
 /** @param {AdminService} s */
@@ -80,21 +80,21 @@ function row(s) {
   const check = (/** @type {string} */ field, /** @type {boolean} */ on) =>
     `<button type="button" role="switch" aria-checked="${on}" class="rf-switch scale-90" data-toggle="${field}" aria-label="${field}"></button>`;
   return `<tr data-id="${s.id}" class="${s.is_active ? '' : 'opacity-70'}">
-    <td>${check('is_active', s.is_active)}${s.paused_for_margin ? '<span class="ml-1 text-xs text-rose-300" title="Paused automatically: margin below floor">⏸</span>' : ''}</td>
+    <td>${check('is_active', s.is_active)}${s.paused_for_margin ? '<span class="ml-1 text-xs text-rose-300" title="মার্জিন ফ্লোরের নিচে, তাই নিজে থেকে বন্ধ">⏸</span>' : ''}</td>
     <td class="min-w-[240px]">
-      <input class="w-full rounded-md border border-transparent bg-transparent px-1.5 py-1 text-white hover:border-white/10 focus:border-brand-400 focus:outline-none" value="${esc(s.display_name)}" data-field="display_name" aria-label="Display name">
+      <input class="w-full rounded-md border border-transparent bg-transparent px-1.5 py-1 text-white hover:border-white/10 focus:border-brand-400 focus:outline-none" value="${esc(s.display_name)}" data-field="display_name" aria-label="সার্ভিসের নাম">
       <span class="block truncate px-1.5 text-xs text-slate-500" title="${esc(s.provider_name ?? '')}">#${s.provider_service_id} · ${esc(s.provider_name ?? '')}</span>
     </td>
-    <td><select class="rounded-md border border-white/10 bg-ink-900 px-1.5 py-1 text-sm" data-field="platform" aria-label="Platform">${PLATFORM_ORDER.map((p) => `<option value="${p}" ${p === s.platform ? 'selected' : ''}>${PLATFORM_META[p].label}</option>`).join('')}</select></td>
-    <td><input class="w-28 rounded-md border border-white/10 bg-transparent px-1.5 py-1 text-sm" value="${esc(s.category_label)}" data-field="category_label" aria-label="Category"></td>
+    <td><select class="rounded-md border border-white/10 bg-ink-900 px-1.5 py-1 text-sm" data-field="platform" aria-label="প্ল্যাটফর্ম">${PLATFORM_ORDER.map((p) => `<option value="${p}" ${p === s.platform ? 'selected' : ''}>${PLATFORM_META[p].label}</option>`).join('')}</select></td>
+    <td><input class="w-28 rounded-md border border-white/10 bg-transparent px-1.5 py-1 text-sm" value="${esc(s.category_label)}" data-field="category_label" aria-label="ক্যাটাগরি"></td>
     <td class="whitespace-nowrap text-xs text-slate-400">${esc(s.service_type)}</td>
     <td class="text-right tabular-nums text-slate-400">$${Number(s.provider_rate_usd).toFixed(4)}</td>
-    <td class="text-right"><input type="number" step="0.01" min="0.01" class="w-24 rounded-md border border-white/10 bg-transparent px-1.5 py-1 text-right text-sm tabular-nums" value="${Number(s.sell_rate_bdt).toFixed(2)}" data-field="sell_rate_bdt" aria-label="Price per 1,000 in BDT"></td>
+    <td class="text-right"><input type="number" step="0.01" min="0.01" class="w-24 rounded-md border border-white/10 bg-transparent px-1.5 py-1 text-right text-sm tabular-nums" value="${Number(s.sell_rate_bdt).toFixed(2)}" data-field="sell_rate_bdt" aria-label="প্রতি ১,০০০-এর দাম (টাকা)"></td>
     <td class="text-right tabular-nums ${marginTone}">${s.margin_pct.toFixed(0)}%</td>
     <td class="whitespace-nowrap text-xs tabular-nums text-slate-400">${formatNumber(s.min_qty)}–${formatNumber(s.max_qty)}</td>
     <td>${check('supports_dripfeed', s.supports_dripfeed)}</td>
     <td>${check('supports_refill', s.supports_refill)}</td>
-    <td><input type="number" class="w-16 rounded-md border border-white/10 bg-transparent px-1.5 py-1 text-sm tabular-nums" value="${s.sort_order}" data-field="sort_order" aria-label="Sort order"></td>
+    <td><input type="number" class="w-16 rounded-md border border-white/10 bg-transparent px-1.5 py-1 text-sm tabular-nums" value="${s.sort_order}" data-field="sort_order" aria-label="ক্রম"></td>
   </tr>`;
 }
 
@@ -110,8 +110,8 @@ function renderServices() {
   );
   el.rows.innerHTML = filtered.slice(0, MAX_ROWS).map(row).join('');
   el.footer.textContent = filtered.length > MAX_ROWS
-    ? `Showing ${MAX_ROWS} of ${formatNumber(filtered.length)}. Search or filter to narrow down.`
-    : `${formatNumber(filtered.length)} services`;
+    ? `${formatNumber(filtered.length)}টির মধ্যে ${MAX_ROWS}টি দেখানো হচ্ছে। খুঁজে বা ফিল্টার করে তালিকা ছোট করুন।`
+    : `${formatNumber(filtered.length)}টি সার্ভিস`;
 }
 
 async function loadOverview() {
@@ -137,7 +137,7 @@ async function updateService(id, patch) {
     const tr = el.rows.querySelector(`tr[data-id="${id}"]`);
     if (tr) tr.outerHTML = row(service);
     renderCatalogStats();
-    toast('Saved', 'success');
+    toast('সেভ হয়েছে', 'success');
   } catch (error) {
     toast(/** @type {Error} */ (error).message, 'error');
     renderServices();
@@ -185,7 +185,7 @@ el.syncCatalog.addEventListener('click', async () => {
   try {
     /** @type {SyncServicesSummary} */
     const s = await callFunction('reachflow-admin', { action: 'sync-services' });
-    toast(`Catalog synced: ${s.fetched} fetched, ${s.inserted} new (inactive), ${s.updated} updated, ${s.repriced} repriced, ${s.paused} paused, ${s.missing_upstream} removed upstream.`, 'success');
+    toast(`ক্যাটালগ সিঙ্ক হয়েছে: ${s.fetched}টি আনা, ${s.inserted}টি নতুন (বন্ধ অবস্থায়), ${s.updated}টি আপডেট, ${s.repriced}টির দাম বদল, ${s.paused}টি বন্ধ, ${s.missing_upstream}টি উৎস থেকে সরানো।`, 'success');
     await loadOverview();
   } catch (error) {
     toast(/** @type {Error} */ (error).message, 'error');
@@ -199,7 +199,7 @@ el.runSync.addEventListener('click', async () => {
   try {
     /** @type {{ checked: number; updated: number; refunds: number; refunded_bdt: number; errors: number }} */
     const s = await callFunction('reachflow-sync-status', {});
-    toast(`Checked ${s.checked} orders: ${s.updated} updated, ${s.refunds} refunds (${formatBdt(s.refunded_bdt)}), ${s.errors} errors.`, 'success');
+    toast(`${s.checked}টি অর্ডার দেখা হয়েছে: ${s.updated}টি আপডেট, ${s.refunds}টি ফেরত (${formatBdt(s.refunded_bdt)}), ${s.errors}টি এরর।`, 'success');
   } catch (error) {
     toast(/** @type {Error} */ (error).message, 'error');
   } finally {
@@ -226,7 +226,7 @@ el.settingsForm.addEventListener('submit', async (event) => {
     });
     state.settings = settings;
     renderSettings(settings);
-    toast('Pricing rules saved. Use “Reprice all” to apply the new markup to every service.', 'success');
+    toast('প্রাইসিং নিয়ম সেভ হয়েছে। সব সার্ভিসে নতুন মার্কআপ বসাতে “সব দাম নতুন করে হিসাব” চাপুন।', 'success');
     await loadOverview();
   } catch (error) {
     toast(/** @type {Error} */ (error).message, 'error');
@@ -240,7 +240,7 @@ el.repriceAll.addEventListener('click', async () => {
   try {
     /** @type {{ repriced: number }} */
     const { repriced } = await callFunction('reachflow-admin', { action: 'reprice-all' });
-    toast(`${repriced} services repriced from the current markup.`, 'success');
+    toast(`বর্তমান মার্কআপে ${repriced}টি সার্ভিসের দাম নতুন করে হিসাব হয়েছে।`, 'success');
     await loadOverview();
   } catch (error) {
     toast(/** @type {Error} */ (error).message, 'error');
@@ -262,7 +262,7 @@ el.creditForm.addEventListener('submit', async (event) => {
       amount_bdt: Number(form.get('amount')),
       note: String(form.get('note') ?? ''),
     });
-    toast(`Credited ${formatBdt(credited_bdt)}.`, 'success');
+    toast(`${formatBdt(credited_bdt)} যোগ করা হয়েছে।`, 'success');
     el.creditForm.reset();
   } catch (error) {
     toast(/** @type {Error} */ (error).message, 'error');

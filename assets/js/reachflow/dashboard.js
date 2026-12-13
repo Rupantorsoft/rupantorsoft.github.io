@@ -7,6 +7,7 @@
 
 import {
   callFunction,
+  categoryLabel,
   describeSchedule,
   esc,
   fetchServices,
@@ -85,7 +86,7 @@ try {
   state.services = await fetchServices();
 } catch (error) {
   console.error('[reachflow] services', error);
-  toast('Could not load services. Refresh the page to try again.', 'error');
+  toast('সার্ভিসগুলো লোড করা যায়নি। পেজটি রিফ্রেশ করে আবার চেষ্টা করুন।', 'error');
 }
 
 const params = new URLSearchParams(location.search);
@@ -113,7 +114,7 @@ function renderCategories() {
   const cats = [...new Set(servicesForPlatform().map((s) => s.category_label))];
   if (!state.category || !cats.includes(state.category)) state.category = cats[0] ?? null;
   el.categories.innerHTML = cats.map((c) =>
-    `<button type="button" class="rf-chip px-3 py-1.5 text-xs" aria-pressed="${c === state.category}" data-category="${esc(c)}">${esc(c)}</button>`
+    `<button type="button" class="rf-chip px-3 py-1.5 text-xs" aria-pressed="${c === state.category}" data-category="${esc(c)}">${esc(categoryLabel(c))}</button>`
   ).join('');
   el.categories.classList.toggle('hidden', cats.length < 2);
 }
@@ -131,9 +132,9 @@ function renderServices() {
       ${s.description ? `<span class="mt-1 block text-sm text-slate-400">${esc(s.description)}</span>` : ''}
       <span class="mt-3 flex flex-wrap gap-1.5 text-xs">
         <span class="rounded-full bg-white/5 px-2 py-0.5 text-slate-400">${formatNumber(s.min_qty)}–${formatNumber(s.max_qty)}</span>
-        ${s.supports_refill ? '<span class="rounded-full bg-emerald-400/10 px-2 py-0.5 text-emerald-300">Refill</span>' : ''}
-        ${s.supports_dripfeed ? '<span class="rounded-full bg-brand-400/10 px-2 py-0.5 text-brand-200">Natural Flow</span>' : ''}
-        ${s.service_type === 'Custom Comments' ? '<span class="rounded-full bg-violet-400/10 px-2 py-0.5 text-violet-200">Your own comments</span>' : ''}
+        ${s.supports_refill ? '<span class="rounded-full bg-emerald-400/10 px-2 py-0.5 text-emerald-300">রিফিল</span>' : ''}
+        ${s.supports_dripfeed ? '<span class="rounded-full bg-brand-400/10 px-2 py-0.5 text-brand-200">ন্যাচারাল ফ্লো</span>' : ''}
+        ${s.service_type === 'Custom Comments' ? '<span class="rounded-full bg-violet-400/10 px-2 py-0.5 text-violet-200">নিজের লেখা কমেন্ট</span>' : ''}
       </span>
     </button>`).join('');
   applyService();
@@ -162,7 +163,7 @@ function applyService() {
       el.qty.value = String(Math.min(s.max_qty, Math.max(s.min_qty, 1000)));
     }
     el.qtyRange.value = el.qty.value;
-    el.qtyLimits.textContent = `Min ${formatNumber(s.min_qty)} · Max ${formatNumber(s.max_qty)}`;
+    el.qtyLimits.textContent = `সর্বনিম্ন ${formatNumber(s.min_qty)} · সর্বোচ্চ ${formatNumber(s.max_qty)}`;
   }
   const flowAllowed = Boolean(s?.supports_dripfeed) && !custom;
   if (!flowAllowed) state.flow = false;
@@ -187,25 +188,25 @@ function update() {
   const quantity = custom ? commentLines().length : Math.trunc(Number(el.qty.value) || 0);
   const runs = state.flow ? Math.trunc(Number(el.runs.value) || 0) : 1;
   const interval = Number(el.interval.value);
-  if (custom) el.commentsCount.textContent = `${formatNumber(quantity)} comment${quantity === 1 ? '' : 's'}${s ? ` · min ${formatNumber(s.min_qty)}, max ${formatNumber(s.max_qty)}` : ''}`;
+  if (custom) el.commentsCount.textContent = `${formatNumber(quantity)}টি কমেন্ট${s ? ` · সর্বনিম্ন ${formatNumber(s.min_qty)}, সর্বোচ্চ ${formatNumber(s.max_qty)}` : ''}`;
 
   /** @type {string | null} */
   let qtyError = null;
   /** @type {string | null} */
   let flowError = null;
   if (s && quantity && (quantity < s.min_qty || quantity > s.max_qty)) {
-    qtyError = `Choose between ${formatNumber(s.min_qty)} and ${formatNumber(s.max_qty)}.`;
+    qtyError = `${formatNumber(s.min_qty)} থেকে ${formatNumber(s.max_qty)}-এর মধ্যে একটি সংখ্যা দিন।`;
   }
-  if (state.flow && (runs < 2 || runs > 1000)) flowError = 'Choose between 2 and 1,000 drops.';
+  if (state.flow && (runs < 2 || runs > 1000)) flowError = 'ড্রপের সংখ্যা ২ থেকে ১,০০০-এর মধ্যে দিন।';
   el.qtyError.hidden = !qtyError || custom;
   el.qtyError.textContent = qtyError ?? '';
   el.flowError.hidden = !flowError;
   el.flowError.textContent = flowError ?? '';
 
-  const unit = s ? unitFor(s.category_label) : 'units';
+  const unit = s ? unitFor(s.category_label) : 'টি';
   if (state.flow && runs >= 2) {
     el.flowSummary.textContent = describeSchedule(quantity, runs, interval, unit);
-    el.flowDetail.textContent = `${formatNumber(quantity * runs)} ${unit} in total · first drop starts within minutes · finishes in about ${formatDuration(runs * interval)}`;
+    el.flowDetail.textContent = `মোট ${formatNumber(quantity * runs)} ${unit} · প্রথম ড্রপ কয়েক মিনিটের মধ্যে শুরু · শেষ হবে প্রায় ${formatDuration(runs * interval)} পরে`;
     const bars = Math.min(runs, 24);
     el.flowBars.innerHTML = Array.from({ length: bars }, (_, i) =>
       `<span class="flex-1 rounded-sm bg-gradient-to-t from-brand-500/60 to-brand-300/80" style="height:${45 + ((i * 37) % 50)}%"></span>`
@@ -213,11 +214,11 @@ function update() {
   }
 
   if (!s) {
-    el.sumService.innerHTML = '<span class="text-sm text-slate-500">Choose a service to see the price.</span>';
+    el.sumService.innerHTML = '<span class="text-sm text-slate-500">দাম দেখতে একটি সার্ভিস বেছে নিন।</span>';
   } else {
     el.sumService.innerHTML = `${platformDot(s.platform, 'h-8 w-8 text-xs')}
       <span class="min-w-0"><span class="block truncate text-sm font-semibold text-white">${esc(s.display_name)}</span>
-      <span class="block text-xs text-slate-500">${esc(PLATFORM_META[s.platform].label)} · ${esc(s.category_label)}</span></span>`;
+      <span class="block text-xs text-slate-500">${esc(PLATFORM_META[s.platform].label)} · ${esc(categoryLabel(s.category_label))}</span></span>`;
   }
 
   const valid = Boolean(s && quantity && !qtyError && !flowError && el.url.value.trim());
@@ -225,7 +226,7 @@ function update() {
   el.sumRate.textContent = s ? formatBdt(s.sell_rate_bdt) : '—';
   el.sumQty.textContent = price ? `${formatNumber(price.totalQuantity)} ${unit}` : '—';
   el.sumFlowRow.hidden = !(state.flow && runs >= 2);
-  el.sumFlow.textContent = `${runs} drops, ${formatDuration(interval)} apart`;
+  el.sumFlow.textContent = `${runs}টি ড্রপ, ${formatDuration(interval)} পর পর`;
   el.sumTotal.textContent = formatBdt(price?.totalBdt ?? 0);
   el.sumBalance.textContent = formatBdt(state.balance);
   const after = state.balance - (price?.totalBdt ?? 0);
@@ -307,7 +308,7 @@ el.submit.addEventListener('click', async () => {
     const result = await callFunction('reachflow-order', body);
     state.balance = result.balance_bdt;
     shell.setBalance(result.balance_bdt);
-    toast('Order placed! Track it on the Orders page.', 'success');
+    toast('অর্ডার হয়ে গেছে! “আমার অর্ডার” পেজে অগ্রগতি দেখুন।', 'success');
     setTimeout(() => location.assign(`${ROUTES.orders}?new=${result.order.id}`), 700);
   } catch (error) {
     const e = /** @type {import('./core.js').ApiRequestError} */ (error);

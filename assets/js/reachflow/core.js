@@ -40,12 +40,12 @@ export const TRANSACTION_COLUMNS = 'id,type,amount_bdt,balance_after,reference_i
 
 /** @type {Record<Platform, { label: string; color: string; unit: string }>} */
 export const PLATFORM_META = {
-  facebook: { label: 'Facebook', color: 'bg-[#1877F2]', unit: 'likes' },
-  instagram: { label: 'Instagram', color: 'bg-gradient-to-br from-[#f58529] via-[#dd2a7b] to-[#8134af]', unit: 'likes' },
-  tiktok: { label: 'TikTok', color: 'bg-gradient-to-br from-[#25F4EE] to-[#FE2C55]', unit: 'views' },
-  youtube: { label: 'YouTube', color: 'bg-[#FF0000]', unit: 'views' },
-  x: { label: 'X', color: 'bg-slate-700', unit: 'likes' },
-  telegram: { label: 'Telegram', color: 'bg-[#229ED9]', unit: 'members' },
+  facebook: { label: 'Facebook', color: 'bg-[#1877F2]', unit: 'লাইক' },
+  instagram: { label: 'Instagram', color: 'bg-gradient-to-br from-[#f58529] via-[#dd2a7b] to-[#8134af]', unit: 'লাইক' },
+  tiktok: { label: 'TikTok', color: 'bg-gradient-to-br from-[#25F4EE] to-[#FE2C55]', unit: 'ভিউ' },
+  youtube: { label: 'YouTube', color: 'bg-[#FF0000]', unit: 'ভিউ' },
+  x: { label: 'X', color: 'bg-slate-700', unit: 'লাইক' },
+  telegram: { label: 'Telegram', color: 'bg-[#229ED9]', unit: 'মেম্বার' },
 };
 
 /** @type {Platform[]} */
@@ -111,7 +111,7 @@ export async function callFunction(name, body) {
   const session = await getSession();
   if (!session) {
     location.replace(ROUTES.login);
-    throw new ApiRequestError('unauthorized', 'Please sign in.', 401);
+    throw new ApiRequestError('unauthorized', 'অনুগ্রহ করে লগইন করুন।', 401);
   }
   let response;
   try {
@@ -125,15 +125,102 @@ export async function callFunction(name, body) {
       body: JSON.stringify(body ?? {}),
     });
   } catch {
-    throw new ApiRequestError('network', 'Could not connect. Check your internet connection and try again.', 0);
+    throw new ApiRequestError('network', 'সংযোগ করা যায়নি। ইন্টারনেট কানেকশন দেখে আবার চেষ্টা করুন।', 0);
   }
   const payload = await response.json().catch(() => null);
   if (!response.ok) {
     const error = /** @type {ApiError | null} */ (payload)?.error;
     if (response.status === 401) location.replace(ROUTES.login);
-    throw new ApiRequestError(error?.code ?? 'internal', error?.message ?? 'Something went wrong. Please try again.', response.status);
+    throw new ApiRequestError(error?.code ?? 'internal', toBangla(error?.message ?? 'Something went wrong. Please try again.'), response.status);
   }
   return /** @type {T} */ (payload);
+}
+
+/* ------------------------------------------------------------------ */
+/* Bangla copy for messages that come from the server                  */
+/* ------------------------------------------------------------------ */
+
+/** Server error messages and wallet notes are written in English; show them in Bangla. */
+const MESSAGE_BN = new Map([
+  ['Please sign in.', 'অনুগ্রহ করে লগইন করুন।'],
+  ['Missing credentials.', 'অনুগ্রহ করে লগইন করুন।'],
+  ['Your session has expired. Please sign in again.', 'আপনার সেশনের মেয়াদ শেষ। আবার লগইন করুন।'],
+  ['Something went wrong. Please try again.', 'কিছু একটা সমস্যা হয়েছে। আবার চেষ্টা করুন।'],
+  ['Choose a service.', 'একটি সার্ভিস বেছে নিন।'],
+  ['Choose an order.', 'একটি অর্ডার বেছে নিন।'],
+  ['Enter a quantity.', 'পরিমাণ লিখুন।'],
+  ['Add at least one comment, one per line.', 'অন্তত একটি কমেন্ট লিখুন, প্রতি লাইনে একটি।'],
+  ['Too many comments.', 'কমেন্টের সংখ্যা অনেক বেশি।'],
+  ['This service is not available right now.', 'এই সার্ভিসটি এখন পাওয়া যাচ্ছে না।'],
+  ['Your wallet balance is too low for this order. Top up and try again.', 'এই অর্ডারের জন্য ওয়ালেটে যথেষ্ট ব্যালেন্স নেই। টপ-আপ করে আবার চেষ্টা করুন।'],
+  ['Paste the link to your post, profile or video.', 'আপনার পোস্ট, প্রোফাইল বা ভিডিওর লিংক দিন।'],
+  ['That link does not look right. Check it and try again.', 'লিংকটি সঠিক মনে হচ্ছে না। একবার দেখে আবার চেষ্টা করুন।'],
+  ['Only web links (https://) are supported.', 'শুধু ওয়েব লিংক (https://) দেওয়া যাবে।'],
+  ['Runs must be a whole number.', 'ড্রপের সংখ্যা পূর্ণসংখ্যা হতে হবে।'],
+  ['Natural Flow is not available for this service.', 'এই সার্ভিসে ন্যাচারাল ফ্লো নেই।'],
+  ['Natural Flow is not available for custom comments.', 'নিজের লেখা কমেন্টের অর্ডারে ন্যাচারাল ফ্লো নেই।'],
+  ['That schedule is too long.', 'শিডিউলটি অনেক লম্বা হয়ে গেছে।'],
+  ['Order not found.', 'অর্ডারটি পাওয়া যায়নি।'],
+  ['This service does not include refills.', 'এই সার্ভিসে রিফিল নেই।'],
+  ['Refills are available once an order is completed.', 'অর্ডার সম্পন্ন হওয়ার পরই রিফিল চাওয়া যায়।'],
+  ['A refill for this order is already in progress.', 'এই অর্ডারের একটি রিফিল এখন চলছে।'],
+  ['You can request one refill per order every 24 hours.', 'প্রতিটি অর্ডারে ২৪ ঘণ্টায় একবার রিফিল চাওয়া যায়।'],
+  ['This order is not eligible for a refill yet.', 'এই অর্ডারটি এখনো রিফিলের যোগ্য হয়নি।'],
+  ['We could not request a refill right now. Please try again later.', 'এই মুহূর্তে রিফিল চাওয়া গেল না। একটু পরে আবার চেষ্টা করুন।'],
+  ['No refill has been requested for this order.', 'এই অর্ডারে কোনো রিফিল চাওয়া হয়নি।'],
+  ['Could not check the refill right now.', 'এই মুহূর্তে রিফিলের অবস্থা দেখা গেল না।'],
+  ['Admins only.', 'শুধু অ্যাডমিনদের জন্য।'],
+  ['No account with that email.', 'এই ইমেইলে কোনো অ্যাকাউন্ট নেই।'],
+  ['Enter the customer email.', 'কাস্টমারের ইমেইল লিখুন।'],
+  ['Could not reach the fulfilment provider.', 'ডেলিভারি সিস্টেমের সাথে যোগাযোগ করা যায়নি।'],
+  ['Could not fetch the catalog from the fulfilment provider.', 'ডেলিভারি সিস্টেম থেকে সার্ভিসের তালিকা আনা যায়নি।'],
+  ['Order placed', 'অর্ডার করা হয়েছে'],
+  ['Order canceled; refunded in full', 'অর্ডার বাতিল হয়েছে, পুরো টাকা ফেরত'],
+  ['Order could not be started; refunded in full', 'অর্ডার শুরু করা যায়নি, পুরো টাকা ফেরত'],
+  ['Wallet top-up', 'ওয়ালেট টপ-আপ'],
+]);
+
+/** @type {[RegExp, string][]} */
+const PATTERN_BN = [
+  [/^Quantity must be between ([\d,]+) and ([\d,]+)\.$/, 'পরিমাণ $1 থেকে $2-এর মধ্যে হতে হবে।'],
+  [/^This service needs an? (.+) link\.$/, 'এই সার্ভিসের জন্য $1-এর লিংক দিন।'],
+  [/^The gap between drops must be at least (\d+) minutes\.$/, 'দুই ড্রপের মাঝে অন্তত $1 মিনিট বিরতি দিন।'],
+  [/^Partially delivered; refunded ([\d,]+) undelivered$/, 'আংশিক ডেলিভারি হয়েছে, বাকি $1-এর টাকা ফেরত'],
+];
+
+/** Returns the Bangla version of a known server message, or the message unchanged. */
+export function toBangla(/** @type {string} */ message) {
+  const exact = MESSAGE_BN.get(message);
+  if (exact) return exact;
+  for (const [pattern, replacement] of PATTERN_BN) {
+    if (pattern.test(message)) return message.replace(pattern, replacement);
+  }
+  return message;
+}
+
+/** @type {Record<string, string>} */
+const CATEGORY_BN = {
+  likes: 'লাইক',
+  followers: 'ফলোয়ার',
+  views: 'ভিউ',
+  comments: 'কমেন্ট',
+  members: 'মেম্বার',
+  subscribers: 'সাবস্ক্রাইবার',
+  shares: 'শেয়ার',
+  reactions: 'রিঅ্যাকশন',
+  'page likes': 'পেজ লাইক',
+  saves: 'সেভ',
+  retweets: 'রিপোস্ট',
+  reposts: 'রিপোস্ট',
+  'live views': 'লাইভ ভিউ',
+  'story views': 'স্টোরি ভিউ',
+  'watch time': 'ওয়াচ টাইম',
+  other: 'অন্যান্য',
+};
+
+/** Bangla name for a catalog category such as "Followers" (unknown labels are shown as they are). */
+export function categoryLabel(/** @type {string} */ category) {
+  return CATEGORY_BN[category.trim().toLowerCase()] ?? category;
 }
 
 /** Wallet balance in BDT for the signed-in user (0 when no wallet yet). */
@@ -176,27 +263,26 @@ export function priceOrder(quantity, runs, sellRateBdt) {
 
 /** @param {number} totalMins */
 export function formatDuration(totalMins) {
-  if (totalMins < 60) return `${totalMins} mins`;
-  if (totalMins >= 1440 && totalMins % 1440 === 0) return `${totalMins / 1440} day${totalMins === 1440 ? '' : 's'}`;
-  const hours = round2(totalMins / 60);
-  return `${hours} hour${hours === 1 ? '' : 's'}`;
+  if (totalMins < 60) return `${totalMins} মিনিট`;
+  if (totalMins >= 1440 && totalMins % 1440 === 0) return `${totalMins / 1440} দিন`;
+  return `${round2(totalMins / 60)} ঘণ্টা`;
 }
 
 /**
- * "200 likes every 60 mins for 5 hours"
+ * "প্রতি 60 মিনিট পর পর 200 লাইক, মোট 5 ঘণ্টা ধরে"
  * @param {number} quantity
  * @param {number} runs
  * @param {number} intervalMins
  * @param {string} unit
  */
 export function describeSchedule(quantity, runs, intervalMins, unit) {
-  return `${formatNumber(quantity)} ${unit} every ${intervalMins} mins for ${formatDuration(runs * intervalMins)}`;
+  return `প্রতি ${formatDuration(intervalMins)} পর পর ${formatNumber(quantity)} ${unit}, মোট ${formatDuration(runs * intervalMins)} ধরে`;
 }
 
-/** Lower-case unit for a category label, e.g. "Followers" -> "followers". */
+/** Unit for a category label in Bangla, e.g. "Followers" -> "ফলোয়ার". */
 export function unitFor(/** @type {string} */ category) {
   const c = category.trim().toLowerCase();
-  return c && c !== 'other' ? c : 'units';
+  return c && c !== 'other' ? categoryLabel(category) : 'টি';
 }
 
 /* ------------------------------------------------------------------ */
@@ -218,17 +304,17 @@ export function formatNumber(value) {
 
 /** @param {string} iso */
 export function formatDateTime(iso) {
-  return new Date(iso).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+  return new Date(iso).toLocaleString('bn-BD-u-nu-latn', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' });
 }
 
 /** @param {string} iso */
 export function timeAgo(iso) {
   const secs = Math.round((Date.now() - new Date(iso).getTime()) / 1000);
-  if (secs < 60) return 'just now';
+  if (secs < 60) return 'এইমাত্র';
   const mins = Math.round(secs / 60);
-  if (mins < 60) return `${mins} min ago`;
+  if (mins < 60) return `${mins} মিনিট আগে`;
   const hours = Math.round(mins / 60);
-  if (hours < 24) return `${hours} h ago`;
+  if (hours < 24) return `${hours} ঘণ্টা আগে`;
   return formatDateTime(iso);
 }
 
@@ -262,10 +348,21 @@ const STATUS_STYLE = {
   Failed: 'bg-rose-400/10 text-rose-200 ring-rose-400/30',
 };
 
+/** @type {Record<OrderStatus, string>} */
+export const STATUS_LABEL = {
+  Pending: 'অপেক্ষমাণ',
+  Processing: 'প্রসেসিং',
+  'In progress': 'চলছে',
+  Partial: 'আংশিক',
+  Completed: 'সম্পন্ন',
+  Canceled: 'বাতিল',
+  Failed: 'ব্যর্থ',
+};
+
 /** @param {OrderStatus} status */
 export function statusBadge(status) {
   const live = status === 'In progress' || status === 'Processing';
-  return `<span class="rf-badge ${STATUS_STYLE[status] ?? STATUS_STYLE.Pending}">${live ? '<span class="rf-live-dot"></span>' : ''}${esc(status)}</span>`;
+  return `<span class="rf-badge ${STATUS_STYLE[status] ?? STATUS_STYLE.Pending}">${live ? '<span class="rf-live-dot"></span>' : ''}${esc(STATUS_LABEL[status] ?? status)}</span>`;
 }
 
 /* ------------------------------------------------------------------ */
@@ -313,9 +410,9 @@ export function setBusy(button, busy) {
 /* ------------------------------------------------------------------ */
 
 const NAV = [
-  { key: 'dashboard', href: ROUTES.dashboard, label: 'New order', icon: 'i-plus' },
-  { key: 'orders', href: ROUTES.orders, label: 'Orders', icon: 'i-list' },
-  { key: 'wallet', href: ROUTES.wallet, label: 'Wallet', icon: 'i-wallet' },
+  { key: 'dashboard', href: ROUTES.dashboard, label: 'নতুন অর্ডার', icon: 'i-plus' },
+  { key: 'orders', href: ROUTES.orders, label: 'আমার অর্ডার', icon: 'i-list' },
+  { key: 'wallet', href: ROUTES.wallet, label: 'ওয়ালেট', icon: 'i-wallet' },
 ];
 
 /**
@@ -328,26 +425,32 @@ export async function mountShell(active, session) {
   if (!host) throw new Error('missing [data-rf-shell]');
 
   const { data: isAdmin } = await supabase.rpc('reachflow_is_admin');
-  const items = isAdmin ? [...NAV, { key: 'admin', href: ROUTES.admin, label: 'Admin', icon: 'i-sliders' }] : NAV;
+  const items = isAdmin ? [...NAV, { key: 'admin', href: ROUTES.admin, label: 'অ্যাডমিন', icon: 'i-sliders' }] : NAV;
   const email = session.user.email ?? '';
 
   host.innerHTML = `
     <div class="container-page flex items-center justify-between gap-3 py-3">
-      <a href="${ROUTES.home}" class="flex items-center gap-2.5" aria-label="ReachFlow home">
-        <span class="rf-logo">${icon('i-waves', 'h-4 w-4')}</span>
-        <span class="font-display text-lg font-bold text-white">Reach<span class="text-brand-400">Flow</span></span>
-      </a>
+      <div class="flex min-w-0 items-center gap-3">
+        <a href="/" class="flex shrink-0 items-center gap-3" aria-label="Rupantorsoft — হোম">
+          <img src="/assets/img/logo-96.webp" alt="" width="40" height="40" class="h-10 w-10">
+          <span class="hidden font-display text-xl font-bold tracking-tight text-white sm:inline">Rupantor<span class="text-brand-400">soft</span></span>
+        </a>
+        <span class="hidden h-6 w-px bg-white/15 sm:block" aria-hidden="true"></span>
+        <a href="${ROUTES.home}" class="flex items-center gap-2 font-display text-lg font-bold text-white" aria-label="ReachFlow — হোম">
+          <span class="rf-logo">${icon('i-waves', 'h-4 w-4')}</span><span>Reach<span class="text-brand-400">Flow</span></span>
+        </a>
+      </div>
       <div class="flex items-center gap-2 sm:gap-3">
-        <a href="${ROUTES.wallet}" class="rf-balance" title="Wallet balance">
+        <a href="${ROUTES.wallet}" class="rf-balance" title="ওয়ালেট ব্যালেন্স">
           ${icon('i-wallet', 'h-4 w-4 text-brand-300')}
           <span data-rf-balance class="tabular-nums">…</span>
         </a>
-        <button type="button" class="rounded-full border border-white/10 p-2 text-slate-400 transition hover:border-rose-400/50 hover:text-rose-200" title="Sign out ${esc(email)}" aria-label="Sign out" data-rf-signout>
-          ${icon('i-log-out', 'h-4 w-4')}
+        <button type="button" class="btn-ghost px-3 py-2 text-sm sm:px-4" title="${esc(email)} থেকে লগআউট" data-rf-signout>
+          ${icon('i-log-out', 'h-4 w-4')}<span class="hidden sm:inline">লগআউট</span>
         </button>
       </div>
     </div>
-    <nav class="container-page -mb-px flex gap-1 overflow-x-auto" aria-label="ReachFlow">
+    <nav class="container-page -mb-px flex gap-1 overflow-x-auto" aria-label="ReachFlow মেনু">
       ${
     items.map((item) =>
       `<a href="${item.href}" class="rf-tab" ${item.key === active ? 'aria-current="page"' : ''}>${icon(item.icon, 'h-4 w-4')} ${item.label}</a>`
