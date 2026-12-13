@@ -217,7 +217,7 @@
   }
 
   .rf-tab {
-    @apply inline-flex shrink-0 items-center gap-2 border-b-2 border-transparent px-3 py-3 text-sm font-medium text-slate-400 transition hover:text-white aria-[current=page]:border-brand-400 aria-[current=page]:text-white;
+    @apply inline-flex shrink-0 items-center gap-2 rounded-full border border-white/10 bg-white/5 px-4 py-2 text-sm font-semibold text-slate-300 transition hover:border-brand-400/50 hover:text-white aria-[current=page]:border-brand-400 aria-[current=page]:bg-brand-400/15 aria-[current=page]:text-white;
   }
 
   .rf-step {
@@ -225,7 +225,7 @@
   }
 
   .rf-panel {
-    @apply rounded-2xl border border-white/10 bg-gradient-to-b from-white/[0.05] to-white/[0.02] p-5 sm:p-6;
+    @apply rounded-3xl border border-white/10 bg-ink-950/70 p-6 sm:p-8;
   }
 
   .rf-badge {

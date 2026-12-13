@@ -434,42 +434,54 @@ export async function mountShell(active, session) {
   const items = isAdmin ? [...NAV, { key: 'admin', href: ROUTES.admin, label: 'অ্যাডমিন', icon: 'i-sliders' }] : NAV;
   const email = session.user.email ?? '';
 
+  const meta = /** @type {Record<string, unknown>} */ (session.user.user_metadata ?? {});
+  const name = String(meta.full_name ?? meta.name ?? email.split('@')[0] ?? '').trim();
+
+  // Same header as the Post Pilot dashboard: Rupantorsoft logo and a logout button.
   host.innerHTML = `
-    <div class="container-page flex items-center justify-between gap-3 py-3">
-      <div class="flex min-w-0 items-center gap-3">
-        <a href="/" class="flex shrink-0 items-center gap-3" aria-label="Rupantorsoft — হোম">
-          <img src="/assets/img/logo-96.webp" alt="" width="40" height="40" class="h-10 w-10">
-          <span class="hidden font-display text-xl font-bold tracking-tight text-white sm:inline">Rupantor<span class="text-brand-400">soft</span></span>
-        </a>
-        <span class="hidden h-6 w-px bg-white/15 sm:block" aria-hidden="true"></span>
-        <a href="${ROUTES.home}" class="flex items-center gap-2 font-display text-lg font-bold text-white" aria-label="ReachFlow — হোম">
-          <span class="rf-logo">${icon('i-waves', 'h-4 w-4')}</span><span>Reach<span class="text-brand-400">Flow</span></span>
-        </a>
+    <div class="container-page flex items-center justify-between gap-4 py-4">
+      <a href="/" class="flex shrink-0 items-center gap-3" aria-label="Rupantorsoft — হোম">
+        <img src="/assets/img/logo-96.webp" alt="" width="40" height="40" class="h-10 w-10">
+        <span class="font-display text-xl font-bold tracking-tight text-white">Rupantor<span class="text-brand-400">soft</span></span>
+      </a>
+      <button type="button" class="btn-ghost px-4 py-2 text-sm" title="${esc(email)}" data-rf-signout>লগআউট</button>
+    </div>`;
+
+  // Welcome card with the wallet balance and the app menu, in the Post Pilot dashboard style.
+  const hero = document.createElement('section');
+  hero.className = 'mb-6 rounded-3xl border border-white/10 bg-gradient-to-b from-white/[0.06] to-white/[0.02] p-6 sm:p-8';
+  hero.setAttribute('aria-label', 'ReachFlow অ্যাকাউন্ট');
+  hero.innerHTML = `
+    <div class="flex flex-col gap-6 md:flex-row md:items-center md:justify-between">
+      <div class="min-w-0">
+        <a href="${ROUTES.home}" class="mb-2 inline-flex items-center gap-2 text-sm font-semibold text-brand-300 hover:text-brand-200">${icon('i-waves', 'h-4 w-4')} ReachFlow <span class="pill-live">নতুন</span></a>
+        <p class="text-2xl font-bold text-white md:text-3xl">স্বাগতম, <span>${esc(name)}</span>!</p>
+        <p class="mt-1 break-all text-sm text-slate-400">${esc(email)}</p>
       </div>
-      <div class="flex items-center gap-2 sm:gap-3">
-        <a href="${ROUTES.wallet}" class="rf-balance" title="ওয়ালেট ব্যালেন্স">
-          ${icon('i-wallet', 'h-4 w-4 text-brand-300')}
-          <span data-rf-balance class="tabular-nums">…</span>
-        </a>
-        <button type="button" class="btn-ghost px-3 py-2 text-sm sm:px-4" title="${esc(email)} থেকে লগআউট" data-rf-signout>
-          ${icon('i-log-out', 'h-4 w-4')}<span class="hidden sm:inline">লগআউট</span>
-        </button>
+      <div class="flex shrink-0 items-center gap-4 rounded-2xl border border-white/10 bg-ink-950/70 p-4">
+        <span class="icon-tile h-11 w-11 shrink-0 rounded-2xl">${icon('i-wallet', 'h-5 w-5')}</span>
+        <div>
+          <p class="text-xs text-slate-400">ওয়ালেট ব্যালেন্স</p>
+          <p class="font-display text-2xl font-bold tabular-nums text-white" data-rf-balance>…</p>
+        </div>
+        <a href="${ROUTES.wallet}" class="btn-primary ml-auto whitespace-nowrap px-4 py-2 text-sm">টাকা যোগ করুন</a>
       </div>
     </div>
-    <nav class="container-page -mb-px flex gap-1 overflow-x-auto" aria-label="ReachFlow মেনু">
+    <nav class="mt-6 flex flex-wrap gap-2 border-t border-white/10 pt-5" aria-label="ReachFlow মেনু">
       ${
     items.map((item) =>
       `<a href="${item.href}" class="rf-tab" ${item.key === active ? 'aria-current="page"' : ''}>${icon(item.icon, 'h-4 w-4')} ${item.label}</a>`
     ).join('')
   }
     </nav>`;
+  document.querySelector('#main')?.prepend(hero);
 
   host.querySelector('[data-rf-signout]')?.addEventListener('click', async () => {
     await supabase.auth.signOut().catch(() => {});
     location.replace(ROUTES.login);
   });
 
-  const balanceEl = /** @type {HTMLElement} */ (host.querySelector('[data-rf-balance]'));
+  const balanceEl = /** @type {HTMLElement} */ (hero.querySelector('[data-rf-balance]'));
   const refreshBalance = async () => {
     try {
       const balance = await fetchBalance();

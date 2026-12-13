@@ -38,18 +38,24 @@
   <a href="#main" class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[60] focus:rounded-lg focus:bg-brand-400 focus:px-4 focus:py-2 focus:font-semibold focus:text-ink-950">মূল অংশে যান</a>
 
   <!-- App header: rendered by /assets/js/reachflow/core.js (mountShell) -->
-  <header class="sticky top-0 z-40 border-b border-white/10 bg-ink-950/85 backdrop-blur-lg" data-rf-shell>
-    <div class="container-page flex h-[108px] items-start pt-3"><img src="/assets/img/logo-96.webp" alt="" width="40" height="40" class="h-10 w-10"></div>
+  <header class="border-b border-white/10 bg-ink-950/80 backdrop-blur-lg" data-rf-shell>
+    <div class="container-page flex items-center justify-between gap-4 py-4">
+      <a href="/" class="flex shrink-0 items-center gap-3" aria-label="Rupantorsoft — হোম">
+        <img src="/assets/img/logo-96.webp" alt="" width="40" height="40" class="h-10 w-10">
+        <span class="font-display text-xl font-bold tracking-tight text-white">Rupantor<span class="text-brand-400">soft</span></span>
+      </a>
+      <button type="button" class="btn-ghost px-4 py-2 text-sm" disabled>লগআউট</button>
+    </div>
   </header>
 
-  <main id="main" class="container-page py-8 md:py-10">
-    <p class="flex items-center gap-2 py-24 text-slate-400" role="status" data-rf-loading>
+  <main id="main" class="container-page relative py-8 md:py-14">
+    <p class="flex items-center justify-center gap-2 py-24 text-slate-400" role="status" data-rf-loading>
       <svg class="icon h-5 w-5 animate-spin" aria-hidden="true"><use href="/assets/img/icons.svg#i-loader"/></svg> লোড হচ্ছে…
     </p>
 
     <div class="hidden" data-rf-view>
       <div class="mb-6">
-        <h1 class="text-2xl font-bold md:text-3xl">ওয়ালেট</h1>
+        <h1 class="text-xl font-bold md:text-2xl">ওয়ালেট</h1>
         <p class="mt-1 text-slate-400">আপনার ব্যালেন্স, আর প্রতিটি টপ-আপ, অর্ডার ও ফেরতের হিসাব।</p>
       </div>
       <div class="grid gap-6 lg:grid-cols-[360px_1fr]">
