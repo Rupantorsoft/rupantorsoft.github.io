@@ -39,9 +39,13 @@ function showNotice(message) {
 
 function applyMode() {
   const signup = mode === 'signup';
-  $('[data-title]').textContent = signup ? 'ReachFlow অ্যাকাউন্ট খুলুন' : 'ReachFlow-এ লগইন করুন';
-  $('[data-subtitle]').textContent = signup ? 'অ্যাকাউন্ট খোলা সম্পূর্ণ ফ্রি। অর্ডার দেওয়ার সময় ওয়ালেটে টাকা যোগ করলেই হবে।' : 'আবার স্বাগতম! আপনার অর্ডার আর ওয়ালেট অপেক্ষা করছে।';
-  $('[data-label]').textContent = signup ? 'অ্যাকাউন্ট খুলুন' : 'লগইন';
+  $('[data-title]').textContent = signup ? 'ফ্রি অ্যাকাউন্ট খুলুন' : 'আবার স্বাগতম!';
+  $('[data-subtitle]').textContent = signup ? 'অ্যাকাউন্ট খোলা সম্পূর্ণ ফ্রি। অর্ডার দেওয়ার সময় ওয়ালেটে টাকা যোগ করলেই হবে।' : 'লগইন করুন, আপনার অর্ডার আর ওয়ালেট অপেক্ষা করছে।';
+  $('[data-label]').textContent = signup ? 'অ্যাকাউন্ট খুলুন' : 'লগইন করুন';
+  document.querySelectorAll('[data-mode]').forEach((tab) => {
+    if (/** @type {HTMLElement} */ (tab).dataset.mode === mode) tab.setAttribute('aria-current', 'page');
+    else tab.removeAttribute('aria-current');
+  });
   $('[data-switch-text]').textContent = signup ? 'আগে থেকেই অ্যাকাউন্ট আছে?' : 'ReachFlow-এ নতুন?';
   $('[data-switch]').textContent = signup ? 'লগইন করুন' : 'অ্যাকাউন্ট খুলুন';
   document.title = `${signup ? 'অ্যাকাউন্ট খুলুন' : 'লগইন'} — ReachFlow`;
@@ -77,10 +81,33 @@ if (data.session) {
   enable(true);
 }
 
-$('[data-switch]').addEventListener('click', () => {
-  mode = mode === 'signin' ? 'signup' : 'signin';
+/** @param {'signin' | 'signup'} value */
+function setMode(value) {
+  if (value === mode) return;
+  mode = value;
   showAlert(null);
   applyMode();
+  const url = new URL(location.href);
+  if (mode === 'signup') url.searchParams.set('mode', 'signup');
+  else url.searchParams.delete('mode');
+  history.replaceState(null, '', url);
+}
+
+$('[data-switch]').addEventListener('click', () => setMode(mode === 'signin' ? 'signup' : 'signin'));
+document.querySelectorAll('[data-mode]').forEach((tab) =>
+  tab.addEventListener('click', () => setMode(/** @type {HTMLElement} */ (tab).dataset.mode === 'signup' ? 'signup' : 'signin'))
+);
+
+/* Show / hide the password. */
+const toggle = $('[data-password-toggle]');
+const passwordInput = /** @type {HTMLInputElement} */ (form.elements.namedItem('password'));
+toggle.addEventListener('click', () => {
+  const show = passwordInput.type === 'password';
+  passwordInput.type = show ? 'text' : 'password';
+  toggle.setAttribute('aria-pressed', String(show));
+  toggle.setAttribute('aria-label', show ? 'পাসওয়ার্ড লুকান' : 'পাসওয়ার্ড দেখুন');
+  toggle.querySelector('[data-eye-show]')?.classList.toggle('hidden', show);
+  toggle.querySelector('[data-eye-hide]')?.classList.toggle('hidden', !show);
 });
 
 form.addEventListener('submit', async (event) => {
