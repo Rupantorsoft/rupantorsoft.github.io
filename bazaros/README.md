@@ -24,11 +24,23 @@ NEXT_PUBLIC_SUPABASE_URL=http://127.0.0.1:55321
 NEXT_PUBLIC_SUPABASE_ANON_KEY=<anon key from supabase status>
 ```
 
+End-to-end tests (Playwright, against the local stack and a production build):
+
+```bash
+npm run build && npm run start   # in one terminal
+npm run e2e                      # in another
+```
+
 ## Layout
 
 ```
 src/app/                      routes (basePath /saas/bazaros); api/health, manifest.webmanifest
-src/proxy.ts                  Next 16 proxy: refreshes the Supabase session cookie
+src/proxy.ts                  Next 16 proxy: refreshes the Supabase session, guards /app and /onboarding
+src/app/(auth)/, auth/callback login, signup and the Supabase email/OAuth callback
+src/app/onboarding/           retail vs service workspace setup
+src/app/app/                  workspace shell; /app/<section> (screens arrive in Phases 3–4), /app/settings
+src/features/                 landing, auth, onboarding and workspace code
+src/i18n/                     en/bn dictionaries, language cookie, provider
 src/lib/base-path.ts          BASE_PATH (single source; also used by next.config.ts)
 src/lib/config.ts             withBasePath(), siteUrl(), authCallbackUrl(), cookie scoping
 src/lib/money.ts              integer poisha / milli-unit maths, BDT + Bangla-digit formatting

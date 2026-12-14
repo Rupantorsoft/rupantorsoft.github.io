@@ -25,6 +25,10 @@ BazarOS migrations into the root `supabase/` folder, or the other way round.
   prefix raw `fetch()` URLs, `<img src>`, `next/image` src, cookie paths or the service-worker scope. Use
   `withBasePath()` from `src/lib/config.ts` for those, and never hand-write a root `/...` URL for them.
 - Never pass `withBasePath()` output to `<Link>` or the router (that would double the prefix).
+- `redirect()` from `next/navigation` adds `basePath` in Server Components and Server Actions, but NOT inside
+  Route Handlers (`route.ts`). There, return `NextResponse.redirect(new URL(withBasePath(path), origin))`.
+- `request.nextUrl.pathname` (proxy, Route Handlers) and `usePathname()` exclude the base path.
+- Post-login `?next=` targets always go through `safeNext()` (no open redirects).
 - Supabase Auth redirects come from `NEXT_PUBLIC_SITE_URL` (must end with `/saas/bazaros`);
   the callback is `authCallbackUrl()` = `${NEXT_PUBLIC_SITE_URL}/auth/callback`.
 - Auth cookies are named `sb-bazaros-auth` and scoped to `Path=/saas/bazaros` (`AUTH_COOKIE_OPTIONS`),
@@ -38,7 +42,9 @@ BazarOS migrations into the root `supabase/` folder, or the other way round.
 - Brand: **BazarOS by Rupantorsoft**. The landing page links back to `https://rupantorsoft.com/saas`. The app
   shows a subtle "Rupantorsoft SaaS" footer badge.
 - Fully bilingual: English and বাংলা, using `Inter` and `Noto Sans Bengali` (next/font). Every user-facing
-  string has both languages. Bangla text is marked `lang="bn"`.
+  string lives in `src/i18n/dictionaries/{en,bn}.ts` (bn is typed against en, so a missing key fails the build).
+  Server components use `getI18n()`; client components use `useI18n()`. The language is the
+  `bazaros-lang` cookie (Path=/saas/bazaros), else Accept-Language, else Bangla. Mark Bangla text `lang="bn"`.
 - Currency BDT (`৳`) with lakh/crore grouping (`৳1,23,456.50`, `৳১,২৩,৪৫৬.৫০`); use `formatBDT()`.
   Timezone `Asia/Dhaka`.
 - `businesses.business_type` decides the workspace mode (same database for both):
@@ -110,8 +116,10 @@ BazarOS migrations into the root `supabase/` folder, or the other way round.
 - Schema changes go in a new numbered migration in `supabase/migrations/`. Never edit an applied migration.
 - `supabase/seed/004_seed_demo.sql` is local demo data: a seed, not a migration, so `supabase db push`
   never sends it to production.
-- Before finishing work: `npm run check` (typecheck, lint, unit tests, build) and, for SQL changes,
-  `npm run db:reset && npm run db:verify`.
+- Before finishing work: `npm run check` (typecheck, lint, unit tests, build), `npm run e2e` against
+  `npm run build && npm run start`, and, for SQL changes, `npm run db:reset && npm run db:verify`.
+- Workspace routes: `/app/<section>`; which sections each mode shows is in `src/features/workspace/sections.ts`.
+  Pages under `/app` call `requireWorkspace()` (session + active business, else redirect).
 
 ## 6. Phase plan (stop for review after each phase)
 
@@ -137,6 +145,7 @@ npm run db:lint       # Supabase database linter
 npm run db:types      # regenerate src/lib/database.types.ts
 npm run dev           # http://localhost:3000/saas/bazaros
 npm run check         # typecheck + lint + unit tests + build
+npm run e2e           # Playwright end-to-end tests (needs db:start and a running server on :3000)
 npm run db:test-local # migrations + seed + verification on a throwaway Postgres 15+, no Docker
 ```
 
