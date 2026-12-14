@@ -1,7 +1,14 @@
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test, type BrowserContext, type Page } from "@playwright/test";
 
 const APP = "/saas/bazaros";
 const DEMO_PASSWORD = "BazarOS-demo-2026";
+
+/** BazarOS is Bangla by default; most flows below are asserted in English via the saved choice. */
+async function chooseEnglish(context: BrowserContext, baseURL: string | undefined) {
+  // Same name and path the app uses, so the in-app toggle overwrites it rather than adding a second cookie.
+  const { hostname } = new URL(baseURL ?? "http://localhost:3000");
+  await context.addCookies([{ name: "bazaros-lang", value: "en", domain: hostname, path: APP, sameSite: "Lax" }]);
+}
 
 async function login(page: Page, email: string, password = DEMO_PASSWORD, next?: string) {
   await page.goto(`${APP}/login${next ? `?next=${encodeURIComponent(next)}` : ""}`);
@@ -10,11 +17,26 @@ async function login(page: Page, email: string, password = DEMO_PASSWORD, next?:
   await page.getByRole("button", { name: "Log in" }).click();
 }
 
+test.describe("Bangla first", () => {
+  test("an English-language browser still gets the Bangla site by default", async ({ page }) => {
+    await page.goto(APP); // the project's browser locale is en-US
+    await expect(page.locator("html")).toHaveAttribute("lang", "bn");
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("দোকানের পুরো হিসাব এক স্ক্রিনে — বিক্রি, স্টক, বাকি আর ক্যাশ");
+    await expect(page.getByRole("link", { name: "ফ্রি শুরু করুন" }).first()).toBeVisible();
+    await expect(page.getByTestId("preview-total")).toHaveText("৳৩৬২.৫০");
+    await page.goto(`${APP}/login`);
+    await expect(page.getByRole("heading", { name: "আবার স্বাগতম!" })).toBeVisible();
+  });
+});
+
 test.describe("landing", () => {
+  test.beforeEach(async ({ context, baseURL }) => chooseEnglish(context, baseURL));
+
   test("renders, switches language and runs the preview", async ({ page }) => {
     await page.goto(APP);
-    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Run your shop or agency from one screen");
-    await expect(page.getByRole("link", { name: "Rupantorsoft SaaS" })).toHaveAttribute("href", "https://rupantorsoft.com/saas");
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Run your shop from one screen: sales, stock, baki and cash");
+    // Rupantorsoft navbar + breadcrumb link back to the software hub
+    await expect(page.getByRole("navigation", { name: "Breadcrumb" }).getByRole("link", { name: "Our software" })).toHaveAttribute("href", "https://rupantorsoft.com/saas");
 
     // Interactive POS preview: default cart is 2.5 kg rice (৳187.50) + 1 oil (৳175) = ৳362.50
     await expect(page.getByTestId("preview-total")).toHaveText("৳362.50");
@@ -30,7 +52,7 @@ test.describe("landing", () => {
 
     await page.getByRole("button", { name: /Language/ }).first().click();
     await expect(page.locator("html")).toHaveAttribute("lang", "bn");
-    await expect(page.getByRole("heading", { level: 1 })).toHaveText("দোকান বা এজেন্সি চালান এক স্ক্রিন থেকে");
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("দোকানের পুরো হিসাব এক স্ক্রিনে — বিক্রি, স্টক, বাকি আর ক্যাশ");
     await expect(page.getByTestId("price-starter")).toHaveText("৳৪,৯৯০");
     // The language cookie is scoped to the base path
     const lang = (await page.context().cookies()).find((c) => c.name === "bazaros-lang");
@@ -40,6 +62,8 @@ test.describe("landing", () => {
 });
 
 test.describe("auth guard and redirects", () => {
+  test.beforeEach(async ({ context, baseURL }) => chooseEnglish(context, baseURL));
+
   test("/app requires a session and remembers where you were going", async ({ page }) => {
     await page.goto(`${APP}/app/expenses`);
     await expect(page).toHaveURL(`${APP}/login?next=%2Fapp%2Fexpenses`);
@@ -82,6 +106,8 @@ test.describe("auth guard and redirects", () => {
 });
 
 test.describe("workspace", () => {
+  test.beforeEach(async ({ context, baseURL }) => chooseEnglish(context, baseURL));
+
   test("retail owner lands on the POS; session cookie is scoped to /saas/bazaros", async ({ page }) => {
     await login(page, "rahim@bazaros.test", DEMO_PASSWORD, "/app/pos");
     await expect(page).toHaveURL(`${APP}/app/pos`);

@@ -22,14 +22,16 @@ export function OnboardingForm() {
   return (
     <form action={formAction} className="flex flex-col gap-6">
       <fieldset className="flex flex-col gap-3">
-        <legend className="mb-3 text-sm font-medium">{t.onboarding.mode}</legend>
+        <legend className="mb-3 text-sm font-semibold text-slate-200">{t.onboarding.mode}</legend>
         <div className="grid gap-3 sm:grid-cols-2">
           {modes.map(({ value, icon: Icon, title, body }) => (
             <label
               key={value}
               className={cn(
-                "relative flex cursor-pointer flex-col gap-2 rounded-xl border-2 bg-card p-4 transition-colors",
-                type === value ? "border-primary ring-2 ring-primary/15" : "border-border hover:border-primary/40",
+                "relative flex cursor-pointer flex-col gap-2 rounded-2xl border p-5 transition",
+                type === value
+                  ? "border-brand-400 bg-brand-400/10 shadow-[0_20px_40px_-24px_rgba(34,205,240,0.6)]"
+                  : "border-white/10 bg-white/[0.03] hover:border-brand-400/40",
               )}
             >
               <input
@@ -40,13 +42,13 @@ export function OnboardingForm() {
                 onChange={() => setType(value)}
                 className="sr-only"
               />
-              <span className="flex items-center gap-2 font-medium">
-                <Icon aria-hidden className="size-5 text-primary" />
+              <span className="flex items-center gap-3 font-semibold text-white">
+                <span className="icon-tile size-9 rounded-lg"><Icon aria-hidden className="size-4.5" /></span>
                 {title}
               </span>
-              <span className="text-sm text-muted-foreground">{body}</span>
+              <span className="text-sm leading-relaxed text-slate-400">{body}</span>
               {type === value ? (
-                <Check aria-hidden className="absolute right-3 top-3 size-5 rounded-full bg-primary p-0.5 text-primary-foreground" />
+                <Check aria-hidden className="absolute right-4 top-4 size-5 rounded-full bg-brand-400 p-0.5 text-ink-950" strokeWidth={3} />
               ) : null}
             </label>
           ))}
@@ -61,14 +63,14 @@ export function OnboardingForm() {
         </div>
         <div className="flex flex-col gap-2">
           <Label htmlFor="name_bn">
-            {t.onboarding.businessNameBn} <span className="font-normal text-muted-foreground">({t.common.optional})</span>
+            {t.onboarding.businessNameBn} <span className="font-normal text-slate-500">({t.common.optional})</span>
           </Label>
           <Input id="name_bn" name="name_bn" lang="bn" maxLength={120} placeholder={t.onboarding.businessNameBnPlaceholder}
             defaultValue={state.values?.nameBn} />
         </div>
         <div className="flex flex-col gap-2">
           <Label htmlFor="phone">
-            {t.onboarding.phone} <span className="font-normal text-muted-foreground">({t.common.optional})</span>
+            {t.onboarding.phone} <span className="font-normal text-slate-500">({t.common.optional})</span>
           </Label>
           <Input id="phone" name="phone" type="tel" inputMode="tel" autoComplete="tel" placeholder="01XXXXXXXXX"
             defaultValue={state.values?.phone} aria-invalid={state.error === "phone"} />
@@ -76,7 +78,7 @@ export function OnboardingForm() {
         <div className="flex flex-col gap-2">
           <Label htmlFor="default_locale">{t.onboarding.defaultLanguage}</Label>
           <select id="default_locale" name="default_locale" defaultValue={state.values?.locale ?? lang}
-            className="h-10 rounded-md border border-input bg-background px-3 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+            className="h-12 rounded-xl border border-white/10 bg-ink-900 px-4 text-[15px] text-white focus:border-brand-400 focus:outline-none">
             <option value="bn">বাংলা</option>
             <option value="en">English</option>
           </select>
@@ -84,7 +86,7 @@ export function OnboardingForm() {
       </div>
 
       {state.error ? (
-        <p role="alert" className="rounded-md bg-red-50 px-3 py-2 text-sm text-red-800">
+        <p role="alert" className="rounded-xl bg-rose-400/10 px-4 py-3 text-sm text-rose-200 ring-1 ring-inset ring-rose-400/25">
           {t.onboarding.errors[state.error]}
         </p>
       ) : null}

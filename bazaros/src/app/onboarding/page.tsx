@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { BrandMark } from "@/components/brand";
+import { BazarosMark, RupantorsoftLogo } from "@/components/brand";
+import { SITE_LINKS } from "@/components/site-links";
 import { LanguageToggle } from "@/components/language-toggle";
 import { OnboardingForm } from "@/features/onboarding/onboarding-form";
 import { getI18n } from "@/i18n/server";
@@ -17,17 +18,25 @@ export default async function OnboardingPage() {
   if (!user) redirect("/login?next=/onboarding");
 
   return (
-    <div className="min-h-dvh bg-muted/40">
-      <header className="flex items-center justify-between px-6 py-4">
-        <Link href="/app" aria-label="BazarOS">
-          <BrandMark />
-        </Link>
-        <LanguageToggle />
+    <div className="relative min-h-dvh overflow-hidden">
+      <div aria-hidden className="bg-grid pointer-events-none absolute inset-0 opacity-50" />
+      <div aria-hidden className="bg-glow pointer-events-none absolute -top-48 left-1/2 h-[420px] w-[640px] -translate-x-1/2 opacity-40" />
+      <header className="relative border-b border-white/5">
+        <div className="container-page flex items-center justify-between gap-3 py-4">
+          <div className="flex items-center gap-4">
+            <a href={SITE_LINKS.home} aria-label="Rupantorsoft" className="hidden sm:block"><RupantorsoftLogo size={36} /></a>
+            <span aria-hidden className="hidden h-7 w-px bg-white/10 sm:block" />
+            <Link href="/" aria-label="BazarOS"><BazarosMark /></Link>
+          </div>
+          <LanguageToggle />
+        </div>
       </header>
-      <main className="mx-auto max-w-2xl px-4 pb-16 pt-4">
-        <h1 className="text-2xl font-semibold tracking-tight">{t.onboarding.title}</h1>
-        <p className="mb-8 mt-1 text-muted-foreground">{t.onboarding.body}</p>
-        <OnboardingForm />
+      <main className="relative mx-auto max-w-3xl px-5 pb-20 pt-12">
+        <h1 className="text-3xl font-bold tracking-tight text-white md:text-4xl">{t.onboarding.title}</h1>
+        <p className="mb-10 mt-2 text-lg text-slate-400">{t.onboarding.body}</p>
+        <div className="auth-card">
+          <OnboardingForm />
+        </div>
       </main>
     </div>
   );

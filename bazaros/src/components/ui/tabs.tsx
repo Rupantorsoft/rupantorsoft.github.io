@@ -9,7 +9,7 @@ export const Tabs = TabsPrimitive.Root;
 export function TabsList({ className, ...props }: React.ComponentProps<typeof TabsPrimitive.List>) {
   return (
     <TabsPrimitive.List
-      className={cn("inline-flex flex-wrap items-center gap-1 rounded-lg bg-muted p-1 text-muted-foreground", className)}
+      className={cn("inline-flex flex-wrap items-center justify-center gap-1 rounded-2xl border border-white/[0.07] bg-white/[0.03] p-1 text-slate-400 sm:rounded-full", className)}
       {...props}
     />
   );
@@ -19,9 +19,9 @@ export function TabsTrigger({ className, ...props }: React.ComponentProps<typeof
   return (
     <TabsPrimitive.Trigger
       className={cn(
-        "inline-flex items-center gap-2 rounded-md px-3 py-1.5 text-sm font-medium transition-all",
-        "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
-        "data-[state=active]:bg-background data-[state=active]:text-foreground data-[state=active]:shadow-sm",
+        "inline-flex items-center gap-2 rounded-full px-4 py-2 text-sm font-semibold transition hover:text-white",
+        "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-400/60",
+        "data-[state=active]:bg-ink-950 data-[state=active]:text-white data-[state=active]:shadow-sm data-[state=active]:ring-1 data-[state=active]:ring-white/10",
         className,
       )}
       {...props}

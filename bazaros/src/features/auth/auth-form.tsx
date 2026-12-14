@@ -20,16 +20,16 @@ export function AuthForm({ mode, next, initialError }: { mode: "login" | "signup
   if (state.checkEmail) {
     return (
       <div role="status" className="flex flex-col items-center gap-3 py-4 text-center">
-        <MailCheck aria-hidden className="size-10 text-primary" />
-        <h2 className="text-lg font-semibold">{t.auth.checkEmailTitle}</h2>
-        <p className="text-sm text-muted-foreground">{fill(t.auth.checkEmailBody, { email: state.email ?? "" })}</p>
+        <span className="icon-tile size-14 rounded-2xl"><MailCheck aria-hidden className="size-7" /></span>
+        <h2 className="text-xl font-bold text-white">{t.auth.checkEmailTitle}</h2>
+        <p className="text-sm text-slate-400">{fill(t.auth.checkEmailBody, { email: state.email ?? "" })}</p>
       </div>
     );
   }
 
   const nextQuery = next ? `?next=${encodeURIComponent(next)}` : "";
   return (
-    <form action={formAction} className="flex flex-col gap-4" noValidate={false}>
+    <form action={formAction} className="flex flex-col gap-5">
       {next ? <input type="hidden" name="next" value={next} /> : null}
       {mode === "signup" ? (
         <div className="flex flex-col gap-2">
@@ -39,7 +39,7 @@ export function AuthForm({ mode, next, initialError }: { mode: "login" | "signup
       ) : null}
       <div className="flex flex-col gap-2">
         <Label htmlFor="email">{t.common.email}</Label>
-        <Input id="email" name="email" type="email" autoComplete="email" inputMode="email" required defaultValue={state.email} />
+        <Input id="email" name="email" type="email" autoComplete="email" inputMode="email" required defaultValue={state.email} placeholder={t.auth.emailPlaceholder} />
       </div>
       <div className="flex flex-col gap-2">
         <Label htmlFor="password">{t.common.password}</Label>
@@ -53,25 +53,25 @@ export function AuthForm({ mode, next, initialError }: { mode: "login" | "signup
           aria-describedby={mode === "signup" ? "password-hint" : undefined}
         />
         {mode === "signup" ? (
-          <p id="password-hint" className="text-xs text-muted-foreground">{t.auth.passwordHint}</p>
+          <p id="password-hint" className="text-xs text-slate-500">{t.auth.passwordHint}</p>
         ) : null}
       </div>
 
       {state.error ? (
-        <p role="alert" className="rounded-md bg-red-50 px-3 py-2 text-sm text-red-800">
+        <p role="alert" className="rounded-xl bg-rose-400/10 px-4 py-3 text-sm text-rose-200 ring-1 ring-inset ring-rose-400/25">
           {t.auth.errors[state.error]}
         </p>
       ) : null}
 
-      <Button type="submit" size="lg" disabled={pending}>
+      <Button type="submit" size="lg" disabled={pending} className="w-full">
         {pending ? <Loader2 aria-hidden className="animate-spin" /> : null}
         {mode === "login" ? t.auth.loginButton : t.auth.signupButton}
       </Button>
 
-      <p className="text-center text-sm text-muted-foreground">
+      <p className="text-center text-sm text-slate-400">
         {mode === "login" ? t.auth.noAccount : t.auth.haveAccount}{" "}
-        <Link className="font-medium text-primary hover:underline" href={`/${mode === "login" ? "signup" : "login"}${nextQuery}`}>
-          {mode === "login" ? t.common.signup : t.common.login}
+        <Link className="font-semibold text-brand-300 hover:underline" href={`/${mode === "login" ? "signup" : "login"}${nextQuery}`}>
+          {mode === "login" ? t.auth.signupTab : t.auth.loginTab}
         </Link>
       </p>
     </form>

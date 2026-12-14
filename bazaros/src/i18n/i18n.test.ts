@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { resolveLang } from "./config";
 import en from "./dictionaries/en";
 import bn from "./dictionaries/bn";
-import { fill } from "./format";
+import { fill, localDigits } from "./format";
 
 function keys(obj: unknown, prefix = ""): string[] {
   if (typeof obj !== "object" || obj === null) return [prefix];
@@ -25,14 +25,23 @@ describe("dictionaries", () => {
 });
 
 describe("resolveLang", () => {
-  it("prefers the cookie", () => expect(resolveLang("en", "bn-BD")).toBe("en"));
-  it("falls back to Accept-Language", () => {
-    expect(resolveLang(undefined, "bn-BD,bn;q=0.9,en;q=0.8")).toBe("bn");
-    expect(resolveLang(undefined, "en-US,en;q=0.9")).toBe("en");
+  it("uses the saved choice", () => {
+    expect(resolveLang("en")).toBe("en");
+    expect(resolveLang("bn")).toBe("bn");
   });
-  it("defaults to Bangla", () => expect(resolveLang("xx", null)).toBe("bn"));
+  it("defaults to Bangla for everyone else", () => {
+    expect(resolveLang(undefined)).toBe("bn");
+    expect(resolveLang("xx")).toBe("bn");
+  });
 });
 
 describe("fill", () => {
   it("substitutes", () => expect(fill("Phase {phase}", { phase: 3 })).toBe("Phase 3"));
+});
+
+describe("localDigits", () => {
+  it("uses Bangla digits in Bangla", () => {
+    expect(localDigits(3, "bn")).toBe("৩");
+    expect(localDigits("Phase 12", "en")).toBe("Phase 12");
+  });
 });

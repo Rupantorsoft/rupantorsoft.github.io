@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { AuthForm } from "@/features/auth/auth-form";
 import { getI18n } from "@/i18n/server";
 import { safeNext } from "@/lib/safe-next";
@@ -13,14 +12,10 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
   const [{ t }, params] = await Promise.all([getI18n(), searchParams]);
   const next = params.next ? safeNext(params.next) : undefined;
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle>{t.auth.loginTitle}</CardTitle>
-        <CardDescription>{t.auth.loginBody}</CardDescription>
-      </CardHeader>
-      <CardContent>
-        <AuthForm mode="login" next={next} initialError={params.error === "callback" ? "callback" : undefined} />
-      </CardContent>
-    </Card>
+    <>
+      <h2 className="text-2xl font-bold text-white">{t.auth.loginTitle}</h2>
+      <p className="mb-6 mt-1 text-slate-400">{t.auth.loginBody}</p>
+      <AuthForm mode="login" next={next} initialError={params.error === "callback" ? "callback" : undefined} />
+    </>
   );
 }

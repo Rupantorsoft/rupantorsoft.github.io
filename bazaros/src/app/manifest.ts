@@ -14,8 +14,8 @@ export default function manifest(): MetadataRoute.Manifest {
     start_url: `${BASE_PATH}/app/pos`,
     scope: `${BASE_PATH}/`,
     display: "standalone",
-    background_color: "#ffffff",
-    theme_color: "#0f9d7a",
+    background_color: "#060b18",
+    theme_color: "#060b18",
     lang: "bn",
     categories: ["business", "finance", "productivity"],
   };

@@ -16,7 +16,7 @@ export default async function SettingsPage() {
   const [{ t }, { user, workspace }] = await Promise.all([getI18n(), requireWorkspace()]);
   return (
     <div className="mx-auto flex max-w-3xl flex-col gap-6">
-      <h1 className="text-2xl font-semibold tracking-tight">{t.app.sections.settings}</h1>
+      <h1 className="text-2xl font-bold tracking-tight text-white">{t.app.sections.settings}</h1>
 
       <Card>
         <CardHeader>
@@ -32,7 +32,7 @@ export default async function SettingsPage() {
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
             {t.app.settings.modeTitle}
-            <Badge variant="secondary">{t.app.mode[workspace.businessType]}</Badge>
+            <Badge>{t.app.mode[workspace.businessType]}</Badge>
           </CardTitle>
           <CardDescription>{t.app.settings.modeBody}</CardDescription>
         </CardHeader>
@@ -46,7 +46,7 @@ export default async function SettingsPage() {
           <CardTitle>{t.app.settings.languageTitle}</CardTitle>
         </CardHeader>
         <CardContent>
-          <LanguageToggle className="border" />
+          <LanguageToggle className="border border-white/15" />
         </CardContent>
       </Card>
 

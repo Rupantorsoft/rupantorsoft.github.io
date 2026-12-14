@@ -39,12 +39,22 @@ BazarOS migrations into the root `supabase/` folder, or the other way round.
 
 ## 2. Product identity and workspace modes
 
-- Brand: **BazarOS by Rupantorsoft**. The landing page links back to `https://rupantorsoft.com/saas`. The app
-  shows a subtle "Rupantorsoft SaaS" footer badge.
-- Fully bilingual: English and বাংলা, using `Inter` and `Noto Sans Bengali` (next/font). Every user-facing
-  string lives in `src/i18n/dictionaries/{en,bn}.ts` (bn is typed against en, so a missing key fails the build).
-  Server components use `getI18n()`; client components use `useI18n()`. The language is the
-  `bazaros-lang` cookie (Path=/saas/bazaros), else Accept-Language, else Bangla. Mark Bangla text `lang="bn"`.
+- Brand: **BazarOS by Rupantorsoft**. Public pages use the shared rupantorsoft.com navbar
+  (`src/components/site-header.tsx`: software and games dropdowns, mobile menu) and footer, plus a breadcrumb
+  back to `https://rupantorsoft.com/saas`. Auth pages show both logos (Rupantorsoft | BazarOS). The app shows a
+  subtle "Rupantorsoft SaaS" footer badge. Links to the rest of the site are absolute (`site-links.ts`).
+- **Design system = rupantorsoft.com.** Dark "ink" surfaces (`ink-950 #060b18`), cyan brand (`brand-400 #22cdf0`),
+  cyan→violet `.text-gradient`, `bg-grid` + `bg-glow` backdrops, pill buttons, glass cards, `auth-card`/`auth-seg`,
+  `icon-tile`, `pill-live`. Fonts: **Hind Siliguri** (body, Bangla + Latin) and **Space Grotesk** (display).
+  The tokens and component classes in `src/app/globals.css` are ported from the repo-root `src/styles.css`
+  and `tailwind.config.js`: keep them in step, and reuse those classes instead of inventing new styles.
+  New pages copy the structure of the existing product pages (Post Pilot, ReachFlow).
+- **Bangla first.** The whole product is in Bangla by default for every visitor (whatever the browser language),
+  with wording matching the main site ("লগইন", "ফ্রি শুরু করুন"; product names stay in English). English is an
+  opt-in toggle. Every user-facing string lives in `src/i18n/dictionaries/{bn,en}.ts` (typed against each other,
+  so a missing key fails the build). Server components use `getI18n()`, client components `useI18n()`. The
+  choice is the `bazaros-lang` cookie (Path=/saas/bazaros). Numbers inside Bangla text use Bangla digits
+  (`localDigits()`, `formatBDT(…, { lang })`). Mark Bangla text `lang="bn"` on English pages.
 - Currency BDT (`৳`) with lakh/crore grouping (`৳1,23,456.50`, `৳১,২৩,৪৫৬.৫০`); use `formatBDT()`.
   Timezone `Asia/Dhaka`.
 - `businesses.business_type` decides the workspace mode (same database for both):
@@ -58,7 +68,7 @@ BazarOS migrations into the root `supabase/` folder, or the other way round.
 - Next.js 16 (App Router, TypeScript `strict`, `basePath`). Next 16 differs from older versions you may know:
   middleware is now `src/proxy.ts` (`export function proxy`). Before writing Next.js code, read the relevant
   guide in `node_modules/next/dist/docs/`.
-- Tailwind CSS v4 + shadcn/ui (`components.json`, new-york) + Lucide icons + Recharts.
+- Tailwind CSS v4 + shadcn/ui (`components.json`, restyled to the Rupantorsoft dark theme) + Lucide icons + Recharts.
 - Supabase: Postgres, Auth, RLS, RPCs, Realtime. Use `@supabase/ssr` clients in `src/lib/supabase/`
   (`client.ts` for the browser, `server.ts` for the server, `proxy.ts` refreshes the session).
   Typed by `src/lib/database.types.ts` (regenerate with `npm run db:types` after any schema change).
@@ -95,7 +105,7 @@ BazarOS migrations into the root `supabase/` folder, or the other way round.
    (`cash`, `bkash`, `nagad`, `bank`, `due`), so one bill can be Cash + bKash + Due (বাকি). Payments must add
    up exactly to the total. A due needs a customer.
 5. **Browser-native Bangla printing.** 58mm/80mm thermal receipts are HTML with `@media print` CSS
-   (`@page { size: 58mm auto }` / `80mm`) and Noto Sans Bengali, printed with `window.print()`, so Bangla is
+   (`@page { size: 58mm auto }` / `80mm`) and the app's Bangla font (Hind Siliguri), printed with `window.print()`, so Bangla is
    rendered by the browser. Never send ESC/POS text commands. A4/A5 invoices are print-ready HTML (shop logo,
    Bangla/English labels, payment history) and can also be downloaded as PDF from the API.
 6. **Cash reconciliation and fraud audit.** `register_sessions` record opening float, expected cash (from

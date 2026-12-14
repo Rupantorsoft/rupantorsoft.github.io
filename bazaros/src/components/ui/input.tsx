@@ -1,14 +1,15 @@
 import * as React from "react";
 import { cn } from "@/lib/utils";
 
+// Rupantorsoft .form-field / .field-light
 export function Input({ className, type, ...props }: React.ComponentProps<"input">) {
   return (
     <input
       type={type}
       className={cn(
-        "flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm shadow-xs transition-colors",
-        "placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
-        "disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-destructive",
+        "flex h-12 w-full rounded-xl border border-white/10 bg-white/[0.04] px-4 text-[15px] text-white transition",
+        "placeholder:text-slate-500 focus:border-brand-400 focus:bg-brand-400/5 focus:outline-none",
+        "disabled:cursor-not-allowed disabled:opacity-50 aria-[invalid=true]:border-rose-400/70",
         className,
       )}
       {...props}
