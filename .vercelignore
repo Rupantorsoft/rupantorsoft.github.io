@@ -1,0 +1,3 @@
+# BazarOS is a separate Next.js app (its own Vercel project, reached through a rewrite).
+# Keep its source out of the static website deployment.
+/bazaros

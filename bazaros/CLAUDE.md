@@ -1,0 +1,144 @@
+# CLAUDE.md: BazarOS by Rupantorsoft
+
+BazarOS is a **web-first, multi-tenant SaaS (installable PWA)** for Bangladeshi SMEs and service businesses:
+Cash Flow (ক্যাশ ফ্লো), Expenses (খরচ), Invoicing & Dues (ইনভয়েস ও বাকি), Stock (স্টক) and a Counter POS.
+There is **no mobile app yet**. All business logic lives in PostgreSQL RPCs and clean API endpoints, so a
+future Flutter app can use the same Supabase backend unchanged.
+
+This folder (`bazaros/`) is a self-contained Next.js app inside the Rupantorsoft website repository. The rest
+of the repo (static site, Post Pilot, ReachFlow and the root `supabase/` folder) is NOT BazarOS. Never mix
+BazarOS migrations into the root `supabase/` folder, or the other way round.
+
+## 1. URL, routing and base path
+
+| | |
+|---|---|
+| Production URL | `https://rupantorsoft.com/saas/bazaros` |
+| Next.js `basePath` | `/saas/bazaros`, defined once in `src/lib/base-path.ts` and imported by `next.config.ts` |
+| Landing | `/saas/bazaros` |
+| Auth | `/saas/bazaros/login`, `/saas/bazaros/signup`, `/saas/bazaros/auth/callback` |
+| Workspace | `/saas/bazaros/app/{pos,inventory,invoices,contacts,expenses,cashflow,closing,settings}` |
+| API | `/saas/bazaros/api/...` (Route Handlers; webhooks under `/saas/bazaros/api/webhooks/...`) |
+| PWA | `manifest.webmanifest`: `start_url: /saas/bazaros/app/pos`, `scope: /saas/bazaros/` |
+
+- Next.js auto-prefixes `basePath` on `<Link>`, `router.push`, `redirect()` and `/_next` assets. It does NOT
+  prefix raw `fetch()` URLs, `<img src>`, `next/image` src, cookie paths or the service-worker scope. Use
+  `withBasePath()` from `src/lib/config.ts` for those, and never hand-write a root `/...` URL for them.
+- Never pass `withBasePath()` output to `<Link>` or the router (that would double the prefix).
+- Supabase Auth redirects come from `NEXT_PUBLIC_SITE_URL` (must end with `/saas/bazaros`);
+  the callback is `authCallbackUrl()` = `${NEXT_PUBLIC_SITE_URL}/auth/callback`.
+- Auth cookies are named `sb-bazaros-auth` and scoped to `Path=/saas/bazaros` (`AUTH_COOKIE_OPTIONS`),
+  so they never reach the other Rupantorsoft apps on the same origin.
+- Deployment: BazarOS is its own Vercel project (Root Directory `bazaros`). The website's root
+  `vercel.json` rewrites `/saas/bazaros` and `/saas/bazaros/:path*` to it, as it already does for Post Pilot
+  (Phase 5). `bazaros/` is excluded from the static website deployment by the root `.vercelignore`.
+
+## 2. Product identity and workspace modes
+
+- Brand: **BazarOS by Rupantorsoft**. The landing page links back to `https://rupantorsoft.com/saas`. The app
+  shows a subtle "Rupantorsoft SaaS" footer badge.
+- Fully bilingual: English and বাংলা, using `Inter` and `Noto Sans Bengali` (next/font). Every user-facing
+  string has both languages. Bangla text is marked `lang="bn"`.
+- Currency BDT (`৳`) with lakh/crore grouping (`৳1,23,456.50`, `৳১,২৩,৪৫৬.৫০`); use `formatBDT()`.
+  Timezone `Asia/Dhaka`.
+- `businesses.business_type` decides the workspace mode (same database for both):
+  - `retail`: Counter POS, USB/keyboard barcode scanner input, product variants, stock movements, 58mm/80mm
+    Bangla thermal receipts, COD tracking (Inside/Outside Dhaka delivery fees, courier receivables).
+  - `service`: hides POS, barcode and stock screens. Puts client invoicing, recurring retainers, operating
+    expenses and multi-account cash flow first. Rupantorsoft uses this mode for its own books.
+
+## 3. Stack
+
+- Next.js 16 (App Router, TypeScript `strict`, `basePath`). Next 16 differs from older versions you may know:
+  middleware is now `src/proxy.ts` (`export function proxy`). Before writing Next.js code, read the relevant
+  guide in `node_modules/next/dist/docs/`.
+- Tailwind CSS v4 + shadcn/ui (`components.json`, new-york) + Lucide icons + Recharts.
+- Supabase: Postgres, Auth, RLS, RPCs, Realtime. Use `@supabase/ssr` clients in `src/lib/supabase/`
+  (`client.ts` for the browser, `server.ts` for the server, `proxy.ts` refreshes the session).
+  Typed by `src/lib/database.types.ts` (regenerate with `npm run db:types` after any schema change).
+- Offline-resilient POS: PWA + Dexie.js (IndexedDB) for the cached catalog and the offline sale queue, with
+  automatic background sync on reconnect.
+- Server endpoints: Route Handlers under `/saas/bazaros/api/...` for A4/A5 Bangla PDF invoices, SMS
+  due reminders and bKash/SSLCommerz subscription webhooks. Keep them thin: logic stays in SQL RPCs.
+
+## 4. Non-negotiable rules
+
+1. **Strict multi-tenancy (RLS).** Every tenant table has `business_id UUID NOT NULL REFERENCES
+   businesses(id)`. RLS is on for every table, via `public.is_business_member(business_id)`
+   (`business_members` × `auth.uid()`). References inside a tenant are composite `(x_id, business_id)`
+   foreign keys. Views are `security_invoker`. The browser only ever holds the anon key. The service-role
+   key is server-only and used only for webhooks and cron.
+2. **Immutable, ledger-first accounting.**
+   - Frontend code NEVER changes balances or stock. No such columns exist.
+   - Every money inflow or outflow (POS sales, invoice payments, due collections, expenses, supplier
+     payments, transfers, COD settlements, register variances) appends to `cash_ledger`. Every inventory
+     change appends to `stock_movements`. Both, and `audit_logs`, refuse UPDATE/DELETE/TRUNCATE (triggers).
+     A correction is a reversing row.
+   - Clients can only SELECT documents and ledgers. Writes go through atomic `SECURITY DEFINER` RPCs
+     (`create_pos_sale`, `void_pos_sale`, `record_expense`, `collect_customer_due`, `record_stock_adjustment`,
+     `transfer_between_accounts`, `create_invoice`, `open/close_register_session`, …). Each RPC checks the
+     caller's role and uses `SET search_path = ''`.
+   - Balances, stock, dues, cash flow and P&L come from views (`v_account_balances`, `v_product_stock`,
+     `v_daily_cash_flow`, `v_profit_and_loss`, `v_contact_dues`, …).
+3. **Idempotent web POS.** Every browser sale has a client-generated `client_sale_id` (UUIDv4, from
+   `crypto.randomUUID()`), created once when the bill is started and stored with it in Dexie. Postgres has
+   `UNIQUE (business_id, client_sale_id)`, so retries, double clicks and offline re-syncs return the same
+   sale. Other write RPCs take an optional `p_client_ref` UUID for the same guarantee. The offline queue must
+   be empty before a shift (register session) is closed.
+4. **Split payments and partial dues.** `sales` has no `payment_method`. Payments live in `sale_payments`
+   (`cash`, `bkash`, `nagad`, `bank`, `due`), so one bill can be Cash + bKash + Due (বাকি). Payments must add
+   up exactly to the total. A due needs a customer.
+5. **Browser-native Bangla printing.** 58mm/80mm thermal receipts are HTML with `@media print` CSS
+   (`@page { size: 58mm auto }` / `80mm`) and Noto Sans Bengali, printed with `window.print()`, so Bangla is
+   rendered by the browser. Never send ESC/POS text commands. A4/A5 invoices are print-ready HTML (shop logo,
+   Bangla/English labels, payment history) and can also be downloaded as PDF from the API.
+6. **Cash reconciliation and fraud audit.** `register_sessions` record opening float, expected cash (from
+   the ledger), counted cash and variance for shift closing (ক্যাশ মিলানো). The variance is posted to the
+   ledger. `audit_logs` (append-only) records voids, price overrides, backdated expenses, stock adjustments,
+   manual cash entries and register variances.
+7. **Money precision.** Postgres: money `NUMERIC(14,2)`, quantities `NUMERIC(14,3)`; never FLOAT. TypeScript:
+   money is integer **poisha** (`Poisha`) and quantities integer **milli-units** (`Milli`) from
+   `src/lib/money.ts`. Convert at the boundary with `toPoisha()`/`toMilli()`, send amounts to RPCs as decimal
+   strings (`toDecimalString()`), never do arithmetic on taka floats, and never use `parseFloat` for money.
+
+## 5. Engineering standards
+
+- TypeScript `strict` + `noUncheckedIndexedAccess`. No `any` in app code.
+- Feature-first: `src/app/(…)/` for routes, `src/features/<module>/` for module components, hooks and
+  queries, `src/lib/` for shared code, `src/components/ui/` for shadcn components.
+- Secrets never go in the repo. Every variable is listed (blank) in `.env.example`. Never make up a key.
+- Schema changes go in a new numbered migration in `supabase/migrations/`. Never edit an applied migration.
+- `supabase/seed/004_seed_demo.sql` is local demo data: a seed, not a migration, so `supabase db push`
+  never sends it to production.
+- Before finishing work: `npm run check` (typecheck, lint, unit tests, build) and, for SQL changes,
+  `npm run db:reset && npm run db:verify`.
+
+## 6. Phase plan (stop for review after each phase)
+
+1. **Phase 1:** this file, Next.js scaffold (basePath, Tailwind, Supabase clients), SQL migrations 001–003,
+   seed 004, SQL verification script.
+2. **Phase 2:** bilingual landing page (BDT pricing, interactive feature preview, link to
+   rupantorsoft.com/saas), Supabase Auth (login, signup, callback), workspace onboarding (retail/service).
+3. **Phase 3:** Web Counter POS (`/app/pos`): keyboard/barcode lookup, cart holds, split payments, Dexie
+   offline queue + sync badge, 58mm/80mm Bangla receipts.
+4. **Phase 4:** Inventory, Invoices & Baki Khata, Contacts, Expenses, real-time Cash Flow + Daily Closing,
+   CSV/Excel export.
+5. **Phase 5:** scoped PWA (service worker, icons), role guards, audit-log viewer, bKash/SSLCommerz webhooks,
+   the rupantorsoft.com reverse-proxy rewrite.
+
+## 7. Commands (run in `bazaros/`)
+
+```bash
+npm install
+npm run db:start      # local Supabase (API :55321, DB :55322, Studio :55323); applies migrations + seed
+npm run db:reset      # re-apply migrations 001–003 and seed 004
+npm run db:verify     # SQL verification (RLS isolation, ledger immutability, atomic POS) - rolls back
+npm run db:lint       # Supabase database linter
+npm run db:types      # regenerate src/lib/database.types.ts
+npm run dev           # http://localhost:3000/saas/bazaros
+npm run check         # typecheck + lint + unit tests + build
+npm run db:test-local # migrations + seed + verification on a throwaway Postgres 15+, no Docker
+```
+
+Demo logins (local only, password `BazarOS-demo-2026`): `rahim@bazaros.test` (retail owner),
+`karim@bazaros.test` (cashier), `nadia@bazaros.test` (service owner).
