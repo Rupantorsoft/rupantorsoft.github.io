@@ -1,0 +1,40 @@
+# Supabase CLI settings for BazarOS (run commands from bazaros/: `supabase start`, `supabase db reset`).
+# This is a separate Supabase project from ReachFlow (repo-root supabase/), so the local ports
+# use the 553xx range and both stacks can run side by side.
+
+project_id = "bazaros"
+
+[api]
+enabled = true
+port = 55321
+schemas = ["public", "graphql_public"]   # app_private is never exposed
+extra_search_path = ["public", "extensions"]
+max_rows = 1000
+
+[db]
+port = 55322
+shadow_port = 55320
+major_version = 17
+
+[db.seed]
+enabled = true
+# Demo data is a seed, not a migration: `supabase db push` never sends it to production.
+sql_paths = ["./seed/004_seed_demo.sql"]
+
+[studio]
+enabled = true
+port = 55323
+
+[local_smtp]
+enabled = true
+port = 55324
+
+[auth]
+enabled = true
+site_url = "http://localhost:3000"
+additional_redirect_urls = ["https://bazaros.rupantorsoft.com", "http://localhost:3000"]
+jwt_expiry = 3600
+enable_signup = true
+
+[auth.email]
+enable_confirmations = false

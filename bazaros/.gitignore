@@ -1,0 +1,21 @@
+# Secrets
+.env
+.env.*
+!.env.example
+
+# Supabase CLI local state
+supabase/.branches/
+supabase/.temp/
+
+# Node (services/api_worker)
+node_modules/
+dist/
+
+# Flutter (apps/bazaros_flutter)
+.dart_tool/
+build/
+*.g.dart.bak
+.flutter-plugins
+.flutter-plugins-dependencies
+
+.DS_Store
