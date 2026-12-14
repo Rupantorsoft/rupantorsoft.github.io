@@ -6,6 +6,7 @@
 # Supabase CLI local state
 supabase/.branches/
 supabase/.temp/
+supabase/snippets/
 
 # Node (services/api_worker)
 node_modules/
