@@ -9,12 +9,18 @@ import { cn } from "@/lib/utils";
 /**
  * Re-renders the page (server data) when money moves in this business: Supabase Realtime on cash_ledger
  * and register_sessions. Realtime applies RLS, so only this business's rows ever arrive.
+ *
+ * "SUBSCRIBED" does not mean changes are already streaming: when the project's Realtime was idle (always after
+ * a database reset, and on Supabase after quiet periods) it starts its change stream during that first join,
+ * and a change in those seconds is never delivered. So the page also catches up on its own: shortly after
+ * subscribing, when the tab becomes visible again, and every 30 s while not live.
  */
 export function LiveRefresh({ businessId, tables = ["cash_ledger"] }: { businessId: string; tables?: ("cash_ledger" | "register_sessions")[] }) {
   const { t } = useI18n();
   const router = useRouter();
   const [live, setLive] = useState(false);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const catchUps = useRef<ReturnType<typeof setTimeout>[]>([]);
   const key = tables.join(",");
 
   useEffect(() => {
@@ -36,14 +42,33 @@ export function LiveRefresh({ businessId, tables = ["cash_ledger"] }: { business
           timer.current = setTimeout(() => router.refresh(), 400);
         });
       }
-      channel.subscribe((status) => setLive(status === "SUBSCRIBED"));
+      channel.subscribe((status) => {
+        setLive(status === "SUBSCRIBED");
+        if (status === "SUBSCRIBED") {
+          catchUps.current.forEach(clearTimeout);
+          catchUps.current = [4_000, 12_000].map((ms) => setTimeout(() => router.refresh(), ms));
+        }
+      });
     });
+    const onVisible = () => {
+      if (document.visibilityState === "visible") router.refresh();
+    };
+    document.addEventListener("visibilitychange", onVisible);
     return () => {
       cancelled = true;
+      document.removeEventListener("visibilitychange", onVisible);
       if (timer.current) clearTimeout(timer.current);
+      catchUps.current.forEach(clearTimeout);
       if (channel) void supabase.removeChannel(channel);
     };
   }, [businessId, key, router]);
+
+  // Not live (connecting, or Realtime unavailable): fall back to a slow poll so balances never go stale.
+  useEffect(() => {
+    if (live) return;
+    const poll = setInterval(() => router.refresh(), 30_000);
+    return () => clearInterval(poll);
+  }, [live, router]);
 
   return (
     <span

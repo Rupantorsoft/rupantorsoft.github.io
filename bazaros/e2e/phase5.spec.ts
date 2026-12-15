@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { admin, APP, chooseEnglish, login } from "./helpers";
+import { admin, APP, chooseEnglish, login, openAccountMenu } from "./helpers";
 
 // Phase 5: role guards, the audit log, subscription billing (against e2e/mock-gateway.mjs) and the
 // offline-capable PWA. Billing tests need the app started with the E2E gateway settings in
@@ -68,7 +68,12 @@ test.describe("role guards", () => {
   test("a cashier only sees the counter sections and is sent back from the rest", async ({ page }) => {
     await signIn(page, "karim@bazaros.test");
     const nav = page.getByRole("navigation", { name: "Workspace" });
-    await expect(nav.getByRole("link")).toHaveText(["Counter POS", "Customers & suppliers", "Cash closing", "Settings"]);
+    await expect(nav.getByRole("link")).toHaveText(["POS", "Customers", "Closing"]);
+    await openAccountMenu(page);
+    await expect(page.getByRole("menuitem", { name: "Settings" })).toBeVisible();
+    await expect(page.getByRole("menuitem", { name: "Audit log" })).toHaveCount(0);
+    await expect(page.getByRole("menuitem", { name: "Plan & billing" })).toHaveCount(0);
+    await page.keyboard.press("Escape");
     for (const section of ["expenses", "cashflow", "audit", "inventory", "invoices"]) {
       await page.goto(`${APP}/app/${section}`);
       await expect(page).toHaveURL(`${APP}/app/pos`);
@@ -81,15 +86,24 @@ test.describe("role guards", () => {
   test("the owner sees every section, including the audit log", async ({ page }) => {
     await signIn(page, "rahim@bazaros.test");
     const nav = page.getByRole("navigation", { name: "Workspace" });
-    await expect(nav.getByRole("link", { name: "Audit log" })).toBeVisible();
-    await expect(nav.getByRole("link")).toHaveCount(9);
+    await expect(nav.getByRole("link")).toHaveText(["POS", "Stock", "Invoices", "Customers", "Expenses", "Cash flow", "Closing"]);
+    await expect(page.getByRole("link", { name: "New sale" })).toHaveAttribute("href", `${APP}/app/pos`);
+    await openAccountMenu(page);
+    for (const item of ["Settings", "Plan & billing", "Audit log", "All our software", "Log out"]) {
+      await expect(page.getByRole("menuitem", { name: item })).toBeVisible();
+    }
+    // Escape closes the menu and gives focus back to the avatar
+    await page.keyboard.press("Escape");
+    await expect(page.getByRole("menu")).toBeHidden();
+    await expect(page.getByTestId("account-menu-toggle")).toBeFocused();
   });
 });
 
 test.describe("audit log", () => {
   test("shows voids, overrides, backdated expenses and cash differences, with filters and export", async ({ page }) => {
     await signIn(page, "rahim@bazaros.test");
-    await page.getByRole("navigation", { name: "Workspace" }).getByRole("link", { name: "Audit log" }).click();
+    await openAccountMenu(page);
+    await page.getByRole("menuitem", { name: "Audit log" }).click();
     await expect(page).toHaveURL(`${APP}/app/audit`);
     const rows = page.getByTestId("audit-rows");
     // From the demo seed (004): a price override at the counter, a backdated expense, damaged soap, a ৳20 short closing.
@@ -262,7 +276,8 @@ test.describe("installable app (PWA)", () => {
 
     // Sign out → the login page tells the worker to drop the cached POS.
     await page.goto(`${APP}/app/settings`);
-    await page.getByRole("button", { name: "Log out" }).click();
+    await openAccountMenu(page);
+    await page.getByRole("menuitem", { name: "Log out" }).click();
     await expect(page).toHaveURL(/\/login/);
     await expect
       .poll(() => page.evaluate(async (url) => !!(await caches.match(url)), `${new URL(page.url()).origin}${APP}/app/pos`), { timeout: 10_000 })

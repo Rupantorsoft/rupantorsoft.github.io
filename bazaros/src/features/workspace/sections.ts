@@ -49,3 +49,17 @@ export function homeSection(mode: BusinessType, role: MemberRole): SectionKey {
   if (canOpenSection(preferred, mode, role)) return preferred;
   return sectionsFor(mode, role)[0] ?? "settings";
 }
+
+/** Sections in the top bar's pill menu; audit and settings live in the account menu (like ReachFlow's wallet). */
+export const MENU_ONLY: readonly SectionKey[] = ["audit", "settings"];
+
+export function navSectionsFor(mode: BusinessType, role: MemberRole): SectionKey[] {
+  return sectionsFor(mode, role).filter((key) => !MENU_ONLY.includes(key));
+}
+
+/** The top bar's main action: a new sale at the counter, otherwise a new invoice (null if neither is allowed). */
+export function primaryAction(mode: BusinessType, role: MemberRole): { href: string; key: "newSale" | "newInvoice" } | null {
+  if (canOpenSection("pos", mode, role)) return { href: "/app/pos", key: "newSale" };
+  if (canOpenSection("invoices", mode, role)) return { href: "/app/invoices/new", key: "newInvoice" };
+  return null;
+}
