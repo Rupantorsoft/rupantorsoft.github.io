@@ -116,3 +116,21 @@ describe("lookup", () => {
     expect(searchItems(items, "")).toHaveLength(2);
   });
 });
+
+describe("COD", () => {
+  const base = addItem(newCart("cod-1"), oil);
+  const cod = { zone: "outside_dhaka" as const, charge: toPoisha("120"), courier: "Steadfast", recipientName: "Shirin", recipientPhone: "01811000002", recipientAddress: "Agrabad" };
+  const cart = { ...base, cod };
+
+  it("adds the delivery charge to the bill", () => {
+    expect(total(cart)).toBe(toPoisha("295")); // 175 + 120
+  });
+  it("lets the courier owe the due without a customer", () => {
+    expect(checkoutProblem(cart, [{ method: "bkash", amount: toPoisha("100") }, { method: "due", amount: toPoisha("195") }], null, ACCOUNTS)).toBeNull();
+  });
+  it("sends the delivery charge and courier details", () => {
+    const args = buildSaleArgs({ cart, payments: [{ method: "due", amount: total(cart) }], tendered: null, businessId: "b", branchId: "br", receiptNo: "R", soldAt: new Date(0), accounts: ACCOUNTS });
+    expect(args.p_delivery_charge).toBe("120.00");
+    expect(args.p_cod).toEqual({ delivery_zone: "outside_dhaka", courier_name: "Steadfast", recipient_name: "Shirin", recipient_phone: "01811000002", recipient_address: "Agrabad" });
+  });
+});

@@ -142,6 +142,30 @@ BazarOS migrations into the root `supabase/` folder, or the other way round.
   `@media print`; width 58mm or 80mm per device (`usePrinterSettings`); printed in the shop's receipt language
   (`businesses.default_locale`), not the cashier's UI language. Black on white only.
 
+## 4b. Back-office screens (Phase 4)
+
+- Screens: `/app/inventory` (retail), `/app/invoices` (+ `/new`, `/[id]`), `/app/contacts` (+ `/[id]` = বাকি খাতা),
+  `/app/expenses`, `/app/cashflow`, `/app/closing`. Each lives in `src/features/<module>/` (`actions.ts` +
+  client views); the page is a Server Component that reads through RLS.
+- **Writes are Server Actions** that call an RPC (or a plain RLS-guarded insert/update for master data) and
+  return `ActionState`. Map RPC errors with `rpcErrorMessage(t, error)` so users see their language. Amounts
+  go to RPCs as exact decimal strings (`toDecimalString`) — never JS floats. Money-moving forms carry a
+  per-open `client_ref` UUID (retries are idempotent).
+- Role checks in the UI (`canManage`, `canAccount` in `src/lib/permissions.ts`) only hide buttons; the
+  database is the real gate.
+- New SQL for this phase: `create_product`, `void_expense` (+ `expense_void` ledger type), `void_invoice`,
+  views `v_customer_statement` and `v_sales_by_method` (migrations 005–006, tested by `verify_phase4.sql`).
+- **Realtime** (`LiveRefresh`): call `supabase.realtime.setAuth(session.access_token)` BEFORE joining a
+  channel. A channel joined with the anon key reports "SUBSCRIBED" but RLS silently drops every row.
+- After an action whose result would vanish on revalidation (closing a shift), `redirect()` to a URL that
+  carries the result (`/app/closing?closed=<id>`) and render it on the server.
+- Invoices (A4/A5) print through the same `#bazaros-print` portal as receipts; labels are bilingual
+  ("মোট / Total"), amounts and dates use the shop's language.
+- Exports: `ExportMenu` → CSV (UTF-8 BOM, Excel-safe Bangla) and a dependency-free single-sheet `.xlsx`
+  (`src/lib/export.ts`). Export money as numbers so spreadsheets can sum it.
+- Charts: Recharts, colours validated with the dataviz palette validator against the dark panel surface
+  (money in `#0b8fb4`, money out `#8b5cf6`); always a legend for 2+ series, a hover tooltip and a table view.
+
 ## 5. Engineering standards
 
 - TypeScript `strict` + `noUncheckedIndexedAccess`. No `any` in app code.
@@ -175,7 +199,7 @@ BazarOS migrations into the root `supabase/` folder, or the other way round.
 npm install
 npm run db:start      # local Supabase (API :55321, DB :55322, Studio :55323); applies migrations + seed
 npm run db:reset      # re-apply migrations 001–003 and seed 004
-npm run db:verify     # SQL verification (RLS isolation, ledger immutability, atomic POS) - rolls back
+npm run db:verify     # every supabase/tests/verify_*.sql (RLS, ledger, POS, Phase 4 RPCs) - rolls back
 npm run db:lint       # Supabase database linter
 npm run db:types      # regenerate src/lib/database.types.ts
 npm run dev           # http://localhost:3000/saas/bazaros

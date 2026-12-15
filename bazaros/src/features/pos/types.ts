@@ -51,12 +51,24 @@ export interface Payment {
   reference?: string;
 }
 
+/** Home delivery collected by a courier (cash on delivery). */
+export interface CodInfo {
+  zone: "inside_dhaka" | "outside_dhaka";
+  charge: Poisha;
+  courier: string;
+  recipientName: string;
+  recipientPhone: string;
+  recipientAddress: string;
+}
+
 export interface Cart {
   /** Generated when the bill is started and kept with it: retries and double clicks reuse it. */
   clientSaleId: string;
   lines: CartLine[];
   customerId: string | null;
   billDiscount: Poisha;
+  /** Set when the order goes out by courier; the delivery charge is added to the bill. */
+  cod?: CodInfo | null;
 }
 
 export interface PosAccount {
@@ -81,6 +93,8 @@ export interface PosContext {
     receiptFooter: string | null;
     receiptLang: Lang;
     timezone: string;
+    /** Default delivery charges for COD orders (businesses.cod_*_charge). */
+    codCharges: { inside_dhaka: Poisha; outside_dhaka: Poisha };
   };
   accounts: PosAccount[];
 }

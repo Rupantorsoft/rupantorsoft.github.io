@@ -60,7 +60,8 @@ function clampDiscount(line: CartLine): CartLine {
 
 export const lineAmount = (l: CartLine): Poisha => (lineTotal(l.unitPrice, l.qty) - l.discount) as Poisha;
 export const subtotal = (cart: Cart): Poisha => sumPoisha(cart.lines.map(lineAmount));
-export const total = (cart: Cart): Poisha => (subtotal(cart) - cart.billDiscount) as Poisha;
+export const deliveryCharge = (cart: Cart): Poisha => (cart.cod?.charge ?? 0) as Poisha;
+export const total = (cart: Cart): Poisha => (subtotal(cart) - cart.billDiscount + deliveryCharge(cart)) as Poisha;
 export const itemCount = (cart: Cart): number => cart.lines.length;
 
 export interface PaymentSummary {
@@ -102,7 +103,8 @@ export function checkoutProblem(
   if (payments.some((p) => p.amount <= 0)) return "zero_payment";
   const s = summarize(cart, payments, tendered);
   if (s.remaining !== 0) return "unbalanced";
-  if (s.due > 0 && !cart.customerId) return "due_needs_customer";
+  // A COD order's unpaid part is owed by the courier, so it needs no customer.
+  if (s.due > 0 && !cart.customerId && !cart.cod) return "due_needs_customer";
   if (s.change !== null && s.change < 0) return "short_tendered";
   if (payments.some((p) => p.method !== "due" && !accountFor(p.method, accounts))) return "no_account";
   return null;
@@ -140,7 +142,17 @@ export interface CreatePosSaleArgs {
   p_receipt_no: string;
   p_amount_tendered?: string;
   p_notes?: string;
+  p_delivery_charge?: string;
+  p_cod?: {
+    delivery_zone: CodInfoZone;
+    courier_name: string;
+    recipient_name?: string;
+    recipient_phone?: string;
+    recipient_address?: string;
+  };
 }
+
+type CodInfoZone = "inside_dhaka" | "outside_dhaka";
 
 export function buildSaleArgs(input: {
   cart: Cart;
@@ -183,6 +195,18 @@ export function buildSaleArgs(input: {
     p_sold_at: input.soldAt.toISOString(),
     p_receipt_no: input.receiptNo,
     ...(tendered !== null ? { p_amount_tendered: toDecimalString(tendered) } : {}),
+    ...(cart.cod
+      ? {
+          p_delivery_charge: toDecimalString(cart.cod.charge),
+          p_cod: {
+            delivery_zone: cart.cod.zone,
+            courier_name: cart.cod.courier.trim() || "Self delivery",
+            ...(cart.cod.recipientName.trim() ? { recipient_name: cart.cod.recipientName.trim() } : {}),
+            ...(cart.cod.recipientPhone.trim() ? { recipient_phone: cart.cod.recipientPhone.trim() } : {}),
+            ...(cart.cod.recipientAddress.trim() ? { recipient_address: cart.cod.recipientAddress.trim() } : {}),
+          },
+        }
+      : {}),
   };
 }
 

@@ -15,6 +15,8 @@ export interface ReceiptData {
   lines: { name: string; qty: Milli; unit: string; unitPrice: Poisha; listPrice: Poisha; amount: Poisha }[];
   subtotal: Poisha;
   billDiscount: Poisha;
+  /** COD orders: delivery charge and the courier. */
+  delivery: { charge: Poisha; courier: string; zone: "inside_dhaka" | "outside_dhaka" } | null;
   total: Poisha;
   payments: { method: PaymentMethod; amount: Poisha }[];
   tendered: Poisha | null;
@@ -58,6 +60,7 @@ export function buildReceipt(input: {
     })),
     subtotal: subtotal(cart),
     billDiscount: cart.billDiscount,
+    delivery: cart.cod ? { charge: cart.cod.charge, courier: cart.cod.courier, zone: cart.cod.zone } : null,
     total: total(cart),
     payments: payments.filter((p) => p.amount > 0).map((p) => ({ method: p.method, amount: p.amount })),
     tendered,

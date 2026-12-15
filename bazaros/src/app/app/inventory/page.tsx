@@ -1,0 +1,72 @@
+import type { Metadata } from "next";
+import { redirect } from "next/navigation";
+import { InventoryView, type StockRow } from "@/features/inventory/inventory-view";
+import { PageHeader, StatCard } from "@/features/shared/page-header";
+import { localDigits } from "@/i18n/format";
+import { getI18n } from "@/i18n/server";
+import { formatBDT, lineTotal, sumPoisha, toMilli, toPoisha } from "@/lib/money";
+import { canManage } from "@/lib/permissions";
+import { requireWorkspace } from "@/lib/session";
+import { getSupabaseServerClient } from "@/lib/supabase/server";
+
+export async function generateMetadata(): Promise<Metadata> {
+  const { t } = await getI18n();
+  return { title: t.app.sections.inventory, robots: { index: false } };
+}
+
+export default async function InventoryPage() {
+  const [{ t, lang }, { workspace }] = await Promise.all([getI18n(), requireWorkspace()]);
+  if (workspace.businessType !== "retail") redirect("/app");
+  const supabase = await getSupabaseServerClient();
+  const biz = workspace.businessId;
+
+  const { data: branch } = await supabase.from("branches").select("id").eq("business_id", biz).eq("is_default", true).single();
+  const [stock, categories, suppliers] = await Promise.all([
+    supabase
+      .from("v_product_stock")
+      .select("variant_id, branch_id, product_name, product_name_bn, variant_name, sku, barcode, unit, track_stock, cost_price, sale_price, low_stock_threshold, on_hand, is_low_stock")
+      .eq("business_id", biz)
+      .or(`branch_id.is.null,branch_id.eq.${branch?.id}`)
+      .order("product_name")
+      .limit(5000),
+    supabase.from("categories").select("id, name, name_bn").eq("business_id", biz).order("sort_order").order("name"),
+    supabase.from("contacts").select("id, name").eq("business_id", biz).eq("contact_type", "supplier").eq("is_active", true).order("name"),
+  ]);
+  if (stock.error) throw new Error(stock.error.message);
+
+  const rows: StockRow[] = (stock.data ?? []).map((r) => ({
+    variantId: r.variant_id,
+    productName: r.product_name,
+    productNameBn: r.product_name_bn,
+    variantName: r.variant_name,
+    sku: r.sku,
+    barcode: r.barcode,
+    unit: r.unit,
+    trackStock: r.track_stock,
+    costPrice: r.cost_price,
+    salePrice: r.sale_price,
+    lowThreshold: r.low_stock_threshold,
+    onHand: r.on_hand ?? 0,
+    isLow: Boolean(r.is_low_stock),
+  }));
+  // Integer poisha maths (cost × qty), never floats.
+  const value = sumPoisha(rows.filter((r) => r.trackStock && r.onHand > 0).map((r) => lineTotal(toPoisha(r.costPrice), toMilli(r.onHand))));
+  const low = rows.filter((r) => r.isLow).length;
+
+  return (
+    <div className="mx-auto max-w-6xl">
+      <PageHeader title={t.app.sections.inventory} />
+      <div className="mb-6 grid gap-4 sm:grid-cols-3">
+        <StatCard label={t.inventory.products} value={localDigits(rows.length, lang)} />
+        <StatCard label={t.inventory.stockValue} value={formatBDT(value, { lang, decimals: "auto" })} tone="brand" />
+        <StatCard label={t.inventory.lowStock} value={localDigits(low, lang)} tone={low > 0 ? "warn" : "good"} testId="low-stock-count" />
+      </div>
+      <InventoryView
+        rows={rows}
+        categories={(categories.data ?? []).map((c) => ({ id: c.id, name: c.name, nameBn: c.name_bn }))}
+        suppliers={suppliers.data ?? []}
+        canEdit={canManage(workspace.role)}
+      />
+    </div>
+  );
+}

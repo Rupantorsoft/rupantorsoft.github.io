@@ -6,20 +6,18 @@ export type SectionKey = (typeof SECTION_KEYS)[number];
 interface SectionInfo {
   /** Which workspace modes show this section. */
   modes: readonly BusinessType[];
-  /** The phase that builds the screen (settings already exists). */
-  phase: 3 | 4 | 2;
 }
 
 // service mode hides the retail POS, barcode and stock screens (CLAUDE.md §2).
 export const SECTIONS: Record<SectionKey, SectionInfo> = {
-  pos: { modes: ["retail"], phase: 3 },
-  inventory: { modes: ["retail"], phase: 4 },
-  invoices: { modes: ["retail", "service"], phase: 4 },
-  contacts: { modes: ["retail", "service"], phase: 4 },
-  expenses: { modes: ["retail", "service"], phase: 4 },
-  cashflow: { modes: ["retail", "service"], phase: 4 },
-  closing: { modes: ["retail", "service"], phase: 4 },
-  settings: { modes: ["retail", "service"], phase: 2 },
+  pos: { modes: ["retail"] },
+  inventory: { modes: ["retail"] },
+  invoices: { modes: ["retail", "service"] },
+  contacts: { modes: ["retail", "service"] },
+  expenses: { modes: ["retail", "service"] },
+  cashflow: { modes: ["retail", "service"] },
+  closing: { modes: ["retail", "service"] },
+  settings: { modes: ["retail", "service"] },
 };
 
 export function isSectionKey(value: string): value is SectionKey {

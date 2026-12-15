@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import { PosLoader } from "@/features/pos/pos-loader";
 import type { PosAccount, PosContext } from "@/features/pos/types";
 import { getI18n } from "@/i18n/server";
+import { toPoisha } from "@/lib/money";
 import { requireWorkspace } from "@/lib/session";
 import { getSupabaseServerClient } from "@/lib/supabase/server";
 
@@ -20,7 +21,7 @@ export default async function PosPage() {
   const [business, branch, accounts, member] = await Promise.all([
     supabase
       .from("businesses")
-      .select("name, name_bn, address, phone, receipt_footer, default_locale, timezone")
+      .select("name, name_bn, address, phone, receipt_footer, default_locale, timezone, cod_inside_dhaka_charge, cod_outside_dhaka_charge")
       .eq("id", workspace.businessId)
       .single(),
     supabase.from("branches").select("id, code").eq("business_id", workspace.businessId).eq("is_default", true).single(),
@@ -49,6 +50,10 @@ export default async function PosPage() {
       receiptFooter: business.data.receipt_footer,
       receiptLang: business.data.default_locale === "en" ? "en" : "bn",
       timezone: business.data.timezone,
+      codCharges: {
+        inside_dhaka: toPoisha(business.data.cod_inside_dhaka_charge),
+        outside_dhaka: toPoisha(business.data.cod_outside_dhaka_charge),
+      },
     },
     accounts: accounts.data.map(
       (a): PosAccount => ({ id: a.id, type: a.account_type, name: a.name, nameBn: a.name_bn, isDefault: a.is_default }),

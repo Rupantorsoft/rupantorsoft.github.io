@@ -39,4 +39,6 @@ for f in "$SUPA"/migrations/*.sql; do
   echo "== $(basename "$f")"; "${PSQL[@]}" -f "$f"
 done
 echo "== seed";            "${PSQL[@]}" -f "$SUPA/seed/004_seed_demo.sql"
-echo "== verify";          "${PSQL[@]}" -f "$HERE/verify_phase1.sql"
+for v in "$HERE"/verify_*.sql; do
+  echo "== $(basename "$v")"; "${PSQL[@]}" -f "$v"
+done

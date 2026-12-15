@@ -17,7 +17,9 @@ export type PaperWidth = 58 | 80;
  * print grey. The receipt's language is the business's receipt language, not the cashier's UI language.
  */
 export function Receipt({ data, paper, className }: { data: ReceiptData; paper: PaperWidth; className?: string }) {
-  const t = (data.lang === "bn" ? bn : en).pos;
+  const dict = data.lang === "bn" ? bn : en;
+  const t = dict.pos;
+  const cod = dict.cod;
   const lang = data.lang;
   const money = (p: Poisha) => formatBDT(p, { lang });
   const num = (s: string) => (lang === "bn" ? toBanglaDigits(s) : s);
@@ -66,6 +68,7 @@ export function Receipt({ data, paper, className }: { data: ReceiptData; paper: 
       <Rule />
       <Row label={t.receipt.subtotal} value={money(data.subtotal)} />
       {data.billDiscount > 0 ? <Row label={t.receipt.discount} value={`-${money(data.billDiscount)}`} /> : null}
+      {data.delivery ? <Row label={`${cod.charge} (${cod.zones[data.delivery.zone]})`} value={money(data.delivery.charge)} /> : null}
       <div className="my-[0.3em] flex justify-between border-y-2 border-black py-[0.3em] text-[1.25em] font-bold">
         <span>{t.receipt.total}</span>
         <span className="tabular-nums">{money(data.total)}</span>
@@ -75,6 +78,7 @@ export function Receipt({ data, paper, className }: { data: ReceiptData; paper: 
       ))}
       {data.tendered !== null ? <Row label={t.receipt.tendered} value={money(data.tendered)} /> : null}
       {data.change !== null && data.change > 0 ? <Row label={t.receipt.change} value={money(data.change)} bold /> : null}
+      {data.delivery ? <p className="mt-[0.3em] text-center font-semibold">{cod.courier}: {data.delivery.courier}</p> : null}
 
       <Rule />
       <div className="text-center">

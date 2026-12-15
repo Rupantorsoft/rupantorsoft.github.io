@@ -1,0 +1,14 @@
+import Link from "next/link";
+
+/** Rupantorsoft .auth-seg style tabs as links (server-rendered, shareable URLs). */
+export function SegmentedLinks({ items, label }: { items: { href: string; label: string; current: boolean; testId?: string }[]; label: string }) {
+  return (
+    <nav aria-label={label} className="auth-seg mb-6 w-fit grid-flow-col auto-cols-fr grid-cols-none">
+      {items.map((i) => (
+        <Link key={i.href} href={i.href} className="auth-seg-item px-5" aria-current={i.current ? "page" : undefined} data-testid={i.testId}>
+          {i.label}
+        </Link>
+      ))}
+    </nav>
+  );
+}

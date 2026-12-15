@@ -10,7 +10,7 @@ import type { CatalogItem, PosContext } from "./types";
 const BIZ = "biz-1";
 const ctx: PosContext = {
   businessId: BIZ, userId: "u", cashierName: "Karim", branch: { id: "br", code: "MAIN" },
-  business: { name: "Shop", nameBn: "দোকান", address: null, phone: null, receiptFooter: null, receiptLang: "bn", timezone: "Asia/Dhaka" },
+  business: { name: "Shop", nameBn: "দোকান", address: null, phone: null, receiptFooter: null, receiptLang: "bn", timezone: "Asia/Dhaka", codCharges: { inside_dhaka: toPoisha("60"), outside_dhaka: toPoisha("120") } },
   accounts: [{ id: "a-cash", type: "cash_drawer", name: "Cash", nameBn: null, isDefault: true }],
 };
 const oil: CatalogItem = {
