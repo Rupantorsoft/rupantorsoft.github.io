@@ -138,7 +138,13 @@ export function LedgerTable({ rows }: { rows: LedgerRow[] }) {
                 <Td className="whitespace-nowrap text-slate-400">{formatDateTime(r.occurredAt, lang)}</Td>
                 <Td>
                   <span className="text-white">{t.labels.entryTypes[r.type]}</span>
-                  {r.memo ? <span className="block text-xs text-slate-500">{localizeMemo(r.memo, t)}</span> : null}
+                  {(() => {
+                    const memo = localizeMemo(r.memo, t);
+                    // Skip a note that only repeats the entry type ("Due collection" under "Due collected").
+                    return memo && memo !== t.labels.entryTypes[r.type] && memo !== t.ledgerMemo.dueCollection ? (
+                      <span className="block text-xs text-slate-500">{memo}</span>
+                    ) : null;
+                  })()}
                 </Td>
                 <Td className="text-slate-300">{r.account}</Td>
                 <Td align="right" className={cn("font-semibold", r.amount >= 0 ? "text-emerald-300" : "text-rose-300")}>
