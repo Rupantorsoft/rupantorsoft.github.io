@@ -1,21 +1,5 @@
-import { expect, test, type BrowserContext, type Page } from "@playwright/test";
-
-const APP = "/saas/bazaros";
-const DEMO_PASSWORD = "BazarOS-demo-2026";
-
-/** BazarOS is Bangla by default; most flows below are asserted in English via the saved choice. */
-async function chooseEnglish(context: BrowserContext, baseURL: string | undefined) {
-  // Same name and path the app uses, so the in-app toggle overwrites it rather than adding a second cookie.
-  const { hostname } = new URL(baseURL ?? "http://localhost:3000");
-  await context.addCookies([{ name: "bazaros-lang", value: "en", domain: hostname, path: APP, sameSite: "Lax" }]);
-}
-
-async function login(page: Page, email: string, password = DEMO_PASSWORD, next?: string) {
-  await page.goto(`${APP}/login${next ? `?next=${encodeURIComponent(next)}` : ""}`);
-  await page.getByLabel("Email").fill(email);
-  await page.getByLabel("Password").fill(password);
-  await page.getByRole("button", { name: "Log in" }).click();
-}
+import { expect, test } from "@playwright/test";
+import { APP, chooseEnglish, DEMO_PASSWORD, login } from "./helpers";
 
 test.describe("Bangla first", () => {
   test("an English-language browser still gets the Bangla site by default", async ({ page }) => {
@@ -113,7 +97,7 @@ test.describe("workspace", () => {
     await expect(page).toHaveURL(`${APP}/app/pos`);
     await expect(page.getByTestId("workspace-name")).toHaveText("Rahim General Store");
     await expect(page.getByRole("link", { name: "Counter POS" })).toBeVisible();
-    await expect(page.getByRole("heading", { name: "Counter POS" })).toBeVisible();
+    await expect(page.getByTestId("pos-search")).toBeVisible();
 
     const auth = (await page.context().cookies()).filter((c) => c.name.startsWith("sb-bazaros-auth"));
     expect(auth.length).toBeGreaterThan(0);

@@ -117,6 +117,31 @@ BazarOS migrations into the root `supabase/` folder, or the other way round.
    `src/lib/money.ts`. Convert at the boundary with `toPoisha()`/`toMilli()`, send amounts to RPCs as decimal
    strings (`toDecimalString()`), never do arithmetic on taka floats, and never use `parseFloat` for money.
 
+## 4a. Counter POS architecture (Phase 3; `src/features/pos/`)
+
+- **Write to the device first.** A completed sale goes into the Dexie `outbox` in ONE IndexedDB transaction,
+  together with its receipt number and the clearing of the saved bill (`enqueueSale`). Only then is it pushed
+  to `create_pos_sale`. Never call the sale RPC directly from UI code.
+- **Receipt numbers are made on the device:** `<branch code>-<terminal code>-<6-digit sequence>` (e.g.
+  `MAIN-K7Q2-000042`), so an offline receipt prints its final number. The terminal code is random per browser.
+- **Sync (`syncOutbox`)** is at-least-once and strictly oldest-first. Network errors / 5xx / timeouts back off
+  and stop the run (order matters: a customer created offline must reach the server before the sale that uses
+  it). Business errors (`isPermanent`) are parked as `failed` for a manager and the run continues. Retries are
+  safe because sales are idempotent on `client_sale_id` and contacts are inserted with their own id +
+  `ON CONFLICT DO NOTHING`.
+- The bill on screen (with its `client_sale_id`) is saved in Dexie on every change, so a reload or crash never
+  loses it or creates a second sale. Holds are separate Dexie rows.
+- Cart maths (`cart.ts`) must stay identical to the RPC: `round(qty × price, 2) − discount`, integer poisha.
+  `checkoutProblem()` mirrors the RPC's checks so the UI never sends a sale the server would reject.
+- The catalog, customers and this branch's stock are downloaded into Dexie (on open, every 5 min, and on
+  demand). Shown stock = downloaded stock − this device's unsynced sales.
+- The POS renders client-side only (`pos-loader.tsx`, `ssr: false`): Dexie needs IndexedDB.
+- Until the Phase 5 service worker exists, the POS keeps working when the connection drops mid-shift, but the
+  page must be opened while online.
+- **Receipts** (`receipt.tsx`) are HTML in a `#bazaros-print` portal, the only thing visible under
+  `@media print`; width 58mm or 80mm per device (`usePrinterSettings`); printed in the shop's receipt language
+  (`businesses.default_locale`), not the cashier's UI language. Black on white only.
+
 ## 5. Engineering standards
 
 - TypeScript `strict` + `noUncheckedIndexedAccess`. No `any` in app code.

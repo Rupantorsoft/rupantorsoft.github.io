@@ -76,3 +76,19 @@ describe("formatting", () => {
     expect(sumPoisha([toPoisha("0.1"), toPoisha("0.2")])).toBe(30);
   });
 });
+
+describe("amount input", () => {
+  it("parses what cashiers type", async () => {
+    const { parseAmountInput, parseQtyInput, poishaToInput } = await import("./money");
+    expect(parseAmountInput("1200")).toBe(120000);
+    expect(parseAmountInput("১,২০০.৫০")).toBe(120050);
+    expect(parseAmountInput("৳ 99.5")).toBe(9950);
+    expect(parseAmountInput("12.")).toBe(1200);
+    expect(parseAmountInput("")).toBeNull();
+    expect(parseAmountInput("-5")).toBeNull();
+    expect(parseAmountInput("1.234")).toBeNull();
+    expect(parseQtyInput("২.৫")).toBe(2500);
+    expect(poishaToInput(toPoisha("123.45"))).toBe("123.45");
+    expect(poishaToInput(toPoisha("123"))).toBe("123");
+  });
+});

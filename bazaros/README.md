@@ -38,8 +38,9 @@ src/app/                      routes (basePath /saas/bazaros); api/health, manif
 src/proxy.ts                  Next 16 proxy: refreshes the Supabase session, guards /app and /onboarding
 src/app/(auth)/, auth/callback login, signup and the Supabase email/OAuth callback
 src/app/onboarding/           retail vs service workspace setup
-src/app/app/                  workspace shell; /app/<section> (screens arrive in Phases 3–4), /app/settings
-src/features/                 landing, auth, onboarding and workspace code
+src/app/app/                  workspace shell; /app/pos (Counter POS), /app/<section> (Phase 4), /app/settings
+src/features/                 landing, auth, onboarding, workspace and pos code
+src/features/pos/             Counter POS: cart maths, Dexie outbox + sync, receipts, payment / customer dialogs
 src/i18n/                     en/bn dictionaries, language cookie, provider
 src/lib/base-path.ts          BASE_PATH (single source; also used by next.config.ts)
 src/lib/config.ts             withBasePath(), siteUrl(), authCallbackUrl(), cookie scoping

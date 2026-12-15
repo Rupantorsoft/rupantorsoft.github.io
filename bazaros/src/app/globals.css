@@ -195,3 +195,26 @@ input[type="range"] {
     animation-duration: 0.01ms !important;
   }
 }
+
+/* ===== Receipt printing (browser-native, Bangla-safe) =====
+   Only #bazaros-print (a direct child of <body>, see features/pos/receipt.tsx) is printed. */
+#bazaros-print {
+  display: none;
+}
+@media print {
+  html,
+  body {
+    background: #fff !important;
+    color: #000 !important;
+  }
+  body > *:not(#bazaros-print) {
+    display: none !important;
+  }
+  body > #bazaros-print {
+    display: block !important;
+  }
+  #bazaros-print .receipt {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+}

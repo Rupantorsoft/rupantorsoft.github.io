@@ -115,3 +115,35 @@ export function formatQty(q: Milli, lang: Lang = "en"): string {
   const text = scaledToDecimal(q, 3).replace(/\.?0+$/, "");
   return lang === "bn" ? toBanglaDigits(text) : text;
 }
+
+/**
+ * What a cashier types into an amount box → poisha, or null if it isn't a valid amount.
+ * Accepts Bangla digits, thousands separators and an optional ৳: "১,২০০.৫০", "৳ 1200.5", "1200".
+ */
+export function parseAmountInput(text: string): Poisha | null {
+  const ascii = text
+    .replace(/[০-৯]/g, (d) => String("০১২৩৪৫৬৭৮৯".indexOf(d)))
+    .replace(/[৳,\s]/g, "");
+  if (!/^\d+(\.\d{0,2})?$/.test(ascii)) return null;
+  try {
+    return toPoisha(ascii.endsWith(".") ? ascii.slice(0, -1) : ascii);
+  } catch {
+    return null;
+  }
+}
+
+/** Same for quantities (up to 3 decimals). */
+export function parseQtyInput(text: string): Milli | null {
+  const ascii = text.replace(/[০-৯]/g, (d) => String("০১২৩৪৫৬৭৮৯".indexOf(d))).replace(/[,\s]/g, "");
+  if (!/^\d+(\.\d{0,3})?$/.test(ascii)) return null;
+  try {
+    return toMilli(ascii.endsWith(".") ? ascii.slice(0, -1) : ascii);
+  } catch {
+    return null;
+  }
+}
+
+/** Plain editable text for an amount: 12345 poisha → "123.45", 12300 → "123". */
+export function poishaToInput(p: Poisha): string {
+  return scaledToDecimal(p, 2).replace(/\.00$/, "");
+}
