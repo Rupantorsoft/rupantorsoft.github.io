@@ -48,7 +48,7 @@ src/app/offline/              offline fallback page (precached by the service wo
 public/sw.js, public/icons/   service worker (scope /saas/bazaros/) and PWA icons
 src/features/                 one folder per module (landing, auth, onboarding, workspace, pos, inventory,
                               invoices, contacts, expenses, cashflow, closing, audit, pwa) + shared UI
-src/features/workspace/       sections by mode + role, requireSection() guard, sidebar
+src/features/workspace/       sections by mode + role, requireSection() guard, app bar nav + account menu
 src/features/pos/             Counter POS: cart maths, Dexie outbox + sync, receipts, payment / customer dialogs,
                               bills list + void (/app/pos/bills)
 src/i18n/                     en/bn dictionaries, language cookie, provider

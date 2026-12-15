@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { APP, chooseEnglish, DEMO_PASSWORD, login } from "./helpers";
+import { APP, chooseEnglish, DEMO_PASSWORD, login, openAccountMenu } from "./helpers";
 
 test.describe("Bangla first", () => {
   test("an English-language browser still gets the Bangla site by default", async ({ page }) => {
@@ -96,7 +96,7 @@ test.describe("workspace", () => {
     await login(page, "rahim@bazaros.test", DEMO_PASSWORD, "/app/pos");
     await expect(page).toHaveURL(`${APP}/app/pos`);
     await expect(page.getByTestId("workspace-name")).toHaveText("Rahim General Store");
-    await expect(page.getByRole("link", { name: "Counter POS" })).toBeVisible();
+    await expect(page.getByRole("navigation", { name: "Workspace" }).getByRole("link", { name: "POS", exact: true })).toBeVisible();
     await expect(page.getByTestId("pos-search")).toBeVisible();
 
     const auth = (await page.context().cookies()).filter((c) => c.name.startsWith("sb-bazaros-auth"));
@@ -111,8 +111,8 @@ test.describe("workspace", () => {
   test("service owner never sees retail screens", async ({ page }) => {
     await login(page, "nadia@bazaros.test");
     await expect(page).toHaveURL(`${APP}/app/invoices`);
-    await expect(page.getByRole("link", { name: "Counter POS" })).toHaveCount(0);
-    await expect(page.getByRole("link", { name: "Stock" })).toHaveCount(0);
+    await expect(page.getByRole("navigation", { name: "Workspace" }).getByRole("link", { name: "POS", exact: true })).toHaveCount(0);
+    await expect(page.getByRole("navigation", { name: "Workspace" }).getByRole("link", { name: "Stock", exact: true })).toHaveCount(0);
     await page.goto(`${APP}/app/pos`);
     await expect(page).toHaveURL(`${APP}/app/invoices`);
   });
@@ -146,15 +146,17 @@ test.describe("workspace", () => {
 
     await expect(page).toHaveURL(`${APP}/app/invoices`);
     await expect(page.getByTestId("workspace-mode")).toHaveText("Service business");
-    await expect(page.getByRole("link", { name: "Counter POS" })).toHaveCount(0);
+    await expect(page.getByRole("navigation", { name: "Workspace" }).getByRole("link", { name: "POS", exact: true })).toHaveCount(0);
 
-    await page.getByRole("link", { name: "Settings" }).click();
+    await openAccountMenu(page);
+    await page.getByRole("menuitem", { name: "Settings" }).click();
     await page.getByRole("button", { name: "Switch to retail" }).click();
     await expect(page.getByRole("status")).toHaveText("Workspace mode updated.");
     await expect(page.getByTestId("workspace-mode")).toHaveText("Retail shop");
-    await expect(page.getByRole("link", { name: "Counter POS" })).toBeVisible();
+    await expect(page.getByRole("navigation", { name: "Workspace" }).getByRole("link", { name: "POS", exact: true })).toBeVisible();
 
-    await page.getByRole("button", { name: "Log out" }).click();
+    await openAccountMenu(page);
+    await page.getByRole("menuitem", { name: "Log out" }).click();
     await expect(page).toHaveURL(`${APP}/login`);
     await page.goto(`${APP}/app`);
     await expect(page).toHaveURL(/\/saas\/bazaros\/login\?next=/);

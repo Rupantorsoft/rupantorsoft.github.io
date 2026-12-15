@@ -37,7 +37,8 @@ BazarOS migrations into the root `supabase/` folder, or the other way round.
 - Auth cookies are named `sb-bazaros-auth` and scoped to `Path=/saas/bazaros` (`AUTH_COOKIE_OPTIONS`),
   so they never reach the other Rupantorsoft apps on the same origin.
 - Deployment (`DEPLOY.md`): BazarOS is its own Vercel project `bazaros` (Root Directory `bazaros`, production
-  `https://bazaros.vercel.app`). The website's root `vercel.json` rewrites `/saas/bazaros` and
+  `https://bazaros.vercel.app`). `bazaros/vercel.json` pins its functions to `hnd1` (Tokyo), next to the Supabase
+  database (`ap-northeast-1`): every page makes several database round trips, so the two must stay in one region. The website's root `vercel.json` rewrites `/saas/bazaros` and
   `/saas/bazaros/:path*` there, as it does for Post Pilot, and redirects `/bazaros/*` to `/saas/bazaros` so the
   source folder is never served as files. Never list `bazaros/` in the root `.vercelignore`: Vercel applies
   that file to every project built from this repo, and the BazarOS build would get no files.
@@ -58,6 +59,12 @@ BazarOS migrations into the root `supabase/` folder, or the other way round.
   The tokens and component classes in `src/app/globals.css` are ported from the repo-root `src/styles.css`
   and `tailwind.config.js`: keep them in step, and reuse those classes instead of inventing new styles.
   New pages copy the structure of the existing product pages (Post Pilot, ReachFlow).
+- **App shell = the Rupantorsoft app bar** shared with ReachFlow and Post Pilot (`src/app/app/layout.tsx`, ported
+  from ReachFlow's `mountShell` in `assets/js/reachflow/core.js`): Rupantorsoft logo | product chip (BazarOS +
+  business name) on the left, a segmented pill menu in the middle (`AppNav`; a scrollable row under the bar below
+  `xl`), and the main action ("নতুন বিক্রি"/"নতুন ইনভয়েস") plus the avatar account menu (`AccountMenu`: business,
+  mode, role, switch business, settings, billing, audit log, all software, logout) on the right. Fixed glow + grid
+  backdrop, content `max-w-7xl`. No sidebar.
 - **Bangla first.** The whole product is in Bangla by default for every visitor (whatever the browser language),
   with wording matching the main site ("লগইন", "ফ্রি শুরু করুন"; product names stay in English). English is an
   opt-in toggle. Every user-facing string lives in `src/i18n/dictionaries/{bn,en}.ts` (typed against each other,
@@ -167,6 +174,10 @@ BazarOS migrations into the root `supabase/` folder, or the other way round.
   views `v_customer_statement` and `v_sales_by_method` (migrations 005–006, tested by `verify_phase4.sql`).
 - **Realtime** (`LiveRefresh`): call `supabase.realtime.setAuth(session.access_token)` BEFORE joining a
   channel. A channel joined with the anon key reports "SUBSCRIBED" but RLS silently drops every row.
+  "SUBSCRIBED" also doesn't mean changes are streaming yet: an idle Realtime starts its change stream during the
+  first join and drops changes from those seconds. `LiveRefresh` therefore catches up by itself (refresh 4 s and
+  12 s after subscribing, on tab focus, and every 30 s while not live).
+- Every workspace route shows `src/app/app/loading.tsx` instantly while the next page's data loads; keep it.
 - After an action whose result would vanish on revalidation (closing a shift), `redirect()` to a URL that
   carries the result (`/app/closing?closed=<id>`) and render it on the server.
 - Invoices (A4/A5) print through the same `#bazaros-print` portal as receipts; labels are bilingual
@@ -184,7 +195,8 @@ BazarOS migrations into the root `supabase/` folder, or the other way round.
 - **Role guards.** `src/features/workspace/sections.ts` maps each section to workspace modes AND member roles.
   Every page and Server Action under `/app/<section>` starts with `requireSection("<section>")`
   (`src/features/workspace/guard.ts`), which redirects to `/app` when the mode or role doesn't allow it.
-  The sidebar shows `sectionsFor(mode, role)`; `/app` lands on `homeSection(mode, role)`.
+  The app bar's pill menu shows `navSectionsFor(mode, role)` (audit and settings are in the avatar menu);
+  `/app` lands on `homeSection(mode, role)`.
   Cashiers get the counter only: POS, contacts (due collection), closing, settings.
   The database matches this: since migration 007, cashiers can't read `expenses` or `cash_ledger` rows outside
   the cash drawer. Product cost prices are still readable by every member through the API (the POS catalog);

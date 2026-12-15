@@ -33,3 +33,9 @@ export function admin(request: APIRequestContext) {
     },
   };
 }
+
+/** Opens the avatar account menu in the app bar (Settings, Plan & billing, Audit log, Log out live there). */
+export async function openAccountMenu(page: Page) {
+  await page.getByTestId("account-menu-toggle").click();
+  await expect(page.getByRole("menu")).toBeVisible();
+}

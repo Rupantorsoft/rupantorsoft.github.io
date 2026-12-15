@@ -153,7 +153,7 @@ test.describe("phase 4", () => {
     // Someone else moves ৳75 from the drawer to Nagad.
     await actor.goto(`${APP}/app/cashflow`);
     await actor.getByRole("button", { name: "Transfer" }).click();
-    await actor.getByLabel("To").selectOption({ label: "Nagad" });
+    await actor.getByRole("dialog").getByLabel("To", { exact: true }).selectOption({ label: "Nagad" });
     await actor.getByLabel(/^Amount/).fill("75");
     await actor.getByRole("dialog").getByRole("button", { name: "Transfer" }).click();
     await expect(actor.getByRole("dialog")).toBeHidden();
