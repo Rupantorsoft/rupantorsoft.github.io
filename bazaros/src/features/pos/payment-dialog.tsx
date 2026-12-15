@@ -106,7 +106,7 @@ export function PaymentDialog({
 
   return (
     <Dialog open={open} onOpenChange={(o) => !saving && onOpenChange(o)}>
-      <DialogContent className="max-w-xl" onOpenAutoFocus={(e) => { e.preventDefault(); completeRef.current?.focus(); }}>
+      <DialogContent className="max-w-xl" onOpenAutoFocus={(e) => { e.preventDefault(); completeRef.current?.focus({ preventScroll: true }); }}>
         <DialogTitle>{t.pos.payment.title}</DialogTitle>
         <DialogDescription className="sr-only">{t.pos.total}</DialogDescription>
 

@@ -17,7 +17,7 @@ BazarOS migrations into the root `supabase/` folder, or the other way round.
 | Next.js `basePath` | `/saas/bazaros`, defined once in `src/lib/base-path.ts` and imported by `next.config.ts` |
 | Landing | `/saas/bazaros` |
 | Auth | `/saas/bazaros/login`, `/saas/bazaros/signup`, `/saas/bazaros/auth/callback` |
-| Workspace | `/saas/bazaros/app/{pos,inventory,invoices,contacts,expenses,cashflow,closing,audit,settings}`, `/app/settings/billing` |
+| Workspace | `/saas/bazaros/app/{pos,inventory,invoices,contacts,expenses,cashflow,closing,audit,settings}`, `/app/pos/bills`, `/app/settings/billing` |
 | API | `/saas/bazaros/api/...` (Route Handlers; webhooks under `/saas/bazaros/api/webhooks/...`) |
 | PWA | `manifest.webmanifest`: `start_url: /saas/bazaros/app/pos`, `scope: /saas/bazaros/` |
 
@@ -141,6 +141,8 @@ BazarOS migrations into the root `supabase/` folder, or the other way round.
   demand). Shown stock = downloaded stock − this device's unsynced sales.
 - The POS renders client-side only (`pos-loader.tsx`, `ssr: false`): Dexie needs IndexedDB.
 - The service worker (§4c) keeps the POS page and its assets, so the installed POS also STARTS offline.
+- **Bills** (`/app/pos/bills`, `bills-view.tsx`): the day's synced bills by date. Owners/managers void a bill
+  there (`voidSaleAction` → `void_pos_sale`, reason required); cashiers only see the list.
 - **Receipts** (`receipt.tsx`) are HTML in a `#bazaros-print` portal, the only thing visible under
   `@media print`; width 58mm or 80mm per device (`usePrinterSettings`); printed in the shop's receipt language
   (`businesses.default_locale`), not the cashier's UI language. Black on white only.
@@ -164,6 +166,9 @@ BazarOS migrations into the root `supabase/` folder, or the other way round.
   carries the result (`/app/closing?closed=<id>`) and render it on the server.
 - Invoices (A4/A5) print through the same `#bazaros-print` portal as receipts; labels are bilingual
   ("মোট / Total"), amounts and dates use the shop's language.
+- Ledger memos written by the RPCs are fixed English strings ("Sale MAIN-…", "Due collection", "Cash short at
+  shift close", …) and stay that way in the database (append-only, and the API keeps them). Show memos through
+  `localizeMemo(memo, t)` (`src/lib/ledger-memo.ts`); a new system memo pattern needs an entry there.
 - Exports: `ExportMenu` → CSV (UTF-8 BOM, Excel-safe Bangla) and a dependency-free single-sheet `.xlsx`
   (`src/lib/export.ts`). Export money as numbers so spreadsheets can sum it.
 - Charts: Recharts, colours validated with the dataviz palette validator against the dark panel surface

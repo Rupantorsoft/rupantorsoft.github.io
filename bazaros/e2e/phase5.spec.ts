@@ -269,3 +269,49 @@ test.describe("installable app (PWA)", () => {
       .toBe(false);
   });
 });
+
+test.describe("bills: void a POS bill", () => {
+  test("the owner voids a bill: stock comes back, money is reversed, the audit log records it", async ({ page, request }) => {
+    const db = admin(request);
+    test.skip(!db, "needs NEXT_PUBLIC_SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY (local stack)");
+    const stock = async () => (await db!.get<{ on_hand: number }[]>("v_product_stock?sku=eq.SOAP-100&select=on_hand"))[0]!.on_hand;
+    await page.addInitScript(() => { window.print = () => {}; });
+    await signIn(page, "rahim@bazaros.test");
+    await page.goto(`${APP}/app/pos`);
+    await expect(page.getByTestId("product-grid")).toBeVisible({ timeout: 15_000 });
+    const before = await stock();
+    await page.getByTestId("pos-search").fill("SOAP-100");
+    await page.getByTestId("pos-search").press("Enter");
+    await page.keyboard.press("F9");
+    await page.getByRole("button", { name: "Complete sale" }).click();
+    await expect(page.getByTestId("sale-status")).toHaveAttribute("data-status", "synced", { timeout: 15_000 });
+    const receipt = ((await page.getByTestId("receipt-preview").textContent()) ?? "").match(/MAIN-[A-Z2-9]{4}-\d{6}/)![0];
+    await page.getByRole("button", { name: "New sale" }).click();
+    expect(await stock()).toBe(before - 1);
+
+    await page.getByTestId("bills-link").click();
+    await expect(page).toHaveURL(`${APP}/app/pos/bills`);
+    const row = page.locator(`tr[data-receipt="${receipt}"]`);
+    await expect(row).toHaveAttribute("data-status", "completed");
+    await row.getByRole("button", { name: `Void bill: ${receipt}` }).click();
+    const dialog = page.getByRole("dialog");
+    await dialog.getByLabel("Reason").fill("E2E wrong item");
+    await dialog.getByRole("button", { name: "Void bill" }).click();
+    await expect(row).toHaveAttribute("data-status", "voided");
+
+    expect(await stock()).toBe(before);
+    const [sale] = await db!.get<{ id: string; status: string }[]>(`sales?receipt_no=eq.${receipt}&select=id,status`);
+    expect(sale!.status).toBe("voided");
+    const ledger = await db!.get<{ amount: number }[]>(`cash_ledger?sale_id=eq.${sale!.id}&select=amount`);
+    expect(ledger.reduce((s, l) => s + l.amount, 0)).toBe(0);
+    const audit = await db!.get<{ reason: string }[]>(`audit_logs?entity_id=eq.${sale!.id}&action=eq.sale.voided&select=reason`);
+    expect(audit).toEqual([{ reason: "E2E wrong item" }]);
+  });
+
+  test("a cashier can see the day's bills but not void them", async ({ page }) => {
+    await signIn(page, "karim@bazaros.test");
+    await page.goto(`${APP}/app/pos/bills`);
+    await expect(page.getByTestId("bill-rows")).toBeVisible();
+    await expect(page.getByRole("button", { name: /^Void bill/ })).toHaveCount(0);
+  });
+});

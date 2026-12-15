@@ -3,11 +3,12 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useLiveQuery } from "dexie-react-hooks";
 import {
-  CircleCheck, CloudOff, Loader2, Minus, PackageSearch, Pause, Plus, Printer, ScanBarcode, Settings2,
+  CircleCheck, CloudOff, Loader2, Minus, PackageSearch, Pause, Plus, Printer, ReceiptText, ScanBarcode, Settings2,
   ShoppingCart, Trash2, UserRound, X,
 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
+import Link from "next/link";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { useI18n } from "@/i18n/client";
@@ -229,6 +230,10 @@ export function PosScreen({ ctx }: { ctx: PosContext }) {
           <span className="hidden md:inline">{t.pos.holds}</span>
           <Badge variant="secondary">{localDigits(holds.length, lang)}</Badge>
         </Button>
+        <Link href="/app/pos/bills" className={buttonVariants({ variant: "outline" })} aria-label={t.bills.open} data-testid="bills-link">
+          <ReceiptText aria-hidden />
+          <span className="hidden md:inline">{t.bills.open}</span>
+        </Link>
         <Button type="button" variant="ghost" size="icon" onClick={() => setPrinterOpen(true)} aria-label={t.pos.printer.title}>
           <Settings2 aria-hidden />
         </Button>

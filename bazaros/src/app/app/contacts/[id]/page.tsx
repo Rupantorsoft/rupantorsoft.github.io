@@ -8,6 +8,7 @@ import { MoneyDialog } from "@/features/shared/money-dialog";
 import { EmptyRow, PageHeader, StatCard, Table, Td, Th } from "@/features/shared/page-header";
 import { formatDateTime } from "@/i18n/date";
 import { getI18n } from "@/i18n/server";
+import { localizeMemo } from "@/lib/ledger-memo";
 import { formatBDT, toBanglaDigits, toPoisha, type Poisha } from "@/lib/money";
 import { getAccounts } from "@/lib/queries";
 import { requireSection } from "@/features/workspace/guard";
@@ -86,7 +87,7 @@ export default async function ContactPage({ params }: Props) {
                 <tr key={p.id}>
                   <Td className="text-slate-400">{formatDateTime(p.occurred_at, lang)}</Td>
                   <Td>{accountName.get(p.account_id) ?? "—"}</Td>
-                  <Td className="text-slate-400">{p.memo}</Td>
+                  <Td className="text-slate-400">{localizeMemo(p.memo, t)}</Td>
                   <Td align="right" className="font-semibold text-white">{money(toPoisha(-p.amount))}</Td>
                 </tr>
               ))
@@ -173,7 +174,7 @@ export default async function ContactPage({ params }: Props) {
                         <span className="ml-2 text-sm text-slate-500">{l.reference}</span>
                       )
                     ) : null}
-                    {l.memo ? <span className="block text-xs text-slate-500">{l.memo}</span> : null}
+                    {l.memo ? <span className="block text-xs text-slate-500">{localizeMemo(l.memo, t)}</span> : null}
                   </Td>
                   <Td align="right" className="text-amber-200">{l.debit ? money(toPoisha(l.debit)) : ""}</Td>
                   <Td align="right" className="text-emerald-300">{l.credit ? money(toPoisha(l.credit)) : ""}</Td>

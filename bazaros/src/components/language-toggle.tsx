@@ -7,7 +7,8 @@ import { Button } from "@/components/ui/button";
 import { setLanguage } from "@/i18n/actions";
 import { useI18n } from "@/i18n/client";
 
-export function LanguageToggle({ className }: { className?: string }) {
+/** compact: icon only on small screens (the workspace header), label from sm up. */
+export function LanguageToggle({ className, compact = false }: { className?: string; compact?: boolean }) {
   const { lang, t } = useI18n();
   const router = useRouter();
   const [pending, startTransition] = useTransition();
@@ -30,7 +31,7 @@ export function LanguageToggle({ className }: { className?: string }) {
       }
     >
       <Languages aria-hidden />
-      {t.common.switchTo}
+      {compact ? <span className="hidden sm:inline">{t.common.switchTo}</span> : t.common.switchTo}
     </Button>
   );
 }

@@ -34,7 +34,7 @@ export default async function LandingPage() {
           <div aria-hidden className="bg-glow pointer-events-none absolute -top-40 left-1/2 h-[480px] w-[720px] -translate-x-1/2 opacity-60" />
 
           <div className="container-page relative">
-            <nav aria-label="Breadcrumb" className="mb-10 text-xs text-slate-500">
+            <nav aria-label={t.nav.breadcrumb} className="mb-10 text-xs text-slate-500">
               <ol className="flex flex-wrap items-center gap-1">
                 <li><a href={SITE_LINKS.home} className="nav-link">{t.nav.home}</a></li>
                 <li aria-hidden><ChevronRight className="size-3" /></li>

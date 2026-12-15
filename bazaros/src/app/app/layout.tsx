@@ -44,7 +44,7 @@ export default async function WorkspaceLayout({ children }: { children: React.Re
           <span className="hidden text-xs text-slate-500 md:inline">{t.app.role[workspace.role]}</span>
         </div>
         <InstallButton />
-        <LanguageToggle />
+        <LanguageToggle compact />
         <form action={signOutAction}>
           <Button type="submit" variant="ghost" size="sm" aria-label={t.common.logout}>
             <LogOut aria-hidden />
@@ -57,8 +57,9 @@ export default async function WorkspaceLayout({ children }: { children: React.Re
         <aside className="border-b border-white/5 bg-ink-900/50 p-2 md:w-64 md:border-b-0 md:border-r md:p-4">
           <SidebarNav sections={sectionsFor(workspace.businessType, workspace.role)} />
         </aside>
-        <div className="flex flex-1 flex-col">
-          <main className="flex-1 p-4 md:p-8">{children}</main>
+        {/* min-w-0: a wide table must scroll inside its own box, never widen the page */}
+        <div className="flex min-w-0 flex-1 flex-col">
+          <main className="min-w-0 flex-1 p-4 md:p-8">{children}</main>
           <footer className="px-4 pb-4 text-right md:px-8">
             <a href="https://rupantorsoft.com/saas" className="inline-flex items-center gap-1.5 rounded-full border border-white/5 px-3 py-1 text-xs text-slate-500 transition hover:border-brand-400/40 hover:text-brand-300">
               {t.app.footerBadge}

@@ -34,7 +34,7 @@ const ALIGN = { left: "text-left", right: "text-right", center: "text-center" } 
 /** Dark table in the Rupantorsoft .rf-table style. */
 export function Table({ children, className }: { children: React.ReactNode; className?: string }) {
   return (
-    <div className={cn("overflow-x-auto rounded-2xl border border-white/[0.07] bg-ink-900/60", className)}>
+    <div className={cn("relative overflow-x-auto rounded-2xl border border-white/[0.07] bg-ink-900/60", className)}>
       <table className="w-full text-sm">{children}</table>
     </div>
   );

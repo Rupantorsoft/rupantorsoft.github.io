@@ -49,7 +49,8 @@ public/sw.js, public/icons/   service worker (scope /saas/bazaros/) and PWA icon
 src/features/                 one folder per module (landing, auth, onboarding, workspace, pos, inventory,
                               invoices, contacts, expenses, cashflow, closing, audit, pwa) + shared UI
 src/features/workspace/       sections by mode + role, requireSection() guard, sidebar
-src/features/pos/             Counter POS: cart maths, Dexie outbox + sync, receipts, payment / customer dialogs
+src/features/pos/             Counter POS: cart maths, Dexie outbox + sync, receipts, payment / customer dialogs,
+                              bills list + void (/app/pos/bills)
 src/i18n/                     en/bn dictionaries, language cookie, provider
 src/lib/base-path.ts          BASE_PATH (single source; also used by next.config.ts)
 src/lib/config.ts             withBasePath(), siteUrl(), authCallbackUrl(), cookie scoping

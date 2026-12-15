@@ -48,7 +48,7 @@ export function FlowChart({ data }: { data: FlowPoint[] }) {
           </ul>
           <Button type="button" size="sm" variant="ghost" onClick={() => setAsTable((v) => !v)} aria-pressed={asTable}>
             {asTable ? <BarChart3 aria-hidden /> : <TableIcon aria-hidden />}
-            <span className="sr-only">{asTable ? "Chart" : "Table"}</span>
+            <span className="sr-only">{asTable ? t.ui.showChart : t.ui.showTable}</span>
           </Button>
         </div>
       </div>

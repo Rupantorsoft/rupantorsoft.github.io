@@ -11,6 +11,7 @@ import { Field, FormDialog } from "@/features/shared/form-dialog";
 import type { AccountOption } from "@/features/shared/money-dialog";
 import { EmptyRow, Table, Td, Th } from "@/features/shared/page-header";
 import { useI18n } from "@/i18n/client";
+import { localizeMemo } from "@/lib/ledger-memo";
 import { formatDateTime } from "@/i18n/date";
 import { formatBDT, poishaToInput, toBanglaDigits, toPoisha } from "@/lib/money";
 import { cn } from "@/lib/utils";
@@ -116,7 +117,7 @@ export function LedgerTable({ rows }: { rows: LedgerRow[] }) {
         <ExportMenu
           filename="cash-ledger"
           headers={[t.ui.date, t.cashflow.entryType, t.ui.account, t.cashflow.memo, t.ui.amount]}
-          rows={rows.map((r) => [r.occurredAt, t.labels.entryTypes[r.type], r.account, r.memo, r.amount])}
+          rows={rows.map((r) => [r.occurredAt, t.labels.entryTypes[r.type], r.account, localizeMemo(r.memo, t), r.amount])}
         />
       </div>
       <Table>
@@ -137,7 +138,7 @@ export function LedgerTable({ rows }: { rows: LedgerRow[] }) {
                 <Td className="whitespace-nowrap text-slate-400">{formatDateTime(r.occurredAt, lang)}</Td>
                 <Td>
                   <span className="text-white">{t.labels.entryTypes[r.type]}</span>
-                  {r.memo ? <span className="block text-xs text-slate-500">{r.memo}</span> : null}
+                  {r.memo ? <span className="block text-xs text-slate-500">{localizeMemo(r.memo, t)}</span> : null}
                 </Td>
                 <Td className="text-slate-300">{r.account}</Td>
                 <Td align="right" className={cn("font-semibold", r.amount >= 0 ? "text-emerald-300" : "text-rose-300")}>
