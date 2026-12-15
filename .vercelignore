@@ -1,3 +1,3 @@
-# BazarOS is a separate Next.js app (its own Vercel project, reached through a rewrite).
-# Keep its source out of the static website deployment.
-/bazaros
+# Vercel applies this file to EVERY project built from this repository, including BazarOS (Root Directory
+# bazaros/), so bazaros/ must NOT be listed here or the BazarOS build gets no files.
+# The website never serves bazaros/ as files: vercel.json redirects /bazaros/* to the app at /saas/bazaros.

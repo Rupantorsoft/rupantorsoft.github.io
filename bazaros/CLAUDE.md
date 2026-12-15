@@ -36,10 +36,15 @@ BazarOS migrations into the root `supabase/` folder, or the other way round.
   the callback is `authCallbackUrl()` = `${NEXT_PUBLIC_SITE_URL}/auth/callback`.
 - Auth cookies are named `sb-bazaros-auth` and scoped to `Path=/saas/bazaros` (`AUTH_COOKIE_OPTIONS`),
   so they never reach the other Rupantorsoft apps on the same origin.
-- Deployment (`DEPLOY.md`): BazarOS is its own Vercel project (Root Directory `bazaros`). The website's root
-  `vercel.json` rewrites `/saas/bazaros` and `/saas/bazaros/:path*` to it, as it does for Post Pilot; add that
-  rewrite only with the real production URL of the BazarOS project (never a guessed `*.vercel.app` name).
-  `bazaros/` is excluded from the static website deployment by the root `.vercelignore`.
+- Deployment (`DEPLOY.md`): BazarOS is its own Vercel project `bazaros` (Root Directory `bazaros`, production
+  `https://bazaros.vercel.app`). The website's root `vercel.json` rewrites `/saas/bazaros` and
+  `/saas/bazaros/:path*` there, as it does for Post Pilot, and redirects `/bazaros/*` to `/saas/bazaros` so the
+  source folder is never served as files. Never list `bazaros/` in the root `.vercelignore`: Vercel applies
+  that file to every project built from this repo, and the BazarOS build would get no files.
+- Production database: the shared Supabase project "Rupantorsoft Database" (also used by Post Pilot and
+  ReachFlow; nothing clashes). It has no migration history table, so apply new BazarOS migrations with the
+  SQL editor or the Management API `database/query` endpoint, NOT `supabase db push`. Its Post Pilot
+  sign-up trigger also gives every new user an empty Post Pilot workspace.
 
 ## 2. Product identity and workspace modes
 
