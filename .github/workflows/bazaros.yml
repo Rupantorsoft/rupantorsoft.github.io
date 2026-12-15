@@ -1,0 +1,39 @@
+name: BazarOS
+
+# Checks the BazarOS Next.js app and its database (migrations, seed, verification script).
+on:
+  pull_request:
+    paths: ['bazaros/**', '.github/workflows/bazaros.yml']
+  push:
+    branches: [main]
+    paths: ['bazaros/**', '.github/workflows/bazaros.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    working-directory: bazaros
+
+jobs:
+  web:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: bazaros/package-lock.json
+      - run: npm ci
+      - run: npm run check
+        env:
+          NEXT_TELEMETRY_DISABLED: 1
+
+  database:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Migrations, seed and verification on PostgreSQL 16
+        run: PG_BIN=/usr/lib/postgresql/16/bin ./supabase/tests/run_local_pg.sh

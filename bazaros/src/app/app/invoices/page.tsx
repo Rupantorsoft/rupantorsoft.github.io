@@ -1,0 +1,81 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { FilePlus2 } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { InvoicesTable, type InvoiceRow } from "@/features/invoices/invoices-table";
+import { PageHeader, StatCard } from "@/features/shared/page-header";
+import { SegmentedLinks } from "@/features/shared/segmented-links";
+import { getI18n } from "@/i18n/server";
+import { formatBDT, sumPoisha, toPoisha } from "@/lib/money";
+import { canAccount } from "@/lib/permissions";
+import { requireSection } from "@/features/workspace/guard";
+import { getSupabaseServerClient } from "@/lib/supabase/server";
+
+export async function generateMetadata(): Promise<Metadata> {
+  const { t } = await getI18n();
+  return { title: t.app.sections.invoices, robots: { index: false } };
+}
+
+const FILTERS = ["all", "unpaid", "overdue", "paid", "void"] as const;
+
+export default async function InvoicesPage({ searchParams }: { searchParams: Promise<{ status?: string }> }) {
+  const [{ t, lang }, { workspace }, params] = await Promise.all([getI18n(), requireSection("invoices"), searchParams]);
+  const filter = (FILTERS as readonly string[]).includes(params.status ?? "") ? (params.status as (typeof FILTERS)[number]) : "all";
+  const supabase = await getSupabaseServerClient();
+  const biz = workspace.businessId;
+
+  const [invoices, contacts] = await Promise.all([
+    supabase
+      .from("v_invoice_balances")
+      .select("invoice_id, invoice_no, contact_id, issue_date, due_date, total, amount_paid, balance_due, payment_status")
+      .eq("business_id", biz)
+      .order("issue_date", { ascending: false })
+      .order("invoice_no", { ascending: false })
+      .limit(2000),
+    supabase.from("contacts").select("id, name, name_bn").eq("business_id", biz).eq("contact_type", "customer"),
+  ]);
+  if (invoices.error) throw new Error(invoices.error.message);
+  const names = new Map((contacts.data ?? []).map((c) => [c.id, lang === "bn" && c.name_bn ? c.name_bn : c.name]));
+  const all: InvoiceRow[] = (invoices.data ?? []).map((i) => ({
+    id: i.invoice_id,
+    invoiceNo: i.invoice_no,
+    customer: names.get(i.contact_id) ?? "",
+    issueDate: i.issue_date,
+    dueDate: i.due_date,
+    total: i.total,
+    paid: i.amount_paid ?? 0,
+    balance: i.balance_due ?? 0,
+    status: i.payment_status ?? "unpaid",
+  }));
+  const rows = all.filter((r) =>
+    filter === "all" ? true : filter === "unpaid" ? ["unpaid", "partially_paid", "overdue"].includes(r.status) : r.status === filter,
+  );
+  const open = all.filter((r) => r.status !== "void");
+  const receivable = sumPoisha(open.map((r) => toPoisha(r.balance)));
+  const overdue = sumPoisha(open.filter((r) => r.status === "overdue").map((r) => toPoisha(r.balance)));
+  const label = { all: t.ui.all, unpaid: t.invoices.statuses.unpaid, overdue: t.invoices.statuses.overdue, paid: t.invoices.statuses.paid, void: t.invoices.statuses.void };
+
+  return (
+    <div className="mx-auto max-w-6xl">
+      <PageHeader
+        title={t.app.sections.invoices}
+        actions={
+          canAccount(workspace.role) ? (
+            <Button asChild>
+              <Link href="/app/invoices/new"><FilePlus2 aria-hidden />{t.invoices.new}</Link>
+            </Button>
+          ) : null
+        }
+      />
+      <div className="mb-6 grid gap-4 sm:grid-cols-3">
+        <StatCard label={t.contacts.totalDue} value={formatBDT(receivable, { lang })} tone={receivable > 0 ? "warn" : "good"} />
+        <StatCard label={t.invoices.statuses.overdue} value={formatBDT(overdue, { lang })} tone={overdue > 0 ? "bad" : "good"} />
+      </div>
+      <SegmentedLinks
+        label={t.ui.status}
+        items={FILTERS.map((f) => ({ href: f === "all" ? "/app/invoices" : `/app/invoices?status=${f}`, label: label[f], current: filter === f }))}
+      />
+      <InvoicesTable rows={rows} />
+    </div>
+  );
+}

@@ -1,0 +1,246 @@
+import { expect, test, type Page } from "@playwright/test";
+import { APP, chooseEnglish, login } from "./helpers";
+
+// Runs against the demo seed (Rahim General Store). Every check compares before/after, so the order of
+// tests and earlier runs don't matter.
+
+const taka = (text: string | null) => Number((text ?? "").replace(/[^0-9.-]/g, ""));
+
+async function signIn(page: Page, email = "rahim@bazaros.test") {
+  await login(page, email);
+  await expect(page).toHaveURL(/\/app\//);
+}
+
+async function balance(page: Page, type: "cash_drawer" | "bkash" | "nagad") {
+  await page.goto(`${APP}/app/cashflow`);
+  return taka(await page.getByTestId(`balance-${type}`).textContent());
+}
+
+test.describe("phase 4", () => {
+  test.beforeEach(async ({ context, baseURL }) => chooseEnglish(context, baseURL));
+
+  test("inventory: new product with variants and opening stock, then a purchase", async ({ page }) => {
+    await signIn(page);
+    await page.goto(`${APP}/app/inventory`);
+    const sku = `E2E-${Date.now().toString(36).toUpperCase()}`;
+    await page.getByRole("button", { name: "New product" }).click();
+    const dlg = page.getByTestId("add-product-dialog");
+    const product = `E2E Lungi ${sku.slice(4)}`;
+    await dlg.getByLabel("Product name (English)").fill(product);
+    await dlg.getByLabel("Name in Bangla").fill("ই২ই লুঙ্গি");
+    await dlg.getByLabel("Variant (size / colour)").fill("Small");
+    await dlg.getByLabel("SKU").fill(`${sku}-A`);
+    await dlg.getByLabel("Sale price").fill("550");
+    await dlg.getByLabel("Cost price").fill("380");
+    await dlg.getByLabel("Opening stock").fill("12");
+    await dlg.getByRole("button", { name: "Add a variant" }).click();
+    await dlg.getByLabel("Variant (size / colour)").nth(1).fill("Large");
+    await dlg.getByLabel("SKU").nth(1).fill(`${sku}-B`);
+    await dlg.getByLabel("Sale price").nth(1).fill("600");
+    await dlg.getByLabel("Opening stock").nth(1).fill("4");
+    await dlg.getByRole("button", { name: "Save" }).click();
+    await expect(dlg).toBeHidden();
+    await expect(page.getByTestId(`stock-${sku}-A`)).toHaveText(/12 pc/);
+    await expect(page.getByTestId(`stock-${sku}-B`)).toHaveText(/4 pc/);
+
+    // Purchase 5 more of A
+    await page.getByRole("button", { name: `Stock entry: ${product} · Small` }).click();
+    await page.getByLabel(/^Quantity/).fill("5");
+    await page.getByRole("button", { name: "Save" }).click();
+    await expect(page.getByTestId(`stock-${sku}-A`)).toHaveText(/17 pc/);
+
+    // Damage needs a reason (the database enforces it too)
+    await page.getByRole("button", { name: `Stock entry: ${product} · Small` }).click();
+    await page.getByLabel("Type").selectOption("damage");
+    await page.getByLabel(/^Quantity/).fill("2");
+    await page.getByLabel("Reason").fill("Torn");
+    await page.getByRole("button", { name: "Save" }).click();
+    await expect(page.getByTestId(`stock-${sku}-A`)).toHaveText(/15 pc/);
+  });
+
+  test("expenses: record, see it leave the drawer, void it", async ({ page }) => {
+    await signIn(page);
+    const before = await balance(page, "cash_drawer");
+    await page.goto(`${APP}/app/expenses`);
+    const totalBefore = taka(await page.getByTestId("expense-total").textContent());
+    await page.getByRole("button", { name: "New expense" }).click();
+    const dlg = page.getByTestId("add-expense-dialog");
+    await dlg.getByLabel("Category").selectOption({ label: "Transport" });
+    await dlg.getByLabel(/^Amount/).fill("250");
+    await dlg.getByLabel("Description").fill("E2E rickshaw fare");
+    await dlg.getByRole("button", { name: "Save" }).click();
+    await expect(dlg).toBeHidden();
+    await expect(page.getByTestId("expense-total")).toHaveText(new RegExp((totalBefore + 250).toLocaleString("en-IN")));
+    expect(await balance(page, "cash_drawer")).toBeCloseTo(before - 250, 2);
+
+    await page.goto(`${APP}/app/expenses`);
+    const row = page.getByTestId("expense-rows").locator("tr", { hasText: "E2E rickshaw fare" }).first();
+    await row.getByRole("button", { name: /Void/ }).click();
+    await page.getByLabel("Reason").fill("Entered by mistake");
+    await page.getByRole("dialog").getByRole("button", { name: "Void" }).click();
+    await expect(row).toContainText("Voided");
+    expect(await balance(page, "cash_drawer")).toBeCloseTo(before, 2);
+  });
+
+  test("invoice: create, part-pay, print A4", async ({ page }) => {
+    await page.addInitScript(() => {
+      (window as unknown as { __printed: number }).__printed = 0;
+      window.print = () => void ((window as unknown as { __printed: number }).__printed++);
+    });
+    await signIn(page);
+    await page.goto(`${APP}/app/invoices/new`);
+    await page.getByLabel("Customer").selectOption({ label: "Jamal Uddin" });
+    await page.getByLabel("Description 1").fill("Wholesale rice (50 kg sack)");
+    await page.getByLabel("Qty 1").fill("2");
+    await page.getByLabel("Unit price 1").fill("3500");
+    await page.getByRole("button", { name: "Add a line" }).click();
+    await page.getByLabel("Description 2").fill("Delivery");
+    await page.getByLabel("Unit price 2").fill("150");
+    await page.getByLabel("Discount").fill("50");
+    await expect(page.getByTestId("invoice-form-total")).toHaveText("৳7,100.00");
+    await page.getByRole("button", { name: "Create invoice" }).click();
+
+    await expect(page).toHaveURL(/\/app\/invoices\/[0-9a-f-]{36}$/);
+    await expect(page.getByTestId("invoice-status")).toHaveText("Unpaid");
+    await expect(page.getByTestId("invoice-balance")).toHaveText("৳৭,১০০.০০"); // the invoice is in the shop's language
+
+    await page.getByRole("button", { name: "Record payment" }).click();
+    const pay = page.getByTestId("invoice-payment-dialog");
+    await pay.getByLabel(/^Amount/).fill("3000");
+    await pay.getByRole("button", { name: "Record payment" }).click();
+    await expect(page.getByTestId("invoice-status")).toHaveText("Partly paid");
+    await expect(page.getByTestId("invoice-balance")).toHaveText("৳৪,১০০.০০");
+
+    await page.getByRole("button", { name: "A4" }).click();
+    await expect.poll(() => page.evaluate(() => (window as unknown as { __printed: number }).__printed)).toBe(1);
+    await expect(page.locator("#bazaros-print")).toContainText("ইনভয়েস / Invoice");
+  });
+
+  test("baki khata: collect a due, and overpaying is refused", async ({ page }) => {
+    await signIn(page);
+    await page.goto(`${APP}/app/contacts`);
+    await page.getByRole("link", { name: "Jamal Uddin" }).click();
+    const before = taka(await page.getByTestId("contact-outstanding").textContent());
+    expect(before).toBeGreaterThan(100);
+
+    await page.getByRole("button", { name: "Collect due" }).click();
+    const dlg = page.getByTestId("collect-due-dialog");
+    await dlg.getByLabel(/^Amount/).fill(String(before + 1));
+    await dlg.getByRole("button", { name: "Collect due" }).click();
+    await expect(dlg.getByRole("alert")).toContainText("more than is owed");
+
+    await dlg.getByLabel(/^Amount/).fill("100");
+    await dlg.getByRole("button", { name: "Collect due" }).click();
+    await expect(dlg).toBeHidden();
+    await expect(page.getByTestId("contact-outstanding")).toHaveText(`৳${(before - 100).toLocaleString("en-IN", { minimumFractionDigits: 2 })}`);
+    await expect(page.getByTestId("statement-rows").locator("tr").first()).toContainText("Payment received");
+  });
+
+  test("cash flow updates live when money moves elsewhere (Supabase Realtime)", async ({ browser, baseURL }) => {
+    const ctxA = await browser.newContext();
+    const ctxB = await browser.newContext();
+    await chooseEnglish(ctxA, baseURL);
+    await chooseEnglish(ctxB, baseURL);
+    const watcher = await ctxA.newPage();
+    const actor = await ctxB.newPage();
+    await signIn(watcher);
+    await signIn(actor);
+
+    await watcher.goto(`${APP}/app/cashflow`);
+    await expect(watcher.getByTestId("live-indicator")).toHaveAttribute("data-live", "true", { timeout: 15_000 });
+    const nagadBefore = taka(await watcher.getByTestId("balance-nagad").textContent());
+
+    // Someone else moves ৳75 from the drawer to Nagad.
+    await actor.goto(`${APP}/app/cashflow`);
+    await actor.getByRole("button", { name: "Transfer" }).click();
+    await actor.getByLabel("To").selectOption({ label: "Nagad" });
+    await actor.getByLabel(/^Amount/).fill("75");
+    await actor.getByRole("dialog").getByRole("button", { name: "Transfer" }).click();
+    await expect(actor.getByRole("dialog")).toBeHidden();
+
+    // No reload on the watcher's page.
+    await expect(watcher.getByTestId("balance-nagad")).toHaveText(`৳${(nagadBefore + 75).toLocaleString("en-IN", { minimumFractionDigits: 2 })}`, { timeout: 15_000 });
+    await ctxA.close();
+    await ctxB.close();
+  });
+
+  test("COD at the counter → courier receivable → settled into bKash", async ({ page }) => {
+    await signIn(page);
+    const bkashBefore = await balance(page, "bkash");
+    await page.goto(`${APP}/app/pos`);
+    await expect(page.getByTestId("product-grid")).toBeVisible({ timeout: 15_000 });
+    await page.getByTestId("pos-search").fill("TEE-COT-M");
+    await page.getByTestId("pos-search").press("Enter");
+    await page.keyboard.press("F9");
+    await page.getByTestId("cod-toggle").check();
+    await page.getByRole("radio", { name: /Outside Dhaka/ }).click();
+    await page.getByLabel("Courier").fill("Pathao");
+    await page.getByLabel("Recipient").fill("E2E Buyer");
+    await page.getByLabel("Phone").fill("01999000111");
+    await expect(page.getByTestId("pay-total")).toHaveText("৳570.00"); // 450 + 120 outside Dhaka
+    await expect(page.getByTestId("pay-amount-due")).toHaveValue("570");
+    await page.getByRole("button", { name: "Complete sale" }).click();
+    await expect(page.getByTestId("sale-status")).toHaveAttribute("data-status", "synced", { timeout: 15_000 });
+    const receipt = ((await page.getByTestId("receipt-preview").textContent()) ?? "").match(/MAIN-[A-Z2-9]{4}-\d{6}/)![0];
+
+    await page.goto(`${APP}/app/cashflow`);
+    const row = page.getByTestId("cod-rows").locator("tr", { hasText: receipt });
+    await expect(row).toContainText("৳570.00");
+    await row.getByRole("button", { name: `Dispatched: ${receipt}` }).click();
+    await page.getByRole("dialog").getByRole("button", { name: "Save" }).click();
+    await row.getByRole("button", { name: `Delivered: ${receipt}` }).click();
+    await page.getByRole("dialog").getByRole("button", { name: "Save" }).click();
+    await row.getByRole("button", { name: `Settle: ${receipt}` }).click();
+    await page.getByRole("dialog").getByLabel(/^Amount received/).fill("510");
+    await page.getByRole("dialog").getByLabel(/^Courier fee/).fill("60");
+    await page.getByRole("dialog").getByRole("button", { name: "Settle" }).click();
+    await expect(page.getByTestId("cod-rows").locator("tr", { hasText: receipt })).toHaveCount(0);
+    expect(await balance(page, "bkash")).toBeCloseTo(bkashBefore + 510, 2);
+  });
+
+  test("closing: open a shift, count the notes, close with a shortfall", async ({ page }) => {
+    await signIn(page);
+    await page.goto(`${APP}/app/closing`);
+    // A shift may still be open from an earlier run: close it first at the expected amount.
+    if (await page.getByTestId("close-shift").isVisible()) {
+      const exp = taka(await page.getByTestId("expected-cash").textContent());
+      await page.getByLabel("Amount ৳ (optional)").fill(String(exp));
+      await page.getByRole("button", { name: "Close shift" }).click();
+      await expect(page.getByTestId("close-result")).toBeVisible();
+    }
+    await page.getByRole("button", { name: "Open shift" }).click();
+    await expect(page.getByTestId("close-shift")).toBeVisible();
+    const expected = taka(await page.getByTestId("expected-cash").textContent());
+
+    // Count: everything in ৳1,000 notes + the rest loose, then take away ৳10 (a missing note)
+    const thousands = Math.floor(expected / 1000);
+    await page.getByLabel("৳1000").fill(String(thousands));
+    await page.getByLabel("Amount ৳ (optional)").fill(String(Math.round((expected - thousands * 1000 - 10) * 100) / 100));
+    await expect(page.getByTestId("live-variance")).toHaveText("Short ৳10.00");
+    await page.getByLabel(/^Note/).fill("E2E count");
+    await page.getByRole("button", { name: "Close shift" }).click();
+    await expect(page.getByTestId("close-variance")).toHaveText("Short ৳10.00");
+  });
+
+  test("a cashier is kept to the counter: no stock or expense screens (Phase 5 guards)", async ({ page }) => {
+    await signIn(page, "karim@bazaros.test");
+    await page.goto(`${APP}/app/inventory`);
+    await expect(page).toHaveURL(`${APP}/app/pos`);
+    await page.goto(`${APP}/app/expenses`);
+    await expect(page).toHaveURL(`${APP}/app/pos`);
+  });
+
+  test("exports: CSV with a BOM and Excel", async ({ page }) => {
+    await signIn(page);
+    await page.goto(`${APP}/app/inventory`);
+    const [csv] = await Promise.all([page.waitForEvent("download"), page.getByRole("button", { name: "CSV" }).click()]);
+    expect(csv.suggestedFilename()).toMatch(/^stock-\d{4}-\d{2}-\d{2}\.csv$/);
+    const text = await (await csv.createReadStream()).toArray().then((chunks) => Buffer.concat(chunks).toString("utf8"));
+    expect(text.charCodeAt(0)).toBe(0xfeff);
+    expect(text).toContain("RICE-MINI");
+    const [xlsx] = await Promise.all([page.waitForEvent("download"), page.getByRole("button", { name: "Excel" }).click()]);
+    expect(xlsx.suggestedFilename()).toMatch(/\.xlsx$/);
+    const bytes = await (await xlsx.createReadStream()).toArray().then((chunks) => Buffer.concat(chunks));
+    expect(bytes.subarray(0, 2).toString()).toBe("PK");
+  });
+});
