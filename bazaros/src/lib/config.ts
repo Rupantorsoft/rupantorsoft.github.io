@@ -56,3 +56,17 @@ export const AUTH_COOKIE_OPTIONS = {
   sameSite: "lax",
   secure: process.env.NODE_ENV === "production",
 } as const;
+
+/**
+ * Public origin for absolute redirects from Route Handlers and the proxy. Behind the rupantorsoft.com
+ * reverse proxy the request's own host can be the BazarOS deployment's internal host, so prefer
+ * NEXT_PUBLIC_SITE_URL's origin and fall back to the request origin (local dev without the variable).
+ */
+export function publicOrigin(requestOrigin: string): string {
+  return process.env.NEXT_PUBLIC_SITE_URL ? new URL(siteUrl()).origin : requestOrigin;
+}
+
+/** Absolute public URL for an in-app path (base path added): use in Route Handler redirects. */
+export function publicAppUrl(path: string, requestOrigin: string): URL {
+  return new URL(withBasePath(path), publicOrigin(requestOrigin));
+}

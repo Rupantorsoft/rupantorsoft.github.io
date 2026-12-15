@@ -255,7 +255,7 @@ begin
   perform bz_test.eq(bz_test.balance(bz_test.id('bkash_a')), 50, 'bKash +৳50 via cash_ledger');
   perform bz_test.eq(bz_test.outstanding(bz_test.id('cust_a')), 90, 'customer due (বাকি) = ৳90');
   perform bz_test.eq((select count(*) from public.sale_payments where sale_id = v_sale), 3, 'three sale_payments rows');
-  perform bz_test.eq((select count(*) from public.cash_ledger where sale_id = v_sale), 2, 'two ledger rows (due is not cash)');
+  perform bz_test.eq(bz_test.ledger_rows(v_sale), 2, 'two ledger rows (due is not cash)');
 end $$;
 
 -- =============================================================================

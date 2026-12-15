@@ -5,6 +5,8 @@ import { LanguageToggle } from "@/components/language-toggle";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { signOutAction } from "@/features/auth/actions";
+import { InstallButton } from "@/features/pwa/install-button";
+import { ServiceWorkerRegistrar } from "@/features/pwa/service-worker";
 import { switchWorkspaceAction } from "@/features/workspace/actions";
 import { sectionsFor } from "@/features/workspace/sections";
 import { SidebarNav } from "@/features/workspace/sidebar-nav";
@@ -17,6 +19,7 @@ export default async function WorkspaceLayout({ children }: { children: React.Re
 
   return (
     <div className="flex min-h-dvh flex-col">
+      <ServiceWorkerRegistrar />
       <header className="sticky top-0 z-20 flex items-center gap-3 border-b border-white/5 bg-ink-950/85 px-4 py-3 backdrop-blur-lg">
         <Link href="/app" aria-label="BazarOS">
           <BazarosMark />
@@ -40,6 +43,7 @@ export default async function WorkspaceLayout({ children }: { children: React.Re
           </Badge>
           <span className="hidden text-xs text-slate-500 md:inline">{t.app.role[workspace.role]}</span>
         </div>
+        <InstallButton />
         <LanguageToggle />
         <form action={signOutAction}>
           <Button type="submit" variant="ghost" size="sm" aria-label={t.common.logout}>
@@ -51,7 +55,7 @@ export default async function WorkspaceLayout({ children }: { children: React.Re
 
       <div className="flex flex-1 flex-col md:flex-row">
         <aside className="border-b border-white/5 bg-ink-900/50 p-2 md:w-64 md:border-b-0 md:border-r md:p-4">
-          <SidebarNav sections={sectionsFor(workspace.businessType)} />
+          <SidebarNav sections={sectionsFor(workspace.businessType, workspace.role)} />
         </aside>
         <div className="flex flex-1 flex-col">
           <main className="flex-1 p-4 md:p-8">{children}</main>

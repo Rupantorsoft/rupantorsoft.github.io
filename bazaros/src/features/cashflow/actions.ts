@@ -5,7 +5,7 @@ import { getI18n } from "@/i18n/server";
 import { formString, type ActionState } from "@/lib/action-state";
 import { parseAmountInput, toDecimalString } from "@/lib/money";
 import { rpcErrorMessage } from "@/lib/rpc-error";
-import { requireWorkspace } from "@/lib/session";
+import { requireSection } from "@/features/workspace/guard";
 import { getSupabaseServerClient } from "@/lib/supabase/server";
 import type { Database } from "@/lib/database.types";
 
@@ -14,7 +14,7 @@ const MANUAL: EntryType[] = ["opening_balance", "owner_capital", "owner_drawing"
 const COD_STATUSES = ["pending", "dispatched", "delivered", "returned"] as const;
 
 export async function transferAction(_prev: ActionState, form: FormData): Promise<ActionState> {
-  const [{ t }, { workspace }] = await Promise.all([getI18n(), requireWorkspace()]);
+  const [{ t }, { workspace }] = await Promise.all([getI18n(), requireSection("cashflow")]);
   const amount = parseAmountInput(formString(form, "amount"));
   if (amount === null || amount <= 0) return { error: rpcErrorMessage(t, { message: "invalid_input: amount" }) };
   const supabase = await getSupabaseServerClient();
@@ -33,7 +33,7 @@ export async function transferAction(_prev: ActionState, form: FormData): Promis
 
 /** Opening balance / owner capital (money in) and owner drawing (money out); always audited by the RPC. */
 export async function manualEntryAction(_prev: ActionState, form: FormData): Promise<ActionState> {
-  const [{ t }, { workspace }] = await Promise.all([getI18n(), requireWorkspace()]);
+  const [{ t }, { workspace }] = await Promise.all([getI18n(), requireSection("cashflow")]);
   const type = formString(form, "entry_type") as EntryType;
   const raw = formString(form, "amount");
   const negative = raw.startsWith("-");
@@ -56,7 +56,7 @@ export async function manualEntryAction(_prev: ActionState, form: FormData): Pro
 
 /** Delivery progress (dispatched / delivered / returned): a plain update allowed by RLS for members. */
 export async function codStatusAction(_prev: ActionState, form: FormData): Promise<ActionState> {
-  const [{ t }, { workspace }] = await Promise.all([getI18n(), requireWorkspace()]);
+  const [{ t }, { workspace }] = await Promise.all([getI18n(), requireSection("cashflow")]);
   const status = formString(form, "status") as (typeof COD_STATUSES)[number];
   if (!COD_STATUSES.includes(status)) return { error: rpcErrorMessage(t, { message: "invalid_input: status" }) };
   const now = new Date().toISOString();
@@ -78,7 +78,7 @@ export async function codStatusAction(_prev: ActionState, form: FormData): Promi
 }
 
 export async function settleCodAction(_prev: ActionState, form: FormData): Promise<ActionState> {
-  const [{ t }] = await Promise.all([getI18n(), requireWorkspace()]);
+  const [{ t }] = await Promise.all([getI18n(), requireSection("cashflow")]);
   const received = parseAmountInput(formString(form, "amount"));
   const fee = parseAmountInput(formString(form, "fee") || "0");
   if (received === null || fee === null) return { error: rpcErrorMessage(t, { message: "invalid_input: amount" }) };

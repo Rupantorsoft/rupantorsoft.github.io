@@ -5,7 +5,7 @@ import { getI18n } from "@/i18n/server";
 import { formString, type ActionState } from "@/lib/action-state";
 import { parseAmountInput, toDecimalString } from "@/lib/money";
 import { rpcErrorMessage } from "@/lib/rpc-error";
-import { requireWorkspace } from "@/lib/session";
+import { requireSection } from "@/features/workspace/guard";
 import { getSupabaseServerClient } from "@/lib/supabase/server";
 
 function cleanPhone(raw: string): string {
@@ -13,7 +13,7 @@ function cleanPhone(raw: string): string {
 }
 
 export async function createContactAction(_prev: ActionState, form: FormData): Promise<ActionState> {
-  const [{ t }, { workspace }] = await Promise.all([getI18n(), requireWorkspace()]);
+  const [{ t }, { workspace }] = await Promise.all([getI18n(), requireSection("contacts")]);
   const phone = cleanPhone(formString(form, "phone"));
   if (phone && !/^\+?[0-9]{6,15}$/.test(phone)) return { error: t.onboarding.errors.phone };
   const limitText = formString(form, "credit_limit");
@@ -45,7 +45,7 @@ export async function createContactAction(_prev: ActionState, form: FormData): P
 
 /** বাকি আদায়: collect_customer_due (optionally against one invoice). Rejects overpayment in the database. */
 export async function collectDueAction(_prev: ActionState, form: FormData): Promise<ActionState> {
-  const [{ t }, { workspace }] = await Promise.all([getI18n(), requireWorkspace()]);
+  const [{ t }, { workspace }] = await Promise.all([getI18n(), requireSection("contacts")]);
   const amount = parseAmountInput(formString(form, "amount"));
   if (amount === null || amount <= 0) return { error: rpcErrorMessage(t, { message: "invalid_input: amount" }) };
   const supabase = await getSupabaseServerClient();
@@ -65,7 +65,7 @@ export async function collectDueAction(_prev: ActionState, form: FormData): Prom
 }
 
 export async function supplierPaymentAction(_prev: ActionState, form: FormData): Promise<ActionState> {
-  const [{ t }, { workspace }] = await Promise.all([getI18n(), requireWorkspace()]);
+  const [{ t }, { workspace }] = await Promise.all([getI18n(), requireSection("contacts")]);
   const amount = parseAmountInput(formString(form, "amount"));
   if (amount === null || amount <= 0) return { error: rpcErrorMessage(t, { message: "invalid_input: amount" }) };
   const supabase = await getSupabaseServerClient();

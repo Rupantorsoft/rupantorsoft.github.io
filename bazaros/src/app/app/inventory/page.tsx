@@ -1,12 +1,11 @@
 import type { Metadata } from "next";
-import { redirect } from "next/navigation";
 import { InventoryView, type StockRow } from "@/features/inventory/inventory-view";
 import { PageHeader, StatCard } from "@/features/shared/page-header";
 import { localDigits } from "@/i18n/format";
 import { getI18n } from "@/i18n/server";
 import { formatBDT, lineTotal, sumPoisha, toMilli, toPoisha } from "@/lib/money";
 import { canManage } from "@/lib/permissions";
-import { requireWorkspace } from "@/lib/session";
+import { requireSection } from "@/features/workspace/guard";
 import { getSupabaseServerClient } from "@/lib/supabase/server";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -15,8 +14,7 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function InventoryPage() {
-  const [{ t, lang }, { workspace }] = await Promise.all([getI18n(), requireWorkspace()]);
-  if (workspace.businessType !== "retail") redirect("/app");
+  const [{ t, lang }, { workspace }] = await Promise.all([getI18n(), requireSection("inventory")]);
   const supabase = await getSupabaseServerClient();
   const biz = workspace.businessId;
 

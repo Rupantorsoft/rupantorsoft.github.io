@@ -19,7 +19,7 @@ export async function generateMetadata(): Promise<Metadata> {
     alternates: { canonical: "/saas/bazaros" },
     icons: {
       icon: [{ url: withBasePath("/brand/favicon-32.png"), sizes: "32x32", type: "image/png" }],
-      apple: withBasePath("/brand/apple-touch-icon.png"),
+      apple: withBasePath("/icons/apple-touch-icon.png"),
     },
     openGraph: {
       siteName: "Rupantorsoft",

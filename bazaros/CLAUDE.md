@@ -17,7 +17,7 @@ BazarOS migrations into the root `supabase/` folder, or the other way round.
 | Next.js `basePath` | `/saas/bazaros`, defined once in `src/lib/base-path.ts` and imported by `next.config.ts` |
 | Landing | `/saas/bazaros` |
 | Auth | `/saas/bazaros/login`, `/saas/bazaros/signup`, `/saas/bazaros/auth/callback` |
-| Workspace | `/saas/bazaros/app/{pos,inventory,invoices,contacts,expenses,cashflow,closing,settings}` |
+| Workspace | `/saas/bazaros/app/{pos,inventory,invoices,contacts,expenses,cashflow,closing,audit,settings}`, `/app/settings/billing` |
 | API | `/saas/bazaros/api/...` (Route Handlers; webhooks under `/saas/bazaros/api/webhooks/...`) |
 | PWA | `manifest.webmanifest`: `start_url: /saas/bazaros/app/pos`, `scope: /saas/bazaros/` |
 
@@ -26,16 +26,20 @@ BazarOS migrations into the root `supabase/` folder, or the other way round.
   `withBasePath()` from `src/lib/config.ts` for those, and never hand-write a root `/...` URL for them.
 - Never pass `withBasePath()` output to `<Link>` or the router (that would double the prefix).
 - `redirect()` from `next/navigation` adds `basePath` in Server Components and Server Actions, but NOT inside
-  Route Handlers (`route.ts`). There, return `NextResponse.redirect(new URL(withBasePath(path), origin))`.
+  Route Handlers (`route.ts`). There, return `NextResponse.redirect(publicAppUrl(path, request.nextUrl.origin))`.
+- Absolute redirects (Route Handlers, `src/proxy.ts`) use `publicAppUrl()`/`publicOrigin()`: behind the
+  rupantorsoft.com rewrite the request's own host can be the deployment's `*.vercel.app` host, so the public
+  origin comes from `NEXT_PUBLIC_SITE_URL`. `next.config.ts` trusts Server Actions from that host only.
 - `request.nextUrl.pathname` (proxy, Route Handlers) and `usePathname()` exclude the base path.
 - Post-login `?next=` targets always go through `safeNext()` (no open redirects).
 - Supabase Auth redirects come from `NEXT_PUBLIC_SITE_URL` (must end with `/saas/bazaros`);
   the callback is `authCallbackUrl()` = `${NEXT_PUBLIC_SITE_URL}/auth/callback`.
 - Auth cookies are named `sb-bazaros-auth` and scoped to `Path=/saas/bazaros` (`AUTH_COOKIE_OPTIONS`),
   so they never reach the other Rupantorsoft apps on the same origin.
-- Deployment: BazarOS is its own Vercel project (Root Directory `bazaros`). The website's root
-  `vercel.json` rewrites `/saas/bazaros` and `/saas/bazaros/:path*` to it, as it already does for Post Pilot
-  (Phase 5). `bazaros/` is excluded from the static website deployment by the root `.vercelignore`.
+- Deployment (`DEPLOY.md`): BazarOS is its own Vercel project (Root Directory `bazaros`). The website's root
+  `vercel.json` rewrites `/saas/bazaros` and `/saas/bazaros/:path*` to it, as it does for Post Pilot; add that
+  rewrite only with the real production URL of the BazarOS project (never a guessed `*.vercel.app` name).
+  `bazaros/` is excluded from the static website deployment by the root `.vercelignore`.
 
 ## 2. Product identity and workspace modes
 
@@ -136,8 +140,7 @@ BazarOS migrations into the root `supabase/` folder, or the other way round.
 - The catalog, customers and this branch's stock are downloaded into Dexie (on open, every 5 min, and on
   demand). Shown stock = downloaded stock − this device's unsynced sales.
 - The POS renders client-side only (`pos-loader.tsx`, `ssr: false`): Dexie needs IndexedDB.
-- Until the Phase 5 service worker exists, the POS keeps working when the connection drops mid-shift, but the
-  page must be opened while online.
+- The service worker (§4c) keeps the POS page and its assets, so the installed POS also STARTS offline.
 - **Receipts** (`receipt.tsx`) are HTML in a `#bazaros-print` portal, the only thing visible under
   `@media print`; width 58mm or 80mm per device (`usePrinterSettings`); printed in the shop's receipt language
   (`businesses.default_locale`), not the cashier's UI language. Black on white only.
@@ -165,6 +168,38 @@ BazarOS migrations into the root `supabase/` folder, or the other way round.
   (`src/lib/export.ts`). Export money as numbers so spreadsheets can sum it.
 - Charts: Recharts, colours validated with the dataviz palette validator against the dark panel surface
   (money in `#0b8fb4`, money out `#8b5cf6`); always a legend for 2+ series, a hover tooltip and a table view.
+
+## 4c. Roles, audit, billing, PWA (Phase 5)
+
+- **Role guards.** `src/features/workspace/sections.ts` maps each section to workspace modes AND member roles.
+  Every page and Server Action under `/app/<section>` starts with `requireSection("<section>")`
+  (`src/features/workspace/guard.ts`), which redirects to `/app` when the mode or role doesn't allow it.
+  The sidebar shows `sectionsFor(mode, role)`; `/app` lands on `homeSection(mode, role)`.
+  Cashiers get the counter only: POS, contacts (due collection), closing, settings.
+  The database matches this: since migration 007, cashiers can't read `expenses` or `cash_ledger` rows outside
+  the cash drawer. Product cost prices are still readable by every member through the API (the POS catalog);
+  hiding them needs a column-level redesign, which is not done.
+- **Audit log** (`/app/audit`, owner/manager/accountant): read-only view of `audit_logs` with group filters,
+  paging and export. Labels and one-line details come from `src/features/audit/describe.ts`. A new
+  `app_private.audit(...)` action needs a label in `audit.actions.<group>.<name>` (both dictionaries).
+- **Subscription billing** (`/app/settings/billing`, owner only):
+  - Prices: `app_private.billing_plans` (read through `get_billing_plans()`) is what is charged;
+    `src/features/landing/pricing.ts` is what the landing page shows. `pricing.test.ts` keeps them equal.
+  - Flow: `POST /api/billing/checkout` (same-origin form) → `start_subscription_payment()` as the owner (the
+    database prices it) → gateway session → 303 to bKash / SSLCommerz → back to
+    `/api/webhooks/bkash/callback` or `/api/webhooks/sslcommerz/{ipn,return}` → `src/lib/billing/settle.ts`.
+  - Trust: nothing a browser or callback sends is believed. bKash is EXECUTEd/QUERYd server-side;
+    SSLCommerz VALID is re-checked with the validation API, and failures need a valid `verify_sign`. Only
+    then does the service-role client (`src/lib/supabase/admin.ts`, server-only) call
+    `complete_subscription_payment()` / `fail_subscription_payment()`, which are idempotent, re-check amount
+    and currency, never downgrade a paid payment, and write the audit log.
+  - The service-role key is used ONLY in `src/lib/billing/` and the `/api/billing` + `/api/webhooks` routes.
+  - e2e billing tests run against `e2e/mock-gateway.mjs` (see `playwright.config.ts` for the test-only env).
+- **PWA.** `public/sw.js` (scope `/saas/bazaros/`): cache-first for `/_next/static`, network-first for pages,
+  keeps only the POS page (+ `/offline`), never caches `/api` or `/auth`. The login page posts `clear-pages`
+  so a signed-out counter PC can't reopen the last user's POS offline. Registered in production builds only
+  (`ServiceWorkerRegistrar` in the workspace layout). Bump `VERSION` in `sw.js` when its caching rules change.
+  Icons: `public/icons/` (generated from `bazaros.svg`, the same mark as `BazarosMark`).
 
 ## 5. Engineering standards
 
@@ -198,13 +233,14 @@ BazarOS migrations into the root `supabase/` folder, or the other way round.
 ```bash
 npm install
 npm run db:start      # local Supabase (API :55321, DB :55322, Studio :55323); applies migrations + seed
-npm run db:reset      # re-apply migrations 001–003 and seed 004
-npm run db:verify     # every supabase/tests/verify_*.sql (RLS, ledger, POS, Phase 4 RPCs) - rolls back
+npm run db:reset      # re-apply migrations 001–007 and seed 004
+npm run db:verify     # every supabase/tests/verify_*.sql (RLS, ledger, POS, Phase 4–5 RPCs) - rolls back
 npm run db:lint       # Supabase database linter
 npm run db:types      # regenerate src/lib/database.types.ts
 npm run dev           # http://localhost:3000/saas/bazaros
 npm run check         # typecheck + lint + unit tests + build
-npm run e2e           # Playwright end-to-end tests (needs db:start and a running server on :3000)
+npm run e2e           # Playwright end-to-end tests (needs db:start and a running server on :3000; billing
+                      # tests need the mock-gateway env from playwright.config.ts)
 npm run db:test-local # migrations + seed + verification on a throwaway Postgres 15+, no Docker
 ```
 

@@ -10,7 +10,7 @@ import { formatDateTime } from "@/i18n/date";
 import { getI18n } from "@/i18n/server";
 import { formatBDT, toBanglaDigits, toPoisha, type Poisha } from "@/lib/money";
 import { getAccounts } from "@/lib/queries";
-import { requireWorkspace } from "@/lib/session";
+import { requireSection } from "@/features/workspace/guard";
 import { getSupabaseServerClient } from "@/lib/supabase/server";
 import { cn } from "@/lib/utils";
 
@@ -22,7 +22,7 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function ContactPage({ params }: Props) {
-  const [{ id }, { t, lang }, { workspace }] = await Promise.all([params, getI18n(), requireWorkspace()]);
+  const [{ id }, { t, lang }, { workspace }] = await Promise.all([params, getI18n(), requireSection("contacts")]);
   const supabase = await getSupabaseServerClient();
   const { data: contact } = await supabase
     .from("contacts")

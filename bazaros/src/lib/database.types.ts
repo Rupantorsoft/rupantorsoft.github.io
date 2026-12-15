@@ -763,6 +763,26 @@ isOneToOne: false
       referencedColumns: ["variant_id","business_id"]
     }
                   ]
+                },"subscription_payments": {
+                  Row: {
+                    "amount": number,"business_id": string,"created_at": string,"currency": string,"failure_reason": string | null,"id": string,"initiated_by": string | null,"paid_at": string | null,"period": Database["public"]['Enums']["billing_period"],"period_end": string | null,"period_start": string | null,"plan": Database["public"]['Enums']["subscription_plan"],"provider": Database["public"]['Enums']["billing_provider"],"provider_payload": Json | null,"provider_payment_id": string | null,"provider_trx_id": string | null,"status": Database["public"]['Enums']["subscription_payment_status"],"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "amount": number,"business_id": string,"created_at"?: string,"currency"?: string,"failure_reason"?: string | null,"id"?: string,"initiated_by"?: string | null,"paid_at"?: string | null,"period": Database["public"]['Enums']["billing_period"],"period_end"?: string | null,"period_start"?: string | null,"plan": Database["public"]['Enums']["subscription_plan"],"provider": Database["public"]['Enums']["billing_provider"],"provider_payload"?: Json | null,"provider_payment_id"?: string | null,"provider_trx_id"?: string | null,"status"?: Database["public"]['Enums']["subscription_payment_status"],"updated_at"?: string
+                  }
+                  Update: {
+                    "amount"?: number,"business_id"?: string,"created_at"?: string,"currency"?: string,"failure_reason"?: string | null,"id"?: string,"initiated_by"?: string | null,"paid_at"?: string | null,"period"?: Database["public"]['Enums']["billing_period"],"period_end"?: string | null,"period_start"?: string | null,"plan"?: Database["public"]['Enums']["subscription_plan"],"provider"?: Database["public"]['Enums']["billing_provider"],"provider_payload"?: Json | null,"provider_payment_id"?: string | null,"provider_trx_id"?: string | null,"status"?: Database["public"]['Enums']["subscription_payment_status"],"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "subscription_payments_business_id_fkey"
+      columns: ["business_id"]
+isOneToOne: false
+      referencedRelation: "businesses"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"subscriptions": {
                   Row: {
                     "amount": number,"business_id": string,"canceled_at": string | null,"created_at": string,"current_period_end": string | null,"current_period_start": string | null,"id": string,"plan": Database["public"]['Enums']["subscription_plan"],"provider": Database["public"]['Enums']["billing_provider"] | null,"provider_customer_ref": string | null,"provider_payment_ref": string | null,"status": Database["public"]['Enums']["subscription_status"],"trial_ends_at": string | null,"updated_at": string
@@ -983,11 +1003,17 @@ isOneToOne: false
                 }
           }
           Functions: {
-            "close_register_session":
+            "attach_subscription_payment_ref":
+{ Args: { "p_payment_id": string,"p_provider_payment_id": string }; Returns: undefined
+                           },
+"close_register_session":
 { Args: { "p_counted_cash": number,"p_note"?: string,"p_register_session_id": string }; Returns: Json
                            },
 "collect_customer_due":
 { Args: { "p_account_id": string,"p_amount": number,"p_business_id": string,"p_client_ref"?: string,"p_collected_at"?: string,"p_contact_id": string,"p_invoice_id"?: string,"p_memo"?: string,"p_sale_id"?: string }; Returns: Json
+                           },
+"complete_subscription_payment":
+{ Args: { "p_amount": number,"p_currency"?: string,"p_payload"?: Json,"p_payment_id": string,"p_provider_trx_id": string }; Returns: Json
                            },
 "create_business_workspace":
 { Args: { "p_business_type": Database["public"]['Enums']["business_type"],"p_default_locale"?: string,"p_name": string,"p_name_bn"?: string,"p_phone"?: string }; Returns: Json
@@ -1000,6 +1026,14 @@ isOneToOne: false
                            },
 "create_product":
 { Args: { "p_business_id": string,"p_category_id"?: string,"p_client_ref"?: string,"p_description"?: string,"p_name": string,"p_name_bn"?: string,"p_track_stock"?: boolean,"p_unit"?: string,"p_variants": Json }; Returns: Json
+                           },
+"fail_subscription_payment":
+{ Args: { "p_canceled"?: boolean,"p_payload"?: Json,"p_payment_id": string,"p_reason": string }; Returns: Json
+                           },
+"get_billing_plans":
+{ Args: Record<PropertyKey, never>; Returns: {
+              "monthly_price": number,"plan": Database["public"]['Enums']["subscription_plan"],"yearly_price": number
+            }[]
                            },
 "has_business_role":
 { Args: { "p_business_id": string,"p_roles": (Database["public"]['Enums']["member_role"])[] }; Returns: boolean
@@ -1031,6 +1065,9 @@ isOneToOne: false
 "settle_cod_shipment":
 { Args: { "p_account_id": string,"p_amount_received": number,"p_cod_shipment_id": string,"p_courier_fee"?: number,"p_settled_at"?: string }; Returns: Json
                            },
+"start_subscription_payment":
+{ Args: { "p_business_id": string,"p_period": Database["public"]['Enums']["billing_period"],"p_plan": Database["public"]['Enums']["subscription_plan"],"p_provider": Database["public"]['Enums']["billing_provider"] }; Returns: Json
+                           },
 "transfer_between_accounts":
 { Args: { "p_amount": number,"p_business_id": string,"p_client_ref"?: string,"p_from_account_id": string,"p_memo"?: string,"p_occurred_at"?: string,"p_to_account_id": string }; Returns: Json
                            },
@@ -1045,7 +1082,7 @@ isOneToOne: false
                            }
           }
           Enums: {
-            "account_type": "cash_drawer"|"bkash"|"nagad"|"bank","billing_provider": "bkash"|"sslcommerz"|"manual","business_type": "retail"|"service","cod_status": "pending"|"dispatched"|"delivered"|"returned"|"settled","contact_type": "customer"|"supplier","delivery_zone": "inside_dhaka"|"outside_dhaka","expense_status": "recorded"|"voided","invoice_status": "draft"|"issued"|"void","ledger_entry_type": "opening_balance"|"sale"|"sale_void"|"due_collection"|"expense"|"supplier_payment"|"transfer_out"|"transfer_in"|"cod_settlement"|"register_variance"|"owner_capital"|"owner_drawing"|"adjustment"|"expense_void","member_role": "owner"|"manager"|"cashier"|"accountant","payment_method": "cash"|"bkash"|"nagad"|"bank"|"due","register_status": "open"|"closed","sale_status": "completed"|"voided","stock_movement_type": "opening"|"purchase"|"sale"|"sale_return"|"sale_void"|"purchase_return"|"damage"|"adjustment"|"invoice_sale","subscription_plan": "free"|"starter"|"growth"|"pro","subscription_status": "trialing"|"active"|"past_due"|"canceled"|"expired"
+            "account_type": "cash_drawer"|"bkash"|"nagad"|"bank","billing_period": "monthly"|"yearly","billing_provider": "bkash"|"sslcommerz"|"manual","business_type": "retail"|"service","cod_status": "pending"|"dispatched"|"delivered"|"returned"|"settled","contact_type": "customer"|"supplier","delivery_zone": "inside_dhaka"|"outside_dhaka","expense_status": "recorded"|"voided","invoice_status": "draft"|"issued"|"void","ledger_entry_type": "opening_balance"|"sale"|"sale_void"|"due_collection"|"expense"|"supplier_payment"|"transfer_out"|"transfer_in"|"cod_settlement"|"register_variance"|"owner_capital"|"owner_drawing"|"adjustment"|"expense_void","member_role": "owner"|"manager"|"cashier"|"accountant","payment_method": "cash"|"bkash"|"nagad"|"bank"|"due","register_status": "open"|"closed","sale_status": "completed"|"voided","stock_movement_type": "opening"|"purchase"|"sale"|"sale_return"|"sale_void"|"purchase_return"|"damage"|"adjustment"|"invoice_sale","subscription_payment_status": "pending"|"paid"|"failed"|"canceled","subscription_plan": "free"|"starter"|"growth"|"pro","subscription_status": "trialing"|"active"|"past_due"|"canceled"|"expired"
           }
           CompositeTypes: {
             [_ in never]: never
@@ -1161,7 +1198,7 @@ export type CompositeTypes<
 export const Constants = {
   "public": {
           Enums: {
-            "account_type": ["cash_drawer", "bkash", "nagad", "bank"],"billing_provider": ["bkash", "sslcommerz", "manual"],"business_type": ["retail", "service"],"cod_status": ["pending", "dispatched", "delivered", "returned", "settled"],"contact_type": ["customer", "supplier"],"delivery_zone": ["inside_dhaka", "outside_dhaka"],"expense_status": ["recorded", "voided"],"invoice_status": ["draft", "issued", "void"],"ledger_entry_type": ["opening_balance", "sale", "sale_void", "due_collection", "expense", "supplier_payment", "transfer_out", "transfer_in", "cod_settlement", "register_variance", "owner_capital", "owner_drawing", "adjustment", "expense_void"],"member_role": ["owner", "manager", "cashier", "accountant"],"payment_method": ["cash", "bkash", "nagad", "bank", "due"],"register_status": ["open", "closed"],"sale_status": ["completed", "voided"],"stock_movement_type": ["opening", "purchase", "sale", "sale_return", "sale_void", "purchase_return", "damage", "adjustment", "invoice_sale"],"subscription_plan": ["free", "starter", "growth", "pro"],"subscription_status": ["trialing", "active", "past_due", "canceled", "expired"]
+            "account_type": ["cash_drawer", "bkash", "nagad", "bank"],"billing_period": ["monthly", "yearly"],"billing_provider": ["bkash", "sslcommerz", "manual"],"business_type": ["retail", "service"],"cod_status": ["pending", "dispatched", "delivered", "returned", "settled"],"contact_type": ["customer", "supplier"],"delivery_zone": ["inside_dhaka", "outside_dhaka"],"expense_status": ["recorded", "voided"],"invoice_status": ["draft", "issued", "void"],"ledger_entry_type": ["opening_balance", "sale", "sale_void", "due_collection", "expense", "supplier_payment", "transfer_out", "transfer_in", "cod_settlement", "register_variance", "owner_capital", "owner_drawing", "adjustment", "expense_void"],"member_role": ["owner", "manager", "cashier", "accountant"],"payment_method": ["cash", "bkash", "nagad", "bank", "due"],"register_status": ["open", "closed"],"sale_status": ["completed", "voided"],"stock_movement_type": ["opening", "purchase", "sale", "sale_return", "sale_void", "purchase_return", "damage", "adjustment", "invoice_sale"],"subscription_payment_status": ["pending", "paid", "failed", "canceled"],"subscription_plan": ["free", "starter", "growth", "pro"],"subscription_status": ["trialing", "active", "past_due", "canceled", "expired"]
           }
         }
 } as const

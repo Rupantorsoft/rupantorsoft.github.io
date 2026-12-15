@@ -6,7 +6,7 @@ import { getI18n } from "@/i18n/server";
 import { formString, type ActionState } from "@/lib/action-state";
 import { milliToDecimalString, parseAmountInput, parseQtyInput, toDecimalString } from "@/lib/money";
 import { rpcErrorMessage } from "@/lib/rpc-error";
-import { requireWorkspace } from "@/lib/session";
+import { requireSection } from "@/features/workspace/guard";
 import { getSupabaseServerClient } from "@/lib/supabase/server";
 import type { Json } from "@/lib/database.types";
 
@@ -18,7 +18,7 @@ interface LineInput {
 }
 
 export async function createInvoiceAction(_prev: ActionState, form: FormData): Promise<ActionState> {
-  const [{ t }, { workspace }] = await Promise.all([getI18n(), requireWorkspace()]);
+  const [{ t }, { workspace }] = await Promise.all([getI18n(), requireSection("invoices")]);
   let lines: LineInput[];
   try {
     lines = JSON.parse(formString(form, "lines")) as LineInput[];
@@ -63,7 +63,7 @@ export async function createInvoiceAction(_prev: ActionState, form: FormData): P
 }
 
 export async function voidInvoiceAction(_prev: ActionState, form: FormData): Promise<ActionState> {
-  const [{ t }] = await Promise.all([getI18n(), requireWorkspace()]);
+  const [{ t }] = await Promise.all([getI18n(), requireSection("invoices")]);
   const supabase = await getSupabaseServerClient();
   const { error } = await supabase.rpc("void_invoice", { p_invoice_id: formString(form, "invoice_id"), p_reason: formString(form, "reason") });
   if (error) return { error: rpcErrorMessage(t, error) };

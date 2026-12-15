@@ -1,10 +1,9 @@
 import type { Metadata } from "next";
-import { redirect } from "next/navigation";
 import { PosLoader } from "@/features/pos/pos-loader";
 import type { PosAccount, PosContext } from "@/features/pos/types";
 import { getI18n } from "@/i18n/server";
 import { toPoisha } from "@/lib/money";
-import { requireWorkspace } from "@/lib/session";
+import { requireSection } from "@/features/workspace/guard";
 import { getSupabaseServerClient } from "@/lib/supabase/server";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -14,8 +13,7 @@ export async function generateMetadata(): Promise<Metadata> {
 
 /** Counter POS (retail only). Loads the shop's settings once; the catalog itself syncs on the device. */
 export default async function PosPage() {
-  const { user, workspace } = await requireWorkspace();
-  if (workspace.businessType !== "retail") redirect("/app");
+  const { user, workspace } = await requireSection("pos");
 
   const supabase = await getSupabaseServerClient();
   const [business, branch, accounts, member] = await Promise.all([

@@ -8,7 +8,7 @@ import { SegmentedLinks } from "@/features/shared/segmented-links";
 import { getI18n } from "@/i18n/server";
 import { formatBDT, sumPoisha, toPoisha } from "@/lib/money";
 import { canAccount } from "@/lib/permissions";
-import { requireWorkspace } from "@/lib/session";
+import { requireSection } from "@/features/workspace/guard";
 import { getSupabaseServerClient } from "@/lib/supabase/server";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -19,7 +19,7 @@ export async function generateMetadata(): Promise<Metadata> {
 const FILTERS = ["all", "unpaid", "overdue", "paid", "void"] as const;
 
 export default async function InvoicesPage({ searchParams }: { searchParams: Promise<{ status?: string }> }) {
-  const [{ t, lang }, { workspace }, params] = await Promise.all([getI18n(), requireWorkspace(), searchParams]);
+  const [{ t, lang }, { workspace }, params] = await Promise.all([getI18n(), requireSection("invoices"), searchParams]);
   const filter = (FILTERS as readonly string[]).includes(params.status ?? "") ? (params.status as (typeof FILTERS)[number]) : "all";
   const supabase = await getSupabaseServerClient();
   const biz = workspace.businessId;

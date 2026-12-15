@@ -5,11 +5,11 @@ import { getI18n } from "@/i18n/server";
 import { formString, type ActionState } from "@/lib/action-state";
 import { parseAmountInput, toDecimalString } from "@/lib/money";
 import { rpcErrorMessage } from "@/lib/rpc-error";
-import { requireWorkspace } from "@/lib/session";
+import { requireSection } from "@/features/workspace/guard";
 import { getSupabaseServerClient } from "@/lib/supabase/server";
 
 export async function recordExpenseAction(_prev: ActionState, form: FormData): Promise<ActionState> {
-  const [{ t }, { workspace }] = await Promise.all([getI18n(), requireWorkspace()]);
+  const [{ t }, { workspace }] = await Promise.all([getI18n(), requireSection("expenses")]);
   const amount = parseAmountInput(formString(form, "amount"));
   if (amount === null || amount <= 0) return { error: rpcErrorMessage(t, { message: "invalid_input: amount" }) };
   const supabase = await getSupabaseServerClient();
@@ -42,7 +42,7 @@ export async function recordExpenseAction(_prev: ActionState, form: FormData): P
 }
 
 export async function voidExpenseAction(_prev: ActionState, form: FormData): Promise<ActionState> {
-  const [{ t }] = await Promise.all([getI18n(), requireWorkspace()]);
+  const [{ t }] = await Promise.all([getI18n(), requireSection("expenses")]);
   const supabase = await getSupabaseServerClient();
   const { error } = await supabase.rpc("void_expense", { p_expense_id: formString(form, "expense_id"), p_reason: formString(form, "reason") });
   if (error) return { error: rpcErrorMessage(t, error) };

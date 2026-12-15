@@ -5,7 +5,7 @@ export function SegmentedLinks({ items, label }: { items: { href: string; label:
   return (
     <nav aria-label={label} className="auth-seg mb-6 w-fit grid-flow-col auto-cols-fr grid-cols-none">
       {items.map((i) => (
-        <Link key={i.href} href={i.href} className="auth-seg-item px-5" aria-current={i.current ? "page" : undefined} data-testid={i.testId}>
+        <Link key={i.href} href={i.href} className="auth-seg-item whitespace-nowrap px-5" aria-current={i.current ? "page" : undefined} data-testid={i.testId}>
           {i.label}
         </Link>
       ))}

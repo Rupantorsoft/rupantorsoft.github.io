@@ -1,6 +1,6 @@
 import type { EmailOtpType } from "@supabase/supabase-js";
 import { NextResponse, type NextRequest } from "next/server";
-import { withBasePath } from "@/lib/config";
+import { publicAppUrl } from "@/lib/config";
 import { safeNext } from "@/lib/safe-next";
 import { getSupabaseServerClient } from "@/lib/supabase/server";
 
@@ -12,7 +12,7 @@ const OTP_TYPES: readonly EmailOtpType[] = ["signup", "invite", "magiclink", "re
  * (Path=/saas/bazaros), then continues to a sanitised ?next= inside the app.
  *
  * NOTE: next/navigation redirect() does NOT add basePath inside a Route Handler, so the target URL
- * is built with withBasePath() here.
+ * is built with publicAppUrl() (base path + the public rupantorsoft.com origin) here.
  */
 export async function GET(request: NextRequest) {
   const params = request.nextUrl.searchParams;
@@ -29,6 +29,6 @@ export async function GET(request: NextRequest) {
     ok = !(await supabase.auth.verifyOtp({ type, token_hash: tokenHash })).error;
   }
 
-  const target = new URL(withBasePath(ok ? next : "/login?error=callback"), request.nextUrl.origin);
+  const target = publicAppUrl(ok ? next : "/login?error=callback", request.nextUrl.origin);
   return NextResponse.redirect(target, { status: 303 });
 }

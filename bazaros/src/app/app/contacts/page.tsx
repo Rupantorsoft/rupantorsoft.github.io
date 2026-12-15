@@ -4,7 +4,7 @@ import { PageHeader, StatCard } from "@/features/shared/page-header";
 import { SegmentedLinks } from "@/features/shared/segmented-links";
 import { getI18n } from "@/i18n/server";
 import { formatBDT, sumPoisha, toPoisha } from "@/lib/money";
-import { requireWorkspace } from "@/lib/session";
+import { requireSection } from "@/features/workspace/guard";
 import { getSupabaseServerClient } from "@/lib/supabase/server";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -13,7 +13,7 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function ContactsPage({ searchParams }: { searchParams: Promise<{ type?: string }> }) {
-  const [{ t, lang }, { workspace }, params] = await Promise.all([getI18n(), requireWorkspace(), searchParams]);
+  const [{ t, lang }, { workspace }, params] = await Promise.all([getI18n(), requireSection("contacts"), searchParams]);
   const type = params.type === "supplier" ? "supplier" : "customer";
   const supabase = await getSupabaseServerClient();
   const biz = workspace.businessId;

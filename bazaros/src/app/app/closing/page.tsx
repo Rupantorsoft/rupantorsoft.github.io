@@ -6,7 +6,7 @@ import { formatDateTime } from "@/i18n/date";
 import { getI18n } from "@/i18n/server";
 import { formatBDT, sumPoisha, toPoisha } from "@/lib/money";
 import { businessToday } from "@/lib/queries";
-import { requireWorkspace } from "@/lib/session";
+import { requireSection } from "@/features/workspace/guard";
 import { getSupabaseServerClient } from "@/lib/supabase/server";
 import { cn } from "@/lib/utils";
 
@@ -16,7 +16,7 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function ClosingPage({ searchParams }: { searchParams: Promise<{ closed?: string }> }) {
-  const [{ t, lang }, { workspace }, params] = await Promise.all([getI18n(), requireWorkspace(), searchParams]);
+  const [{ t, lang }, { workspace }, params] = await Promise.all([getI18n(), requireSection("closing"), searchParams]);
   const supabase = await getSupabaseServerClient();
   const biz = workspace.businessId;
   const today = businessToday();

@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
-  Boxes, Calculator, ContactRound, NotebookPen, ReceiptText, Settings, ShoppingCart, Wallet, type LucideIcon,
+  Boxes, Calculator, ContactRound, NotebookPen, ReceiptText, Settings, ShieldCheck, ShoppingCart, Wallet, type LucideIcon,
 } from "lucide-react";
 import { useI18n } from "@/i18n/client";
 import { cn } from "@/lib/utils";
@@ -17,6 +17,7 @@ const ICONS: Record<SectionKey, LucideIcon> = {
   expenses: NotebookPen,
   cashflow: Wallet,
   closing: Calculator,
+  audit: ShieldCheck,
   settings: Settings,
 };
 

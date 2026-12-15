@@ -57,6 +57,8 @@ create function bz_test.balance(p_account uuid) returns numeric language sql sec
   select balance from public.v_account_balances where account_id = p_account $$;
 create function bz_test.on_hand(p_variant uuid) returns numeric language sql security definer as $$
   select coalesce(sum(quantity), 0) from public.stock_movements where variant_id = p_variant $$;
+create function bz_test.ledger_rows(p_sale uuid) returns bigint language sql security definer as $$
+  select count(*) from public.cash_ledger where sale_id = p_sale $$;
 create function bz_test.outstanding(p_contact uuid) returns numeric language sql security definer as $$
   select outstanding from public.v_contact_dues where contact_id = p_contact $$;
 create function bz_test.cnt(p_table text, p_business uuid) returns bigint language plpgsql security definer as $$

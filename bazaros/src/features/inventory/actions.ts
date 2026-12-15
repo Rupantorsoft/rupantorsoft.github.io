@@ -5,7 +5,7 @@ import { getI18n } from "@/i18n/server";
 import { formString, type ActionState } from "@/lib/action-state";
 import { parseAmountInput, parseQtyInput, toDecimalString, milliToDecimalString, type Milli } from "@/lib/money";
 import { rpcErrorMessage } from "@/lib/rpc-error";
-import { requireWorkspace } from "@/lib/session";
+import { requireSection } from "@/features/workspace/guard";
 import { getSupabaseServerClient } from "@/lib/supabase/server";
 import type { Database, Json } from "@/lib/database.types";
 
@@ -26,7 +26,7 @@ interface VariantInput {
 }
 
 export async function createProductAction(_prev: ActionState, form: FormData): Promise<ActionState> {
-  const [{ t }, { workspace }] = await Promise.all([getI18n(), requireWorkspace()]);
+  const [{ t }, { workspace }] = await Promise.all([getI18n(), requireSection("inventory")]);
   const supabase = await getSupabaseServerClient();
 
   let variants: VariantInput[];
@@ -88,7 +88,7 @@ export async function createProductAction(_prev: ActionState, form: FormData): P
 }
 
 export async function stockEntryAction(_prev: ActionState, form: FormData): Promise<ActionState> {
-  const [{ t }, { workspace }] = await Promise.all([getI18n(), requireWorkspace()]);
+  const [{ t }, { workspace }] = await Promise.all([getI18n(), requireSection("inventory")]);
   const type = formString(form, "movement_type") as MovementType;
   if (!ENTRY_TYPES.includes(type)) return { error: rpcErrorMessage(t, { message: "invalid_input: type" }) };
 
@@ -119,7 +119,7 @@ export async function stockEntryAction(_prev: ActionState, form: FormData): Prom
 
 /** Price / barcode / alert level edits: plain updates (owners and managers, enforced by RLS). */
 export async function updateVariantAction(_prev: ActionState, form: FormData): Promise<ActionState> {
-  const [{ t }, { workspace }] = await Promise.all([getI18n(), requireWorkspace()]);
+  const [{ t }, { workspace }] = await Promise.all([getI18n(), requireSection("inventory")]);
   const sale = parseAmountInput(formString(form, "sale_price"));
   const cost = parseAmountInput(formString(form, "cost_price") || "0");
   const low = parseQtyInput(formString(form, "low_stock_threshold") || "0");

@@ -8,7 +8,7 @@ import { getI18n } from "@/i18n/server";
 import { poishaToInput, toPoisha } from "@/lib/money";
 import { canAccount } from "@/lib/permissions";
 import { businessToday } from "@/lib/queries";
-import { requireWorkspace } from "@/lib/session";
+import { requireSection } from "@/features/workspace/guard";
 import { getSupabaseServerClient } from "@/lib/supabase/server";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -17,7 +17,7 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function NewInvoicePage({ searchParams }: { searchParams: Promise<{ customer?: string }> }) {
-  const [{ t, lang }, { workspace }, params] = await Promise.all([getI18n(), requireWorkspace(), searchParams]);
+  const [{ t, lang }, { workspace }, params] = await Promise.all([getI18n(), requireSection("invoices"), searchParams]);
   if (!canAccount(workspace.role)) redirect("/app/invoices");
   const supabase = await getSupabaseServerClient();
   const biz = workspace.businessId;

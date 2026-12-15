@@ -9,7 +9,7 @@ import { PageHeader } from "@/features/shared/page-header";
 import { getI18n } from "@/i18n/server";
 import { canAccount, canManage } from "@/lib/permissions";
 import { getAccounts } from "@/lib/queries";
-import { requireWorkspace } from "@/lib/session";
+import { requireSection } from "@/features/workspace/guard";
 import { getSupabaseServerClient } from "@/lib/supabase/server";
 
 type Props = { params: Promise<{ id: string }> };
@@ -20,7 +20,7 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function InvoicePage({ params }: Props) {
-  const [{ id }, { t }, { workspace }] = await Promise.all([params, getI18n(), requireWorkspace()]);
+  const [{ id }, { t }, { workspace }] = await Promise.all([params, getI18n(), requireSection("invoices")]);
   const supabase = await getSupabaseServerClient();
   const biz = workspace.businessId;
   const { data: inv } = await supabase

@@ -4,5 +4,5 @@ import { requireWorkspace } from "@/lib/session";
 
 export default async function WorkspaceHome() {
   const { workspace } = await requireWorkspace();
-  redirect(`/app/${homeSection(workspace.businessType)}`);
+  redirect(`/app/${homeSection(workspace.businessType, workspace.role)}`);
 }

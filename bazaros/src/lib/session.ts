@@ -63,6 +63,17 @@ export const getWorkspaces = cache(async (userId: string): Promise<Workspace[]> 
   );
 });
 
+/** Like requireWorkspace() but returns null instead of redirecting: for Route Handlers, where
+ *  next/navigation redirect() would drop the base path. */
+export async function currentWorkspace(): Promise<{ user: SessionUser; workspace: Workspace } | null> {
+  const user = await getUser();
+  if (!user) return null;
+  const workspaces = await getWorkspaces(user.id);
+  const wanted = (await cookies()).get(ACTIVE_BUSINESS_COOKIE)?.value;
+  const workspace = workspaces.find((w) => w.businessId === wanted) ?? workspaces[0];
+  return workspace ? { user, workspace } : null;
+}
+
 /**
  * For pages under /app: the signed-in user and their active workspace.
  * Redirects to /login (no session) or /onboarding (no business yet).

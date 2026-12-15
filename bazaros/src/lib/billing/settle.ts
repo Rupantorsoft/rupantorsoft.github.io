@@ -1,0 +1,147 @@
+import "server-only";
+
+import type { Json } from "@/lib/database.types";
+import { getSupabaseAdminClient } from "@/lib/supabase/admin";
+import { executePayment, isCompleted, queryPayment, type BkashTransaction } from "./bkash";
+import { bkashConfig, sslcConfig } from "./config";
+import { sameAmount } from "./sslc-sign";
+import { isValidPayment, validate } from "./sslcommerz";
+
+/** What the owner is told after returning from the gateway (?billing=…). */
+export type BillingOutcome = "success" | "failed" | "canceled" | "error";
+
+interface PaymentRow {
+  id: string;
+  amount: number;
+  currency: string;
+  status: "pending" | "paid" | "failed" | "canceled";
+  provider: "bkash" | "sslcommerz" | "manual";
+}
+
+async function findPayment(by: { id: string } | { bkashPaymentId: string }): Promise<PaymentRow | null> {
+  const admin = getSupabaseAdminClient();
+  let q = admin.from("subscription_payments").select("id, amount, currency, status, provider");
+  q = "id" in by ? q.eq("id", by.id) : q.eq("provider", "bkash").eq("provider_payment_id", by.bkashPaymentId);
+  const { data, error } = await q.maybeSingle();
+  if (error) throw new Error(`payment lookup failed: ${error.message}`);
+  return data as PaymentRow | null;
+}
+
+async function complete(paymentId: string, trxId: string, amount: string, currency: string, payload: Json): Promise<BillingOutcome> {
+  const { data, error } = await getSupabaseAdminClient().rpc("complete_subscription_payment", {
+    p_payment_id: paymentId,
+    p_provider_trx_id: trxId,
+    // The gateway's amount string goes to NUMERIC unchanged (never through a JS float); the RPC compares exactly.
+    p_amount: (/^\d+(\.\d+)?$/.test(amount) ? amount : "0") as unknown as number,
+    p_currency: currency,
+    p_payload: payload,
+  });
+  if (error) {
+    console.error("[billing] complete_subscription_payment", paymentId, error.message);
+    return error.message.includes("payment_not_pending") ? "failed" : "error";
+  }
+  return (data as { status?: string } | null)?.status === "paid" ? "success" : "failed";
+}
+
+async function fail(paymentId: string, reason: string, canceled: boolean, payload: Json | null = null) {
+  const { error } = await getSupabaseAdminClient().rpc("fail_subscription_payment", {
+    p_payment_id: paymentId,
+    p_reason: reason,
+    p_payload: payload ?? undefined,
+    p_canceled: canceled,
+  });
+  if (error) console.error("[billing] fail_subscription_payment", paymentId, error.message);
+}
+
+function bkashPayload(t: BkashTransaction): Json {
+  return {
+    paymentID: t.paymentID, trxID: t.trxID, transactionStatus: t.transactionStatus,
+    amount: t.amount, currency: t.currency, merchantInvoiceNumber: t.merchantInvoiceNumber, statusCode: t.statusCode,
+  };
+}
+
+/**
+ * bKash callback (?paymentID&status). The status in the URL is only a hint: success → EXECUTE, and if
+ * that fails or is ambiguous, QUERY. Failure/cancel → QUERY too, so a forged "cancel" link can never
+ * cancel a payment bKash actually completed.
+ */
+export async function settleBkash(paymentID: string, hint: string | null): Promise<BillingOutcome> {
+  const cfg = bkashConfig();
+  if (!cfg) return "error";
+  const row = await findPayment({ bkashPaymentId: paymentID });
+  if (!row) return "error";
+  if (row.status === "paid") return "success";
+  if (row.status !== "pending") return row.status === "canceled" ? "canceled" : "failed";
+
+  let t: BkashTransaction | null = null;
+  if (hint === "success") {
+    try {
+      t = await executePayment(cfg, paymentID);
+    } catch (e) {
+      console.error("[billing] bKash execute", paymentID, (e as Error).message);
+    }
+  }
+  if (!t || !isCompleted(t)) {
+    try {
+      t = await queryPayment(cfg, paymentID);
+    } catch (e) {
+      console.error("[billing] bKash query", paymentID, (e as Error).message);
+      return "error"; // stays pending; a later callback or the owner retrying settles it
+    }
+  }
+
+  if (isCompleted(t)) {
+    if (t.merchantInvoiceNumber && t.merchantInvoiceNumber !== row.id) return "error";
+    return complete(row.id, t.trxID!, t.amount ?? "0", t.currency ?? "BDT", bkashPayload(t));
+  }
+  const canceled = hint === "cancel" || t.transactionStatus === "Cancelled";
+  if (t.transactionStatus === "Initiated" && hint === "success") return "error"; // not final yet
+  await fail(row.id, `bkash:${t.transactionStatus}:${t.statusMessage ?? hint ?? ""}`, canceled, bkashPayload(t));
+  return canceled ? "canceled" : "failed";
+}
+
+/**
+ * SSLCommerz IPN or browser return. A VALID status is re-checked with the validation API (tran_id,
+ * amount and currency must match our row). Failures must carry a valid verify_sign to be recorded.
+ */
+export async function settleSslcommerz(
+  fields: Record<string, string>,
+  opts: { signatureValid: boolean; hint?: "success" | "fail" | "cancel" },
+): Promise<BillingOutcome> {
+  const cfg = sslcConfig();
+  if (!cfg) return "error";
+  const tranId = fields.tran_id;
+  if (!tranId || !/^[0-9a-f-]{36}$/i.test(tranId)) return "error";
+  const row = await findPayment({ id: tranId });
+  if (!row || row.provider !== "sslcommerz") return "error";
+  if (row.status === "paid") return "success";
+  if (row.status !== "pending") return row.status === "canceled" ? "canceled" : "failed";
+
+  const status = (fields.status ?? "").toUpperCase();
+  if ((status === "VALID" || status === "VALIDATED") && fields.val_id) {
+    let v;
+    try {
+      v = await validate(cfg, fields.val_id);
+    } catch (e) {
+      console.error("[billing] SSLCommerz validation", tranId, (e as Error).message);
+      return "error";
+    }
+    if (!isValidPayment(v) || v.tranId !== row.id) return "error";
+    if (!sameAmount(v.amount, row.amount.toFixed(2)) || v.currency !== row.currency) {
+      // Let the RPC record the mismatch (and audit it) with what the gateway really reported.
+      return complete(row.id, v.bankTranId ?? v.valId ?? fields.val_id, v.amount ?? "0", v.currency ?? "", { status: v.status, tran_id: v.tranId, amount: v.amount, currency: v.currency });
+    }
+    return complete(row.id, v.bankTranId ?? v.valId ?? fields.val_id, v.amount!, v.currency!, {
+      status: v.status, tran_id: v.tranId, val_id: v.valId, bank_tran_id: v.bankTranId, amount: v.amount, currency: v.currency,
+      card_type: typeof v.raw.card_type === "string" ? v.raw.card_type : null,
+    });
+  }
+
+  const canceled = status === "CANCELLED" || opts.hint === "cancel";
+  if (status === "FAILED" || status === "CANCELLED" || status === "EXPIRED" || status === "UNATTEMPTED") {
+    if (!opts.signatureValid) return canceled ? "canceled" : "failed"; // unsigned: tell the browser, change nothing
+    await fail(row.id, `sslcommerz:${status}`, canceled, { status, tran_id: tranId });
+    return canceled ? "canceled" : "failed";
+  }
+  return opts.hint === "cancel" ? "canceled" : opts.hint === "fail" ? "failed" : "error";
+}

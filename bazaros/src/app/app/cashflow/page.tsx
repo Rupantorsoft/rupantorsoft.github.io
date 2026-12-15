@@ -7,7 +7,7 @@ import { getI18n } from "@/i18n/server";
 import { formatBDT, sumPoisha, toPoisha, type Poisha } from "@/lib/money";
 import { canAccount, canManage } from "@/lib/permissions";
 import { businessToday, getAccounts } from "@/lib/queries";
-import { requireWorkspace } from "@/lib/session";
+import { requireSection } from "@/features/workspace/guard";
 import { getSupabaseServerClient } from "@/lib/supabase/server";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -27,7 +27,7 @@ function addDays(iso: string, days: number): string {
 }
 
 export default async function CashflowPage() {
-  const [{ t, lang }, { workspace }] = await Promise.all([getI18n(), requireWorkspace()]);
+  const [{ t, lang }, { workspace }] = await Promise.all([getI18n(), requireSection("cashflow")]);
   const supabase = await getSupabaseServerClient();
   const biz = workspace.businessId;
   const today = businessToday();

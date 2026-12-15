@@ -222,14 +222,12 @@ test.describe("phase 4", () => {
     await expect(page.getByTestId("close-variance")).toHaveText("Short ৳10.00");
   });
 
-  test("a cashier sees stock and expenses but can't change them", async ({ page }) => {
+  test("a cashier is kept to the counter: no stock or expense screens (Phase 5 guards)", async ({ page }) => {
     await signIn(page, "karim@bazaros.test");
     await page.goto(`${APP}/app/inventory`);
-    await expect(page.getByTestId("stock-rows")).toBeVisible();
-    await expect(page.getByRole("button", { name: "New product" })).toHaveCount(0);
-    await expect(page.getByRole("button", { name: /^Stock entry/ })).toHaveCount(0);
+    await expect(page).toHaveURL(`${APP}/app/pos`);
     await page.goto(`${APP}/app/expenses`);
-    await expect(page.getByRole("button", { name: "New expense" })).toHaveCount(0);
+    await expect(page).toHaveURL(`${APP}/app/pos`);
   });
 
   test("exports: CSV with a BOM and Excel", async ({ page }) => {

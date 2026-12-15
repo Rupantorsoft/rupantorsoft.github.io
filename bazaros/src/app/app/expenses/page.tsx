@@ -7,7 +7,7 @@ import { getI18n } from "@/i18n/server";
 import { formatBDT, sumPoisha, toPoisha, type Poisha } from "@/lib/money";
 import { canAccount, canManage } from "@/lib/permissions";
 import { businessToday, getAccounts } from "@/lib/queries";
-import { requireWorkspace } from "@/lib/session";
+import { requireSection } from "@/features/workspace/guard";
 import { getSupabaseServerClient } from "@/lib/supabase/server";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -22,7 +22,7 @@ function shiftMonth(month: string, delta: number): string {
 }
 
 export default async function ExpensesPage({ searchParams }: { searchParams: Promise<{ month?: string }> }) {
-  const [{ t, lang }, { workspace }, params] = await Promise.all([getI18n(), requireWorkspace(), searchParams]);
+  const [{ t, lang }, { workspace }, params] = await Promise.all([getI18n(), requireSection("expenses"), searchParams]);
   const today = businessToday();
   const month = /^\d{4}-\d{2}$/.test(params.month ?? "") ? params.month! : today.slice(0, 7);
   const start = `${month}-01`;
