@@ -33,8 +33,8 @@ rupantorsoft_logo.png   Full-size logo (used for social sharing previews)
 saas/reachflow/         /saas/reachflow — ReachFlow landing, login, dashboard, orders, wallet, admin
 assets/js/reachflow/    ReachFlow browser code (ES modules, JSDoc-typed, checked by tsc)
 supabase/               ReachFlow backend: migrations, Edge Functions, tests (see below)
-bazaros/                BazarOS: separate Next.js app for /saas/bazaros (own Supabase project).
-                        See bazaros/README.md. Excluded from this site's deployment by .vercelignore
+bazaros/                BazarOS: separate Next.js app for /saas/bazaros (shares the production Supabase project).
+                        See bazaros/README.md. Served by its own Vercel project through the rewrite in vercel.json
 ```
 
 Pages use GitHub Pages clean URLs (`saas/postpilot/index.html` is served at

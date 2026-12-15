@@ -16,7 +16,24 @@ browser ──► rupantorsoft.com/saas/bazaros/…  (website project, root verc
 Because of `basePath`, every BazarOS URL (pages, `/_next` assets, the manifest, `sw.js`, the API) lives
 under `/saas/bazaros`, so nothing collides with the static site, Post Pilot or ReachFlow.
 
-## 1. Supabase (production project)
+## Current production setup
+
+| | |
+|---|---|
+| Database | Supabase project **Rupantorsoft Database** (`byekvckxvsqsxpsiefzl`), shared with Post Pilot and ReachFlow. BazarOS adds its own tables, functions and the `app_private` schema; no names clash. |
+| App | Vercel project **bazaros** in the rupantorsoft team, Root Directory `bazaros`, production `https://bazaros.vercel.app` |
+| Public URL | `https://rupantorsoft.com/saas/bazaros` through the root `vercel.json` rewrite |
+| Auth redirect | `https://rupantorsoft.com/saas/bazaros/**` is in the allowed redirect URLs. The Site URL stays Post Pilot's. |
+
+Sharing the database has two side effects: Post Pilot's sign-up trigger gives every BazarOS user an empty Post
+Pilot workspace, and the free plan's limits (500 MB, and 2 auth emails/hour with the built-in mailer) are shared.
+Set up custom SMTP in Supabase → Authentication → Emails before inviting real users.
+
+New migrations: this database has no migration history table, so do NOT use `supabase db push` against it.
+Apply each new `supabase/migrations/NNN_*.sql` in the Supabase SQL editor (or the Management API
+`database/query` endpoint), in order, inside `begin; … commit;`.
+
+## 1. Supabase (if BazarOS ever gets its own project)
 
 1. Create a Supabase project (region close to Bangladesh, e.g. Singapore).
 2. Apply the migrations, **not** the demo seed:
@@ -52,7 +69,13 @@ under `/saas/bazaros`, so nothing collides with the static site, Post Pilot or R
 4. Deploy, and note the project's production URL, e.g. `https://<bazaros-project>.vercel.app`.
    Check it directly: `https://<bazaros-project>.vercel.app/saas/bazaros/api/health` → `{"ok":true,…}`.
 
-## 3. The rupantorsoft.com rewrite (root `vercel.json`)
+## 3. The rupantorsoft.com rewrite (root `vercel.json`) — done
+
+The root `vercel.json` has these rewrites (and redirects `/bazaros/*` to `/saas/bazaros`, because the website
+deployment includes the `bazaros/` source folder). Never add `bazaros/` to the root `.vercelignore`: Vercel applies
+it to the BazarOS project too, and the build then fails with "No Next.js version detected".
+
+Original instructions, for reference:
 
 Add these two rewrites next to the Post Pilot ones, using **the exact production URL from step 2.4**
 (a guessed `*.vercel.app` name could belong to someone else):

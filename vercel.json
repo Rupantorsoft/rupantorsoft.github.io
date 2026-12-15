@@ -1,10 +1,14 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "redirects": [
-    { "source": "/saas/postpilot/dashboard{/}?", "destination": "/postpilot/dashboard", "permanent": false }
+    { "source": "/saas/postpilot/dashboard{/}?", "destination": "/postpilot/dashboard", "permanent": false },
+    { "source": "/bazaros", "destination": "/saas/bazaros", "permanent": false },
+    { "source": "/bazaros/:path*", "destination": "/saas/bazaros", "permanent": false }
   ],
   "rewrites": [
     { "source": "/postpilot", "destination": "https://postpilot-nine-rho.vercel.app/postpilot" },
-    { "source": "/postpilot/:path*", "destination": "https://postpilot-nine-rho.vercel.app/postpilot/:path*" }
+    { "source": "/postpilot/:path*", "destination": "https://postpilot-nine-rho.vercel.app/postpilot/:path*" },
+    { "source": "/saas/bazaros", "destination": "https://bazaros.vercel.app/saas/bazaros" },
+    { "source": "/saas/bazaros/:path*", "destination": "https://bazaros.vercel.app/saas/bazaros/:path*" }
   ]
 }
