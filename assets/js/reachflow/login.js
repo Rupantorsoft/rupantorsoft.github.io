@@ -1,7 +1,7 @@
 // @ts-check
 /**
  * ReachFlow sign in / sign up (/saas/reachflow/login/).
- * Uses Supabase Auth (PKCE). Google / Facebook and email confirmation links
+ * Uses Supabase Auth (PKCE). Google sign-in and email confirmation links
  * come back to this page with ?code=…, which the client exchanges for a
  * session before we send the user on to `next` (or the dashboard).
  */
@@ -71,7 +71,7 @@ function enable(/** @type {boolean} */ on) {
   oauth.forEach((b) => (b.disabled = !on));
 }
 
-/* Coming back from Google / Facebook / an email link: wait for the code exchange. */
+/* Coming back from Google / an email link: wait for the code exchange. */
 if (params.get('error_description')) showAlert(params.get('error_description'));
 const { data } = await supabase.auth.getSession();
 if (data.session) {
@@ -149,7 +149,7 @@ oauth.forEach((button) =>
     enable(false);
     setBusy(button, true);
     button.querySelector('svg:not(.icon)')?.classList.add('hidden');
-    const provider = /** @type {'google' | 'facebook'} */ (button.dataset.oauth);
+    const provider = /** @type {'google'} */ (button.dataset.oauth);
     const { error } = await supabase.auth.signInWithOAuth({ provider, options: { redirectTo: `${LOGIN_URL}?next=${encodeURIComponent(next)}` } });
     if (error) {
       console.error('[reachflow] oauth', error);

@@ -13,7 +13,7 @@
 const SUPABASE_URL = 'https://byekvckxvsqsxpsiefzl.supabase.co';
 const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_VwRu4JqHhKPxVYHYRCfQpA_146IWT-e';
 const APP_LOGIN_URL = '/saas/postpilot/login/';
-// Email confirmation and Google / Facebook sign-in return to the login page on this site.
+// Email confirmation and Google sign-in return to the login page on this site.
 // Supabase only allows the address without www.
 const LOGIN_RETURN_URL = `${window.location.origin.replace('://www.', '://')}${APP_LOGIN_URL}`;
 const SUPABASE_JS_URL = 'https://esm.sh/@supabase/supabase-js@2';
@@ -29,7 +29,7 @@ const TEXT = {
   emailExists: 'এই ইমেইল দিয়ে আগেই একটি অ্যাকাউন্ট খোলা আছে। লগইন করুন অথবা অন্য ইমেইল ব্যবহার করুন।',
   weakPassword: 'পাসওয়ার্ডটি দুর্বল। অক্ষর ও সংখ্যা মিলিয়ে আরও শক্তিশালী একটি পাসওয়ার্ড দিন।',
   rateLimited: 'অল্প সময়ে অনেকবার চেষ্টা করা হয়েছে। কয়েক মিনিট পর আবার চেষ্টা করুন।',
-  emailNotAllowed: 'এই মুহূর্তে এই ইমেইলে ভেরিফিকেশন লিংক পাঠানো যাচ্ছে না। কিছুক্ষণ পর আবার চেষ্টা করুন বা Google অথবা Facebook দিয়ে চালিয়ে যান।',
+  emailNotAllowed: 'এই মুহূর্তে এই ইমেইলে ভেরিফিকেশন লিংক পাঠানো যাচ্ছে না। কিছুক্ষণ পর আবার চেষ্টা করুন বা Google দিয়ে চালিয়ে যান।',
   signupDisabled: 'এই মুহূর্তে নতুন অ্যাকাউন্ট খোলা বন্ধ আছে। কিছুক্ষণ পর আবার চেষ্টা করুন।',
   network: 'ইন্টারনেট সংযোগে সমস্যা হচ্ছে। সংযোগ চেক করে আবার চেষ্টা করুন।',
   unknown: 'দুঃখিত, অ্যাকাউন্ট তৈরি করা যায়নি। একটু পরে আবার চেষ্টা করুন।',
@@ -259,7 +259,7 @@ form.addEventListener('submit', async (event) => {
   }
 });
 
-/** One handler for every sign-in provider button (data-oauth="google" / "facebook"). */
+/** One handler for every sign-in provider button (data-oauth="google"). */
 oauthButtons.forEach((button) =>
   button.addEventListener('click', async () => {
     if (!supabase) return showAlert(TEXT.network);

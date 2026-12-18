@@ -5,7 +5,7 @@
  * Post Pilot app (/postpilot, forwarded by vercel.json) in the URL fragment.
  * Fragments are never sent to a server; the app stores its own login, removes
  * the fragment and opens the dashboard. Nothing is stored by this page.
- * Google / Facebook sign-in and email confirmation links come back here with
+ * Google sign-in and email confirmation links come back here with
  * the session in the fragment and are handed over the same way.
  * The publishable key is safe in
  * client code; never put a secret or service_role key in this file.
@@ -191,7 +191,7 @@ function openApp(session) {
   window.location.replace(`${APP_CALLBACK_URL}#${hash}`);
 }
 
-/* Back from Google / Facebook or an email link: the result is in the fragment. */
+/* Back from Google or an email link: the result is in the fragment. */
 const returned = Object.fromEntries(new URLSearchParams(window.location.hash.slice(1)));
 if (returned.access_token || returned.error || returned.error_description) {
   // Take the tokens out of the address bar and history straight away.
@@ -228,7 +228,7 @@ form.addEventListener('submit', async (event) => {
   }
 });
 
-/** One handler for every sign-in provider button (data-oauth="google" / "facebook"). */
+/** One handler for every sign-in provider button (data-oauth="google"). */
 oauthButtons.forEach((button) =>
   button.addEventListener('click', async () => {
     if (!supabase) return showAlert(TEXT.network);
