@@ -50,8 +50,8 @@ function render(/** @type {Platform} */ platform) {
   grid.innerHTML = cheapest(platform).map((s) => `
     <a href="${ROUTES.dashboard}?platform=${s.platform}&category=${encodeURIComponent(s.category_label)}" class="rf-option flex items-center gap-3">
       ${platformDot(s.platform, 'h-9 w-9 text-xs rounded-lg')}
-      <span class="flex-1"><span class="block font-semibold text-white">${esc(categoryLabel(s.category_label))}</span><span class="block text-xs text-slate-500">${esc(PLATFORM_META[s.platform].label)}${s.supports_refill ? ' · রিফিল আছে' : ''}</span></span>
-      <span class="text-right"><span class="block text-xs text-slate-500">প্রতি ১,০০০</span><span class="font-bold tabular-nums text-brand-200">${formatBdt(s.sell_rate_bdt)}</span></span>
+      <span class="flex-1"><span class="block font-semibold text-white">${esc(categoryLabel(s.category_label))}</span><span class="block text-xs text-slate-400">${esc(PLATFORM_META[s.platform].label)}${s.supports_refill ? ' · রিফিল আছে' : ''}</span></span>
+      <span class="text-right"><span class="block text-xs text-slate-400">প্রতি ১,০০০</span><span class="font-bold tabular-nums text-brand-200">${formatBdt(s.sell_rate_bdt)}</span></span>
     </a>`).join('');
 }
 
@@ -74,6 +74,6 @@ document.querySelectorAll('[data-pack]').forEach((card) => {
   const match = services.filter((s) => s.platform === platform && s.category_label === category).sort((a, b) => a.sell_rate_bdt - b.sell_rate_bdt)[0];
   const target = card.querySelector('[data-pack-price]');
   if (match && target) {
-    target.innerHTML = `<span class="font-display text-xl font-bold text-white">${formatBdt(priceOrder(qty, 1, match.sell_rate_bdt).totalBdt)}</span> <span class="text-slate-500">থেকে শুরু</span>`;
+    target.innerHTML = `<span class="font-display text-xl font-bold text-white">${formatBdt(priceOrder(qty, 1, match.sell_rate_bdt).totalBdt)}</span> <span class="text-slate-400">থেকে শুরু</span>`;
   }
 });

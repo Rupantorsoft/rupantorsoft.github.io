@@ -2,6 +2,7 @@
 module.exports = {
   content: [
     './index.html',
+    './404.html',
     './saas/**/*.html',
     './privacy/**/*.html',
     './data-deletion/**/*.html',

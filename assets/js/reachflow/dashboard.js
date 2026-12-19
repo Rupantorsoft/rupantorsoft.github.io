@@ -127,7 +127,7 @@ function renderServices() {
     <button type="button" class="rf-option" aria-pressed="${s.id === state.service?.id}" data-service="${s.id}">
       <span class="flex items-start justify-between gap-3">
         <span class="font-semibold text-white">${esc(s.display_name)}</span>
-        <span class="shrink-0 text-sm font-bold tabular-nums text-brand-200">${formatBdt(s.sell_rate_bdt)}<span class="font-normal text-slate-500">/1k</span></span>
+        <span class="shrink-0 text-sm font-bold tabular-nums text-brand-200">${formatBdt(s.sell_rate_bdt)}<span class="font-normal text-slate-400">/1k</span></span>
       </span>
       ${s.description ? `<span class="mt-1 block text-sm text-slate-400">${esc(s.description)}</span>` : ''}
       <span class="mt-3 flex flex-wrap gap-1.5 text-xs">
@@ -210,15 +210,15 @@ function update() {
     const bars = Math.min(runs, 24);
     el.flowBars.innerHTML = Array.from({ length: bars }, (_, i) =>
       `<span class="flex-1 rounded-sm bg-gradient-to-t from-brand-500/60 to-brand-300/80" style="height:${45 + ((i * 37) % 50)}%"></span>`
-    ).join('') + (runs > bars ? `<span class="self-center pl-1 text-xs text-slate-500">+${formatNumber(runs - bars)}</span>` : '');
+    ).join('') + (runs > bars ? `<span class="self-center pl-1 text-xs text-slate-400">+${formatNumber(runs - bars)}</span>` : '');
   }
 
   if (!s) {
-    el.sumService.innerHTML = '<span class="text-sm text-slate-500">দাম দেখতে একটি সার্ভিস বেছে নিন।</span>';
+    el.sumService.innerHTML = '<span class="text-sm text-slate-400">দাম দেখতে একটি সার্ভিস বেছে নিন।</span>';
   } else {
     el.sumService.innerHTML = `${platformDot(s.platform, 'h-8 w-8 text-xs')}
       <span class="min-w-0"><span class="block truncate text-sm font-semibold text-white">${esc(s.display_name)}</span>
-      <span class="block text-xs text-slate-500">${esc(PLATFORM_META[s.platform].label)} · ${esc(categoryLabel(s.category_label))}</span></span>`;
+      <span class="block text-xs text-slate-400">${esc(PLATFORM_META[s.platform].label)} · ${esc(categoryLabel(s.category_label))}</span></span>`;
   }
 
   const valid = Boolean(s && quantity && !qtyError && !flowError && el.url.value.trim());

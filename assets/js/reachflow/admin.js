@@ -83,7 +83,7 @@ function row(s) {
     <td>${check('is_active', s.is_active)}${s.paused_for_margin ? '<span class="ml-1 text-xs text-rose-300" title="মার্জিন ফ্লোরের নিচে, তাই নিজে থেকে বন্ধ">⏸</span>' : ''}</td>
     <td class="min-w-[240px]">
       <input class="w-full rounded-md border border-transparent bg-transparent px-1.5 py-1 text-white hover:border-white/10 focus:border-brand-400 focus:outline-none" value="${esc(s.display_name)}" data-field="display_name" aria-label="সার্ভিসের নাম">
-      <span class="block truncate px-1.5 text-xs text-slate-500" title="${esc(s.provider_name ?? '')}">#${s.provider_service_id} · ${esc(s.provider_name ?? '')}</span>
+      <span class="block truncate px-1.5 text-xs text-slate-400" title="${esc(s.provider_name ?? '')}">#${s.provider_service_id} · ${esc(s.provider_name ?? '')}</span>
     </td>
     <td><select class="rounded-md border border-white/10 bg-ink-900 px-1.5 py-1 text-sm" data-field="platform" aria-label="প্ল্যাটফর্ম">${PLATFORM_ORDER.map((p) => `<option value="${p}" ${p === s.platform ? 'selected' : ''}>${PLATFORM_META[p].label}</option>`).join('')}</select></td>
     <td><input class="w-28 rounded-md border border-white/10 bg-transparent px-1.5 py-1 text-sm" value="${esc(s.category_label)}" data-field="category_label" aria-label="ক্যাটাগরি"></td>

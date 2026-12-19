@@ -126,10 +126,10 @@ function card(o) {
     </div>
 
     <dl class="mt-4 grid grid-cols-2 gap-x-4 gap-y-2 text-xs sm:grid-cols-4">
-      <div><dt class="text-slate-500">অর্ডারের সময়</dt><dd class="text-slate-300" title="${esc(formatDateTime(o.created_at))}">${esc(timeAgo(o.created_at))}</dd></div>
-      <div><dt class="text-slate-500">শুরুর সংখ্যা</dt><dd class="tabular-nums text-slate-300">${o.start_count === null ? '—' : formatNumber(o.start_count)}</dd></div>
-      <div><dt class="text-slate-500">বাকি</dt><dd class="tabular-nums text-slate-300">${o.remains === null ? '—' : formatNumber(o.remains)}</dd></div>
-      <div><dt class="text-slate-500">ডেলিভারি</dt><dd class="text-slate-300">${o.drip_runs ? `${formatNumber(o.drip_runs)} ধাপে · প্রতি ${esc(formatDuration(o.drip_interval_mins ?? 0))} পর পর` : 'একবারে'}</dd></div>
+      <div><dt class="text-slate-400">অর্ডারের সময়</dt><dd class="text-slate-300" title="${esc(formatDateTime(o.created_at))}">${esc(timeAgo(o.created_at))}</dd></div>
+      <div><dt class="text-slate-400">শুরুর সংখ্যা</dt><dd class="tabular-nums text-slate-300">${o.start_count === null ? '—' : formatNumber(o.start_count)}</dd></div>
+      <div><dt class="text-slate-400">বাকি</dt><dd class="tabular-nums text-slate-300">${o.remains === null ? '—' : formatNumber(o.remains)}</dd></div>
+      <div><dt class="text-slate-400">ডেলিভারি</dt><dd class="text-slate-300">${o.drip_runs ? `${formatNumber(o.drip_runs)} ধাপে · প্রতি ${esc(formatDuration(o.drip_interval_mins ?? 0))} পর পর` : 'একবারে'}</dd></div>
     </dl>
 
     ${o.status === 'Failed' ? '<p class="mt-4 rounded-lg bg-rose-500/10 px-3 py-2 text-xs text-rose-200">এই অর্ডারটি শুরু করা যায়নি। পুরো টাকা আপনার ওয়ালেটে ফেরত দেওয়া হয়েছে।</p>' : ''}
