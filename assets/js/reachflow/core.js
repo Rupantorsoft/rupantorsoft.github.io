@@ -289,28 +289,33 @@ export function unitFor(/** @type {string} */ category) {
 /* Formatting                                                          */
 /* ------------------------------------------------------------------ */
 
-const bdt = new Intl.NumberFormat('bn-BD', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-const int = new Intl.NumberFormat('bn-BD');
+/** True when the visitor picked English with the site's language toggle (assets/js/i18n.js). */
+const isEnglish = () => /** @type {any} */ (globalThis).rsI18n?.lang === 'en';
+const locale = () => (isEnglish() ? 'en-US' : 'bn-BD');
+const formatters = {
+  bdt: { bn: new Intl.NumberFormat('bn-BD', { minimumFractionDigits: 2, maximumFractionDigits: 2 }), en: new Intl.NumberFormat('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) },
+  int: { bn: new Intl.NumberFormat('bn-BD'), en: new Intl.NumberFormat('en-US') },
+};
 const BN_DIGITS = '০১২৩৪৫৬৭৮৯';
 
-/** Writes the digits 0-9 in a value as Bangla digits. */
+/** Writes the digits 0-9 in a value as Bangla digits (left as they are in English). */
 export function bnDigits(/** @type {unknown} */ value) {
-  return String(value).replace(/[0-9]/g, (d) => BN_DIGITS[Number(d)]);
+  return isEnglish() ? String(value) : String(value).replace(/[0-9]/g, (d) => BN_DIGITS[Number(d)]);
 }
 
 /** @param {number} value */
 export function formatBdt(value) {
-  return `৳${bdt.format(value)}`;
+  return `৳${formatters.bdt[isEnglish() ? 'en' : 'bn'].format(value)}`;
 }
 
 /** @param {number} value */
 export function formatNumber(value) {
-  return int.format(value);
+  return formatters.int[isEnglish() ? 'en' : 'bn'].format(value);
 }
 
 /** @param {string} iso */
 export function formatDateTime(iso) {
-  return new Date(iso).toLocaleString('bn-BD', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' });
+  return new Date(iso).toLocaleString(locale(), { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' });
 }
 
 /** @param {string} iso */
@@ -429,6 +434,8 @@ const NAV = [
 export async function mountShell(active, session) {
   const host = document.querySelector('[data-rf-shell]');
   if (!host) throw new Error('missing [data-rf-shell]');
+  // Numbers, dates and live data are formatted when drawn, so redraw the app in the new language.
+  globalThis.addEventListener('rs:langchange', () => location.reload(), { once: true });
 
   const { data: isAdmin } = await supabase.rpc('reachflow_is_admin');
   const items = isAdmin ? [...NAV, { key: 'admin', href: ROUTES.admin, label: 'অ্যাডমিন', icon: 'i-sliders' }] : NAV;
@@ -476,6 +483,7 @@ export async function mountShell(active, session) {
       </nav>
 
       <div class="flex items-center justify-end gap-2 sm:gap-2.5">
+        <button type="button" class="inline-flex items-center gap-1.5 rounded-full border border-white/[0.08] bg-white/[0.03] px-2.5 py-1.5 text-sm font-medium text-slate-300 transition hover:border-white/20 hover:text-white" data-lang-toggle data-compact></button>
         <a href="${ROUTES.wallet}" class="hidden items-center gap-2 rounded-full border border-white/[0.08] bg-white/[0.03] px-3 py-1.5 text-sm font-semibold text-white transition hover:border-brand-400/50 sm:inline-flex" title="ওয়ালেট ব্যালেন্স">
           ${icon('i-wallet', 'h-4 w-4 text-brand-300')}<span class="tabular-nums" data-rf-balance>…</span>
         </a>
