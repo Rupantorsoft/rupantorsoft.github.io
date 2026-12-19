@@ -27,6 +27,14 @@
     'আমাদের সফটওয়্যার': 'Our software',
     'আমাদের গেম': 'Our games',
     'বেটা লাইভ': 'Beta live',
+
+    /* 404 page */
+    'পেজটি পাওয়া যায়নি — Rupantorsoft': 'Page not found — Rupantorsoft',
+    'আপনি যে পেজটি খুঁজছেন সেটি এখানে নেই।': 'The page you are looking for is not here.',
+    'পেজটি পাওয়া যায়নি': 'Page not found',
+    'আপনি যে পেজটি খুঁজছেন সেটি সরানো হয়েছে বা কখনো ছিল না। নিচের যেকোনো জায়গা থেকে শুরু করুন।': 'The page you are looking for has moved or never existed. Start from one of the places below.',
+    'হোমপেজে ফিরুন': 'Back to the homepage',
+
     'নতুন': 'New',
     'Facebook পেজ অটো-পাইলট (AI)': 'Facebook Page autopilot (AI)',
     'সোশ্যাল মিডিয়া গ্রোথ: লাইক, ফলোয়ার, ভিউ': 'Social media growth: likes, followers, views',

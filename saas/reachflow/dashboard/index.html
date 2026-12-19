@@ -57,7 +57,7 @@
     <div class="hidden" data-rf-view>
       <div class="mb-8">
         <h1 class="font-display text-3xl font-bold tracking-tight text-white sm:text-4xl">নতুন অর্ডার</h1>
-        <p class="mt-2 text-slate-500">সার্ভিস বেছে নিন, লিংক দিন, আর ঠিক করে দিন কত দ্রুত ডেলিভারি চান।</p>
+        <p class="mt-2 text-slate-400">সার্ভিস বেছে নিন, লিংক দিন, আর ঠিক করে দিন কত দ্রুত ডেলিভারি চান।</p>
       </div>
       <div class="grid gap-6 lg:grid-cols-[1fr_360px]">
         <form class="space-y-6" novalidate data-order-form>
@@ -81,17 +81,17 @@
             <div>
               <label for="rf-url" class="form-label">পোস্ট, প্রোফাইল বা ভিডিওর লিংক</label>
               <div class="relative">
-                <span class="pointer-events-none absolute inset-y-0 left-3.5 flex items-center text-slate-500"><svg class="icon h-4 w-4" aria-hidden="true"><use href="/assets/img/reachflow-icons.svg#i-link"/></svg></span>
+                <span class="pointer-events-none absolute inset-y-0 left-3.5 flex items-center text-slate-400"><svg class="icon h-4 w-4" aria-hidden="true"><use href="/assets/img/reachflow-icons.svg#i-link"/></svg></span>
                 <input id="rf-url" name="url" type="url" inputmode="url" autocomplete="off" required class="field-light pl-10" placeholder="https://instagram.com/p/…" aria-describedby="rf-url-hint rf-url-error" data-url>
               </div>
-              <p id="rf-url-hint" class="mt-1.5 text-xs text-slate-500">পোস্ট বা প্রোফাইলটি পাবলিক কিনা দেখে নিন। আমরা কখনো পাসওয়ার্ড চাই না।</p>
+              <p id="rf-url-hint" class="mt-1.5 text-xs text-slate-400">পোস্ট বা প্রোফাইলটি পাবলিক কিনা দেখে নিন। আমরা কখনো পাসওয়ার্ড চাই না।</p>
               <p id="rf-url-error" class="mt-1.5 text-sm text-rose-400" hidden data-url-error></p>
             </div>
 
             <div data-qty-wrap>
               <div class="mb-2 flex items-baseline justify-between gap-3">
-                <label for="rf-qty" class="form-label mb-0">পরিমাণ<span class="text-slate-500" data-per-drop hidden> (প্রতি ধাপে)</span></label>
-                <span class="text-xs text-slate-500" data-qty-limits></span>
+                <label for="rf-qty" class="form-label mb-0">পরিমাণ<span class="text-slate-400" data-per-drop hidden> (প্রতি ধাপে)</span></label>
+                <span class="text-xs text-slate-400" data-qty-limits></span>
               </div>
               <div class="flex items-center gap-4">
                 <input type="range" class="rf-range h-2 flex-1 cursor-pointer" aria-label="পরিমাণ স্লাইডার" data-qty-range>
@@ -101,9 +101,9 @@
             </div>
 
             <div class="hidden" data-comments-wrap>
-              <label for="rf-comments" class="form-label">আপনার কমেন্ট <span class="text-slate-500">(প্রতি লাইনে একটি)</span></label>
+              <label for="rf-comments" class="form-label">আপনার কমেন্ট <span class="text-slate-400">(প্রতি লাইনে একটি)</span></label>
               <textarea id="rf-comments" name="comments" rows="6" class="field-light" placeholder="দারুণ হয়েছে!&#10;কোথা থেকে কিনতে পারব?&#10;অসাধারণ কাজ 🔥" aria-describedby="rf-comments-count" data-comments></textarea>
-              <p id="rf-comments-count" class="mt-1.5 text-xs text-slate-500" data-comments-count></p>
+              <p id="rf-comments-count" class="mt-1.5 text-xs text-slate-400" data-comments-count></p>
             </div>
           </section>
 
@@ -116,7 +116,7 @@
               </div>
               <button type="button" role="switch" aria-checked="false" aria-labelledby="step-flow" class="rf-switch mt-1" data-flow-toggle></button>
             </div>
-            <p class="mt-3 hidden text-sm text-slate-500" data-flow-unavailable>এই সার্ভিসে Natural Flow নেই।</p>
+            <p class="mt-3 hidden text-sm text-slate-400" data-flow-unavailable>এই সার্ভিসে Natural Flow নেই।</p>
             <div class="mt-5 hidden space-y-5" data-flow-fields>
               <div class="grid gap-4 sm:grid-cols-2">
                 <div>
@@ -141,7 +141,7 @@
               <div class="rounded-xl border border-brand-400/20 bg-brand-400/5 p-4">
                 <p class="text-sm font-semibold text-brand-100" data-flow-summary></p>
                 <div class="mt-3 flex h-10 items-end gap-1" aria-hidden="true" data-flow-bars></div>
-                <p class="mt-2 text-xs text-slate-500" data-flow-detail></p>
+                <p class="mt-2 text-xs text-slate-400" data-flow-detail></p>
               </div>
               <p class="text-sm text-rose-400" hidden data-flow-error></p>
             </div>
@@ -153,7 +153,7 @@
           <div class="rf-panel">
             <h2 id="summary-title" class="text-base font-semibold">অর্ডারের সারসংক্ষেপ</h2>
             <div class="mt-4 flex items-center gap-3 rounded-xl border border-white/10 bg-white/[0.03] p-3" data-summary-service>
-              <span class="text-sm text-slate-500">দাম দেখতে একটি সার্ভিস বেছে নিন।</span>
+              <span class="text-sm text-slate-400">দাম দেখতে একটি সার্ভিস বেছে নিন।</span>
             </div>
             <dl class="mt-4 space-y-2.5 text-sm">
               <div class="flex justify-between gap-3"><dt class="text-slate-400">প্রতি ১,০০০-এর দাম</dt><dd class="tabular-nums text-white" data-sum-rate>—</dd></div>
@@ -175,7 +175,7 @@
               <svg class="icon hidden h-5 w-5 animate-spin" aria-hidden="true" data-spinner><use href="/assets/img/icons.svg#i-loader"/></svg>
               <span>অর্ডার করুন</span>
             </button>
-            <p class="mt-3 flex items-center justify-center gap-1.5 text-xs text-slate-500"><svg class="icon h-3.5 w-3.5 text-emerald-400" aria-hidden="true"><use href="/assets/img/icons.svg#i-shield-check"/></svg> ডেলিভারি না হলে টাকা অটোমেটিক ওয়ালেটে ফেরত আসে।</p>
+            <p class="mt-3 flex items-center justify-center gap-1.5 text-xs text-slate-400"><svg class="icon h-3.5 w-3.5 text-emerald-400" aria-hidden="true"><use href="/assets/img/icons.svg#i-shield-check"/></svg> ডেলিভারি না হলে টাকা অটোমেটিক ওয়ালেটে ফেরত আসে।</p>
           </div>
         </aside>
       </div>

@@ -476,7 +476,7 @@ export async function mountShell(active, session) {
     items.map((item) =>
       `<li><a href="${item.href}" ${isActive(item.key) ? 'aria-current="page"' : ''} class="flex items-center gap-2 rounded-full px-3.5 py-1.5 text-sm transition ${
         isActive(item.key) ? 'bg-ink-900 font-semibold text-white shadow-sm ring-1 ring-white/10' : 'text-slate-400 hover:bg-white/[0.05] hover:text-white'
-      }">${icon(item.icon, `hidden h-4 w-4 xl:block ${isActive(item.key) ? 'text-brand-300' : 'text-slate-500'}`)}<span>${item.label}</span></a></li>`
+      }">${icon(item.icon, `hidden h-4 w-4 xl:block ${isActive(item.key) ? 'text-brand-300' : 'text-slate-400'}`)}<span>${item.label}</span></a></li>`
     ).join('')
   }
         </ul>
@@ -499,15 +499,15 @@ export async function mountShell(active, session) {
               ${avatar('h-10 w-10 text-sm')}
               <div class="min-w-0">
                 <p class="truncate text-sm font-semibold text-white">${esc(name)}</p>
-                <p class="truncate text-xs text-slate-500">${esc(email)}</p>
+                <p class="truncate text-xs text-slate-400">${esc(email)}</p>
               </div>
             </div>
             <div class="my-1 h-px bg-white/[0.06]"></div>
             <a href="${ROUTES.wallet}" role="menuitem" class="flex items-center justify-between gap-3 rounded-xl px-3 py-2.5 text-sm text-slate-300 outline-none hover:bg-white/[0.05] hover:text-white focus-visible:bg-white/[0.06]">
-              <span class="flex items-center gap-3">${icon('i-wallet', 'h-4 w-4 text-slate-500')}ওয়ালেট</span><span class="tabular-nums text-xs text-slate-400" data-rf-balance-menu>…</span>
+              <span class="flex items-center gap-3">${icon('i-wallet', 'h-4 w-4 text-slate-400')}ওয়ালেট</span><span class="tabular-nums text-xs text-slate-400" data-rf-balance-menu>…</span>
             </a>
-            <a href="${ROUTES.orders}" role="menuitem" class="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm text-slate-300 outline-none hover:bg-white/[0.05] hover:text-white focus-visible:bg-white/[0.06]">${icon('i-list', 'h-4 w-4 text-slate-500')}আমার অর্ডার</a>
-            <a href="/saas" role="menuitem" class="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm text-slate-300 outline-none hover:bg-white/[0.05] hover:text-white focus-visible:bg-white/[0.06]">${icon('i-sparkles', 'h-4 w-4 text-slate-500')}আমাদের সব সফটওয়্যার</a>
+            <a href="${ROUTES.orders}" role="menuitem" class="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm text-slate-300 outline-none hover:bg-white/[0.05] hover:text-white focus-visible:bg-white/[0.06]">${icon('i-list', 'h-4 w-4 text-slate-400')}আমার অর্ডার</a>
+            <a href="/saas" role="menuitem" class="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm text-slate-300 outline-none hover:bg-white/[0.05] hover:text-white focus-visible:bg-white/[0.06]">${icon('i-sparkles', 'h-4 w-4 text-slate-400')}আমাদের সব সফটওয়্যার</a>
             <div class="my-1 h-px bg-white/[0.06]"></div>
             <button type="button" role="menuitem" class="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-sm text-rose-300 outline-none hover:bg-rose-500/10 focus-visible:bg-rose-500/10" data-rf-signout>
               ${icon('i-log-out', 'h-4 w-4')}লগআউট
@@ -522,7 +522,7 @@ export async function mountShell(active, session) {
     items.map((item) =>
       `<li><a href="${item.href}" ${isActive(item.key) ? 'aria-current="page"' : ''} class="flex items-center justify-center gap-1.5 rounded-[10px] px-1 py-1.5 text-[12px] transition ${
         isActive(item.key) ? 'bg-ink-900 font-semibold text-white shadow-sm ring-1 ring-white/10' : 'text-slate-400 hover:text-white'
-      }">${icon(item.icon, `hidden h-4 w-4 min-[400px]:block ${isActive(item.key) ? 'text-brand-300' : 'text-slate-500'}`)}<span class="truncate">${item.label}</span></a></li>`
+      }">${icon(item.icon, `hidden h-4 w-4 min-[400px]:block ${isActive(item.key) ? 'text-brand-300' : 'text-slate-400'}`)}<span class="truncate">${item.label}</span></a></li>`
     ).join('')
   }
       </ul>

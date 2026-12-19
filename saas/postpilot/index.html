@@ -117,7 +117,7 @@
 
     <div id="mobile-menu" class="border-t border-white/10 bg-ink-900/95 backdrop-blur-lg lg:hidden" hidden>
       <ul class="container-page flex flex-col gap-1 py-4 text-base">
-        <li class="px-3 pb-1 pt-1 text-xs font-semibold uppercase tracking-wider text-slate-500">আমাদের সফটওয়্যার</li>
+        <li class="px-3 pb-1 pt-1 text-xs font-semibold uppercase tracking-wider text-slate-400">আমাদের সফটওয়্যার</li>
         <li>
           <a href="/saas/postpilot" class="flex items-center gap-3 rounded-lg px-3 py-2 hover:bg-white/5">
             <span class="icon-tile h-9 w-9 rounded-lg"><svg class="icon h-4 w-4" aria-hidden="true"><use href="/assets/img/icons.svg#i-bot"/></svg></span>
@@ -138,7 +138,7 @@
         </li>
         <li><a href="/saas" class="block rounded-lg px-3 py-2 text-sm font-semibold text-brand-300 hover:bg-white/5">সব সফটওয়্যার দেখুন →</a></li>
         <li class="my-2 border-t border-white/10"></li>
-        <li class="px-3 pb-1 pt-1 text-xs font-semibold uppercase tracking-wider text-slate-500">আমাদের গেম</li>
+        <li class="px-3 pb-1 pt-1 text-xs font-semibold uppercase tracking-wider text-slate-400">আমাদের গেম</li>
         <li>
           <a href="/games/tong-er-adda" class="flex items-center gap-3 rounded-lg px-3 py-2 hover:bg-white/5">
             <img src="/assets/img/games/tong-er-adda/icon-192.webp" alt="" width="36" height="36" class="h-9 w-9 shrink-0 rounded-lg ring-1 ring-amber-400/50">
@@ -205,7 +205,7 @@
 
           <!-- Prompt chips -->
           <div class="flex flex-col gap-2 rounded-2xl bg-white/[0.04] px-3 py-3 sm:flex-row sm:items-center">
-            <p class="shrink-0 text-sm text-slate-500">একটা প্রম্পট বেছে নিন:</p>
+            <p class="shrink-0 text-sm text-slate-400">একটা প্রম্পট বেছে নিন:</p>
             <div class="flex flex-wrap gap-2" role="group" aria-label="ডেমো প্রম্পট">
               <button type="button" class="demo-chip" data-scenario="hoodie" aria-pressed="true">শীতের হুডি ক্যাম্পেইন — বাংলা</button>
               <button type="button" class="demo-chip" data-scenario="eid" aria-pressed="false">ঈদ ফ্ল্যাশ সেল — বাংলিশ</button>
@@ -220,7 +220,7 @@
             <button type="button" class="demo-tab" role="tab" id="tab-calendar" aria-controls="demo-calendar" aria-selected="false" tabindex="-1" data-demo-tab="calendar">📅 ক্যালেন্ডার</button>
           </div>
 
-          <div class="mt-3 grid gap-3 lg:grid-cols-[1.05fr_1fr_0.95fr]">
+          <div class="mt-3 grid grid-cols-1 gap-3 lg:grid-cols-[1.05fr_1fr_0.95fr]">
             <!-- Chat panel -->
             <div id="demo-chat" class="is-active flex min-h-[470px] flex-col rounded-2xl bg-white/[0.04] p-4" role="tabpanel" aria-labelledby="tab-chat" data-demo-panel="chat">
               <p class="mb-3 hidden text-sm font-semibold text-slate-300 lg:block">💬 AI চ্যাট</p>
@@ -274,35 +274,35 @@
                 <p class="text-xs text-brand-200">ক্যাম্পেইন</p>
                 <p class="font-head text-lg font-bold text-white" data-demo-campaign>শীতের হুডি ক্যাম্পেইন</p>
                 <dl class="mt-3 grid grid-cols-3 gap-2 text-center">
-                  <div class="rounded-lg bg-ink-950/50 py-2"><dt class="text-[11px] text-slate-500">মোট পোস্ট</dt><dd class="font-head text-lg font-bold text-white" data-demo-total>60</dd></div>
-                  <div class="rounded-lg bg-ink-950/50 py-2"><dt class="text-[11px] text-slate-500">দিনে</dt><dd class="font-head text-lg font-bold text-white" data-demo-perday>2</dd></div>
-                  <div class="rounded-lg bg-ink-950/50 py-2"><dt class="text-[11px] text-slate-500">ভাষা</dt><dd class="text-base font-bold leading-7 text-white" data-demo-lang>বাংলা</dd></div>
+                  <div class="rounded-lg bg-ink-950/50 py-2"><dt class="text-[11px] text-slate-400">মোট পোস্ট</dt><dd class="font-head text-lg font-bold text-white" data-demo-total>60</dd></div>
+                  <div class="rounded-lg bg-ink-950/50 py-2"><dt class="text-[11px] text-slate-400">দিনে</dt><dd class="font-head text-lg font-bold text-white" data-demo-perday>2</dd></div>
+                  <div class="rounded-lg bg-ink-950/50 py-2"><dt class="text-[11px] text-slate-400">ভাষা</dt><dd class="text-base font-bold leading-7 text-white" data-demo-lang>বাংলা</dd></div>
                 </dl>
               </div>
-              <ol class="mt-3 grid grid-cols-7 gap-1" aria-label="এই সপ্তাহের পোস্ট" data-demo-week><li class="flex flex-col items-center gap-1.5 rounded-lg bg-white/5 py-2"><span class="text-[11px] text-slate-500">শনি</span><span class="flex h-4 items-center gap-0.5" data-demo-dots><span class="h-1.5 w-1.5 rounded-full bg-brand-400"></span><span class="h-1.5 w-1.5 rounded-full bg-brand-400"></span></span></li><li class="flex flex-col items-center gap-1.5 rounded-lg bg-white/5 py-2"><span class="text-[11px] text-slate-500">রবি</span><span class="flex h-4 items-center gap-0.5" data-demo-dots><span class="h-1.5 w-1.5 rounded-full bg-brand-400"></span><span class="h-1.5 w-1.5 rounded-full bg-brand-400"></span></span></li><li class="flex flex-col items-center gap-1.5 rounded-lg bg-white/5 py-2"><span class="text-[11px] text-slate-500">সোম</span><span class="flex h-4 items-center gap-0.5" data-demo-dots><span class="h-1.5 w-1.5 rounded-full bg-brand-400"></span><span class="h-1.5 w-1.5 rounded-full bg-brand-400"></span></span></li><li class="flex flex-col items-center gap-1.5 rounded-lg bg-white/5 py-2"><span class="text-[11px] text-slate-500">মঙ্গল</span><span class="flex h-4 items-center gap-0.5" data-demo-dots><span class="h-1.5 w-1.5 rounded-full bg-brand-400"></span><span class="h-1.5 w-1.5 rounded-full bg-brand-400"></span></span></li><li class="flex flex-col items-center gap-1.5 rounded-lg bg-white/5 py-2"><span class="text-[11px] text-slate-500">বুধ</span><span class="flex h-4 items-center gap-0.5" data-demo-dots><span class="h-1.5 w-1.5 rounded-full bg-brand-400"></span><span class="h-1.5 w-1.5 rounded-full bg-brand-400"></span></span></li><li class="flex flex-col items-center gap-1.5 rounded-lg bg-white/5 py-2"><span class="text-[11px] text-slate-500">বৃহঃ</span><span class="flex h-4 items-center gap-0.5" data-demo-dots><span class="h-1.5 w-1.5 rounded-full bg-brand-400"></span><span class="h-1.5 w-1.5 rounded-full bg-brand-400"></span></span></li><li class="flex flex-col items-center gap-1.5 rounded-lg bg-white/5 py-2"><span class="text-[11px] text-slate-500">শুক্র</span><span class="flex h-4 items-center gap-0.5" data-demo-dots><span class="h-1.5 w-1.5 rounded-full bg-brand-400"></span><span class="h-1.5 w-1.5 rounded-full bg-brand-400"></span></span></li></ol>
-              <p class="mb-2 mt-4 text-xs font-semibold text-slate-500">পরের স্লটগুলো</p>
+              <ol class="mt-3 grid grid-cols-7 gap-1" aria-label="এই সপ্তাহের পোস্ট" data-demo-week><li class="flex flex-col items-center gap-1.5 rounded-lg bg-white/5 py-2"><span class="text-[11px] text-slate-400">শনি</span><span class="flex h-4 items-center gap-0.5" data-demo-dots><span class="h-1.5 w-1.5 rounded-full bg-brand-400"></span><span class="h-1.5 w-1.5 rounded-full bg-brand-400"></span></span></li><li class="flex flex-col items-center gap-1.5 rounded-lg bg-white/5 py-2"><span class="text-[11px] text-slate-400">রবি</span><span class="flex h-4 items-center gap-0.5" data-demo-dots><span class="h-1.5 w-1.5 rounded-full bg-brand-400"></span><span class="h-1.5 w-1.5 rounded-full bg-brand-400"></span></span></li><li class="flex flex-col items-center gap-1.5 rounded-lg bg-white/5 py-2"><span class="text-[11px] text-slate-400">সোম</span><span class="flex h-4 items-center gap-0.5" data-demo-dots><span class="h-1.5 w-1.5 rounded-full bg-brand-400"></span><span class="h-1.5 w-1.5 rounded-full bg-brand-400"></span></span></li><li class="flex flex-col items-center gap-1.5 rounded-lg bg-white/5 py-2"><span class="text-[11px] text-slate-400">মঙ্গল</span><span class="flex h-4 items-center gap-0.5" data-demo-dots><span class="h-1.5 w-1.5 rounded-full bg-brand-400"></span><span class="h-1.5 w-1.5 rounded-full bg-brand-400"></span></span></li><li class="flex flex-col items-center gap-1.5 rounded-lg bg-white/5 py-2"><span class="text-[11px] text-slate-400">বুধ</span><span class="flex h-4 items-center gap-0.5" data-demo-dots><span class="h-1.5 w-1.5 rounded-full bg-brand-400"></span><span class="h-1.5 w-1.5 rounded-full bg-brand-400"></span></span></li><li class="flex flex-col items-center gap-1.5 rounded-lg bg-white/5 py-2"><span class="text-[11px] text-slate-400">বৃহঃ</span><span class="flex h-4 items-center gap-0.5" data-demo-dots><span class="h-1.5 w-1.5 rounded-full bg-brand-400"></span><span class="h-1.5 w-1.5 rounded-full bg-brand-400"></span></span></li><li class="flex flex-col items-center gap-1.5 rounded-lg bg-white/5 py-2"><span class="text-[11px] text-slate-400">শুক্র</span><span class="flex h-4 items-center gap-0.5" data-demo-dots><span class="h-1.5 w-1.5 rounded-full bg-brand-400"></span><span class="h-1.5 w-1.5 rounded-full bg-brand-400"></span></span></li></ol>
+              <p class="mb-2 mt-4 text-xs font-semibold text-slate-400">পরের স্লটগুলো</p>
               <ul class="space-y-2 text-sm" data-demo-slots>
                   <li class="flex items-center justify-between gap-3 rounded-xl bg-white/5 px-3 py-2.5">
-                    <span class="min-w-0"><span class="block truncate text-slate-200">নতুন কালার লঞ্চ</span><span class="text-xs text-slate-500">আজ · <span class="font-head">12:30 PM BST</span></span></span>
+                    <span class="min-w-0"><span class="block truncate text-slate-200">নতুন কালার লঞ্চ</span><span class="text-xs text-slate-400">আজ · <span class="font-head">12:30 PM BST</span></span></span>
                     <span class="shrink-0 rounded-full bg-emerald-500/15 px-2 py-0.5 text-xs font-semibold text-emerald-400">শিডিউলড</span>
                   </li>
                   <li class="flex items-center justify-between gap-3 rounded-xl bg-white/5 px-3 py-2.5">
-                    <span class="min-w-0"><span class="block truncate text-slate-200">১,২৫০ টাকার হুডি অফার</span><span class="text-xs text-slate-500">আজ · <span class="font-head">8:15 PM BST</span></span></span>
+                    <span class="min-w-0"><span class="block truncate text-slate-200">১,২৫০ টাকার হুডি অফার</span><span class="text-xs text-slate-400">আজ · <span class="font-head">8:15 PM BST</span></span></span>
                     <span class="shrink-0 rounded-full bg-emerald-500/15 px-2 py-0.5 text-xs font-semibold text-emerald-400">শিডিউলড</span>
                   </li>
                   <li class="flex items-center justify-between gap-3 rounded-xl bg-white/5 px-3 py-2.5">
-                    <span class="min-w-0"><span class="block truncate text-slate-200">কাস্টমার রিভিউ</span><span class="text-xs text-slate-500">কাল · <span class="font-head">12:30 PM BST</span></span></span>
+                    <span class="min-w-0"><span class="block truncate text-slate-200">কাস্টমার রিভিউ</span><span class="text-xs text-slate-400">কাল · <span class="font-head">12:30 PM BST</span></span></span>
                     <span class="shrink-0 rounded-full bg-emerald-500/15 px-2 py-0.5 text-xs font-semibold text-emerald-400">শিডিউলড</span>
                   </li>
                   <li class="flex items-center justify-between gap-3 rounded-xl bg-white/5 px-3 py-2.5">
-                    <span class="min-w-0"><span class="block truncate text-slate-200">সাইজ গাইড ও কম্বো অফার</span><span class="text-xs text-slate-500">কাল · <span class="font-head">8:15 PM BST</span></span></span>
+                    <span class="min-w-0"><span class="block truncate text-slate-200">সাইজ গাইড ও কম্বো অফার</span><span class="text-xs text-slate-400">কাল · <span class="font-head">8:15 PM BST</span></span></span>
                     <span class="shrink-0 rounded-full bg-emerald-500/15 px-2 py-0.5 text-xs font-semibold text-emerald-400">শিডিউলড</span>
                   </li>
               </ul>
             </div>
           </div>
         </div>
-        <p class="mt-4 text-center text-sm text-slate-500">ডেমোতে দেখানো পেজ ও কনটেন্ট কাল্পনিক উদাহরণ।</p>
+        <p class="mt-4 text-center text-sm text-slate-400">ডেমোতে দেখানো পেজ ও কনটেন্ট কাল্পনিক উদাহরণ।</p>
       </div>
     </section>
 
@@ -451,7 +451,7 @@
           <li><a href="/privacy" class="nav-link">প্রাইভেসি পলিসি</a></li>
           <li><a href="/data-deletion" class="nav-link">ডেটা মুছে ফেলা</a></li>
         </ul>
-        <p class="text-sm text-slate-500">&copy; <span data-year>২০২৬</span> Rupantorsoft. সর্বস্বত্ব সংরক্ষিত।</p>
+        <p class="text-sm text-slate-400">&copy; <span data-year>২০২৬</span> Rupantorsoft. সর্বস্বত্ব সংরক্ষিত।</p>
       </div>
     </div>
   </footer>

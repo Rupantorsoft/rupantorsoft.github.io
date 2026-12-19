@@ -7,6 +7,7 @@ Source for [rupantorsoft.com](https://rupantorsoft.com), deployed by Vercel from
 
 ```
 index.html                          Agency homepage (dark theme)
+404.html                            Not-found page (Vercel serves it for any unknown URL)
 saas/index.html                     /saas — software hub
 saas/postpilot/index.html           /saas/postpilot — Post Pilot product page
 saas/postpilot/signup/index.html    /saas/postpilot/signup — live Supabase signup
