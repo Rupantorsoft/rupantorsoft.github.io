@@ -72,6 +72,24 @@ npm run build
 A GitHub Actions check fails any pull request whose `assets/css/styles.css`
 is out of date.
 
+## Language toggle (Bangla / English)
+
+Every page is written in Bangla, which stays the default. The toggle in each
+header (like the one in BazarOS) switches the whole page to English and back,
+and remembers the choice. `?lang=en` in a link opens a page in English.
+
+- `assets/js/i18n.js` runs the toggle. Every page loads it in `<head>`, without
+  `defer`. Any element with `data-lang-toggle` becomes a toggle button.
+- `assets/js/i18n-en.js` holds the English text, keyed by the Bangla text as
+  written on the page, plus patterns for messages that scripts build with
+  numbers in them. It loads only when someone picks English.
+- When you add or change Bangla text, add its English to `i18n-en.js` (and bump
+  `?v=` in `DICT_URL` in `i18n.js`). In English mode, `rsI18n.missing` in the
+  browser console lists any text on the page that still has no English.
+- `data-i18n-only="bn"` hides an element in English (the privacy and data
+  deletion pages use it for their Bangla version), and `data-i18n-skip` keeps
+  an element from being translated.
+
 ## Icons
 
 Icons are SVG `<symbol>`s in `assets/img/icons.svg`, used as

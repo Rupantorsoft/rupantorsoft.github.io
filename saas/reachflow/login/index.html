@@ -30,6 +30,7 @@
 
   <!-- Styles: built from src/styles.css with `npm run build` -->
   <link rel="stylesheet" href="/assets/css/styles.css">
+  <script src="/assets/js/i18n.js?v=1"></script>
   <script>document.documentElement.classList.add('js');</script>
   <script type="module" src="/assets/js/reachflow/login.js?v=3"></script>
 </head>
@@ -53,7 +54,10 @@
         <span class="h-6 w-px bg-white/10" aria-hidden="true"></span>
         <a href="/saas/reachflow" class="flex min-w-0 items-center gap-2"><span class="rf-logo"><svg class="icon h-4 w-4" aria-hidden="true"><use href="/assets/img/reachflow-icons.svg#i-waves"/></svg></span><span class="font-display text-[15px] font-bold text-white">Reach<span class="text-brand-400">Flow</span></span></a>
       </div>
-      <a href="/saas/reachflow" class="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-white/10 bg-white/[0.04] px-3.5 py-1.5 text-sm font-medium text-slate-300 transition hover:border-white/20 hover:text-white"><svg class="icon h-4 w-4" aria-hidden="true"><use href="/assets/img/icons.svg#i-arrow-left"/></svg><span class="hidden sm:inline">ReachFlow-এ</span> ফিরে যান</a>
+      <div class="flex shrink-0 items-center gap-2">
+        <button type="button" class="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-white/10 bg-white/[0.04] px-3 py-1.5 text-sm font-medium text-slate-300 transition hover:border-white/20 hover:text-white" data-lang-toggle data-compact></button>
+        <a href="/saas/reachflow" class="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-white/10 bg-white/[0.04] px-3.5 py-1.5 text-sm font-medium text-slate-300 transition hover:border-white/20 hover:text-white"><svg class="icon h-4 w-4" aria-hidden="true"><use href="/assets/img/icons.svg#i-arrow-left"/></svg><span class="hidden sm:inline">ReachFlow-এ</span> ফিরে যান</a>
+      </div>
     </div>
   </header>
 

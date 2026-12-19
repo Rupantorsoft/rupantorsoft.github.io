@@ -30,6 +30,7 @@
 
   <!-- Styles: built from src/styles.css with `npm run build` -->
   <link rel="stylesheet" href="/assets/css/styles.css">
+  <script src="/assets/js/i18n.js?v=1"></script>
   <script>document.documentElement.classList.add('js');</script>
   <script src="/assets/js/main.js" defer></script>
   <script type="module" src="/assets/js/dashboard.js?v=1"></script>
@@ -44,7 +45,10 @@
         <img src="/assets/img/logo-96.webp" alt="" width="40" height="40" class="h-10 w-10">
         <span class="font-display text-xl font-bold tracking-tight text-white">Rupantor<span class="text-brand-400">soft</span></span>
       </a>
-      <button type="button" class="btn-ghost px-4 py-2 text-sm" disabled data-logout>লগআউট</button>
+      <div class="flex shrink-0 items-center gap-2">
+        <button type="button" class="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-white/10 bg-white/[0.04] px-3 py-1.5 text-sm font-medium text-slate-300 transition hover:border-white/20 hover:text-white" data-lang-toggle data-compact></button>
+        <button type="button" class="btn-ghost px-4 py-2 text-sm" disabled data-logout>লগআউট</button>
+      </div>
     </div>
   </header>
 
