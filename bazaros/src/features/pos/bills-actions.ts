@@ -16,5 +16,6 @@ export async function voidSaleAction(_prev: ActionState, form: FormData): Promis
   const { error } = await supabase.rpc("void_pos_sale", { p_sale_id: formString(form, "sale_id"), p_reason: reason });
   if (error) return { error: rpcErrorMessage(t, error) };
   revalidatePath("/app/pos/bills");
+  revalidatePath("/app/invoices");
   return { ok: true, at: Date.now() };
 }

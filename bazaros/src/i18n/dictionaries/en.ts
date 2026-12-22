@@ -452,6 +452,7 @@ const en = {
   },
   invoices: {
     new: "New invoice",
+    counterBills: "Counter bills",
     invoiceNo: "Invoice no.",
     customer: "Customer",
     issueDate: "Issue date",

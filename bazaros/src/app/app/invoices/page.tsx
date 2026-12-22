@@ -3,12 +3,14 @@ import Link from "next/link";
 import { FilePlus2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { InvoicesTable, type InvoiceRow } from "@/features/invoices/invoices-table";
+import { DayBills } from "@/features/pos/day-bills";
 import { PageHeader, StatCard } from "@/features/shared/page-header";
 import { SegmentedLinks } from "@/features/shared/segmented-links";
 import { getI18n } from "@/i18n/server";
 import { formatBDT, sumPoisha, toPoisha } from "@/lib/money";
 import { canAccount } from "@/lib/permissions";
 import { requireSection } from "@/features/workspace/guard";
+import { SECTIONS } from "@/features/workspace/sections";
 import { getSupabaseServerClient } from "@/lib/supabase/server";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -18,8 +20,44 @@ export async function generateMetadata(): Promise<Metadata> {
 
 const FILTERS = ["all", "unpaid", "overdue", "paid", "void"] as const;
 
-export default async function InvoicesPage({ searchParams }: { searchParams: Promise<{ status?: string }> }) {
+export default async function InvoicesPage({ searchParams }: { searchParams: Promise<{ status?: string; view?: string; date?: string }> }) {
   const [{ t, lang }, { workspace }, params] = await Promise.all([getI18n(), requireSection("invoices"), searchParams]);
+  // Counter (POS) sales are bills, not invoices: shops with a counter see them in their own tab.
+  const hasCounter = SECTIONS.pos.modes.includes(workspace.businessType);
+  const counterView = hasCounter && params.view === "counter";
+  const header = (
+    <>
+      <PageHeader
+        title={t.app.sections.invoices}
+        actions={
+          canAccount(workspace.role) ? (
+            <Button asChild>
+              <Link href="/app/invoices/new"><FilePlus2 aria-hidden />{t.invoices.new}</Link>
+            </Button>
+          ) : null
+        }
+      />
+      {hasCounter ? (
+        <SegmentedLinks
+          label={t.app.sections.invoices}
+          items={[
+            { href: "/app/invoices", label: t.app.sections.invoices, current: !counterView },
+            { href: "/app/invoices?view=counter", label: t.invoices.counterBills, current: counterView, testId: "counter-bills-tab" },
+          ]}
+        />
+      ) : null}
+    </>
+  );
+  if (counterView) {
+    return (
+      <div className="mx-auto max-w-6xl">
+        {header}
+        <p className="mb-6 text-slate-400">{t.bills.intro}</p>
+        <DayBills workspace={workspace} requestedDate={params.date} dayHref={(date) => `/app/invoices?view=counter&date=${date}`} />
+      </div>
+    );
+  }
+
   const filter = (FILTERS as readonly string[]).includes(params.status ?? "") ? (params.status as (typeof FILTERS)[number]) : "all";
   const supabase = await getSupabaseServerClient();
   const biz = workspace.businessId;
@@ -57,16 +95,7 @@ export default async function InvoicesPage({ searchParams }: { searchParams: Pro
 
   return (
     <div className="mx-auto max-w-6xl">
-      <PageHeader
-        title={t.app.sections.invoices}
-        actions={
-          canAccount(workspace.role) ? (
-            <Button asChild>
-              <Link href="/app/invoices/new"><FilePlus2 aria-hidden />{t.invoices.new}</Link>
-            </Button>
-          ) : null
-        }
-      />
+      {header}
       <div className="mb-6 grid gap-4 sm:grid-cols-3">
         <StatCard label={t.contacts.totalDue} value={formatBDT(receivable, { lang })} tone={receivable > 0 ? "warn" : "good"} />
         <StatCard label={t.invoices.statuses.overdue} value={formatBDT(overdue, { lang })} tone={overdue > 0 ? "bad" : "good"} />
