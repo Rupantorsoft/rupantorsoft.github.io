@@ -38,7 +38,7 @@ export function RoleHelp({ mode }: { mode: BusinessType }) {
           pinned.current = !pinned.current;
           if (pinned.current) setOpen(true);
         }}
-        className="inline-flex size-4 items-center justify-center rounded-full bg-slate-500 text-[11px] font-bold leading-none text-white transition hover:bg-slate-700"
+        className="inline-flex size-4 items-center justify-center rounded-full bg-slate-600 text-[11px] font-bold leading-none text-white transition hover:bg-brand-400 hover:text-ink-950"
       >
         ?
       </Popover.Trigger>
@@ -52,7 +52,7 @@ export function RoleHelp({ mode }: { mode: BusinessType }) {
           onPointerLeave={hover(false)}
           aria-label={t.team.rolesHelp}
           data-testid="role-help"
-          className="z-50 max-h-[var(--radix-popover-content-available-height)] w-[26rem] max-w-[calc(100vw-1.5rem)] overflow-y-auto rounded-md bg-ink-900 p-4 text-left text-xs leading-relaxed text-slate-300 shadow-xl ring-1 ring-white/10"
+          className="z-50 max-h-[var(--radix-popover-content-available-height)] w-[26rem] max-w-[calc(100vw-1.5rem)] overflow-y-auto rounded-2xl bg-ink-800 p-4 normal-case tracking-normal text-left text-xs leading-relaxed text-slate-300 shadow-xl ring-1 ring-white/10"
         >
           <dl className="flex flex-col gap-3">
             {TEAM_ROLES.map((role) => (
@@ -63,7 +63,7 @@ export function RoleHelp({ mode }: { mode: BusinessType }) {
               </div>
             ))}
           </dl>
-          <Popover.Arrow className="fill-ink-900" />
+          <Popover.Arrow className="fill-ink-800" />
         </Popover.Content>
       </Popover.Portal>
     </Popover.Root>
