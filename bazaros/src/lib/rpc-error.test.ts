@@ -10,6 +10,7 @@ describe("rpcErrorMessage", () => {
     );
     expect(rpcErrorMessage(bn, { message: "not_authorized: your role cannot do this in this business" })).toBe("আপনার রোলে এটা করা যায় না।");
     expect(rpcErrorMessage(en, { message: "permission denied for table x", code: "42501" })).toBe("Your role can't do this.");
+    expect(rpcErrorMessage(en, { message: "plan_ended: renew the plan to continue", code: "P0001" })).toBe("The shop's plan has ended. Renew it to continue.");
     expect(rpcErrorMessage(en, { message: "boom" })).toBe("Something went wrong: boom");
   });
 });

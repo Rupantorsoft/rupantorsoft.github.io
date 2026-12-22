@@ -39,6 +39,9 @@ where u.email like '%@bazaros.test';
 
 insert into app_private.platform_admins (user_id, note) values ('a0000000-0000-4000-8000-000000000009', 'demo admin');
 
+-- The plan lock (migration 009) is on locally, so it can be tried out; in production it starts off.
+update app_private.plan_lock set enabled_at = now() - interval '30 days';
+
 -- -----------------------------------------------------------------------------
 -- Retail: Rahim General Store
 -- -----------------------------------------------------------------------------
@@ -232,3 +235,6 @@ begin
                                 v_bank, 25000, null, 'Designer salary');
   perform public.transfer_between_accounts(v_biz, v_bank, v_cash, 5000, 'Petty cash withdrawal');
 end $$;
+
+-- The demo shops' trials run long enough that an old local database doesn't lock them.
+update public.subscriptions set trial_ends_at = now() + interval '1 year' where status = 'trialing';

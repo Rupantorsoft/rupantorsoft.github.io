@@ -17,6 +17,7 @@ import { fill, localDigits } from "@/i18n/format";
 import {
   formatBDT, formatQty, parseAmountInput, parseQtyInput, poishaToInput, toMilli, type Milli, type Poisha,
 } from "@/lib/money";
+import { withBasePath } from "@/lib/config";
 import { cn } from "@/lib/utils";
 import {
   addItem, buildSaleArgs, defaultStep, findByCode, lineAmount, newCart, removeLine, searchItems, setBillDiscount,
@@ -175,6 +176,12 @@ export function PosScreen({ ctx }: { ctx: PosContext }) {
 
   // ---- Keyboard: F2 search, F8 hold, F9 pay; typing anywhere goes to the search box (USB scanners) ----
   const anyDialog = payOpen || customerOpen || holdsOpen || syncOpen || printerOpen || Boolean(lastSaleId);
+  // The plan ended while the POS was open: go to the locked page, but let the cashier finish the open dialog
+  // (e.g. print the receipt) first. A full page load, so the app bar updates too. The bill and the unsent
+  // sales are on the device and come back after the renewal.
+  useEffect(() => {
+    if (engine.planEnded && !anyDialog) window.location.assign(withBasePath("/app/locked"));
+  }, [engine.planEnded, anyDialog]);
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (anyDialog) return;
@@ -454,7 +461,7 @@ export function PosScreen({ ctx }: { ctx: PosContext }) {
               ) : lastSale?.status === "failed" ? (
                 <span className="text-rose-300">{fill(t.pos.receipt.syncFailed, { error: lastSale.lastError ?? "" })}</span>
               ) : (
-                <span className="text-amber-100">{online ? t.pos.sync.syncing : t.pos.receipt.savedOffline}</span>
+                <span className="text-amber-100">{engine.planEnded ? t.pos.receipt.savedPlanEnded : online ? t.pos.sync.syncing : t.pos.receipt.savedOffline}</span>
               )}
             </div>
           </DialogDescription>

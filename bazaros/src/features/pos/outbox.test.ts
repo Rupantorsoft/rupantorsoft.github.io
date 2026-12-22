@@ -43,7 +43,7 @@ async function sale(clientSaleId = crypto.randomUUID(), now = Date.now()) {
 }
 
 /** A fake server that remembers client_sale_ids like the real RPC does. */
-function fakeServer(script: ("ok" | "offline" | "500" | "business")[] = []) {
+function fakeServer(script: ("ok" | "offline" | "500" | "business" | "locked")[] = []) {
   const seen = new Map<string, string>();
   const calls: string[] = [];
   const contacts = new Set<string>();
@@ -53,6 +53,7 @@ function fakeServer(script: ("ok" | "offline" | "500" | "business")[] = []) {
       const step = script.shift() ?? "ok";
       if (step === "offline") throw new TypeError("Failed to fetch");
       if (step === "500") return { data: null, error: { code: "", message: "upstream error" } };
+      if (step === "locked") return { data: null, error: { code: "P0001", message: "plan_ended: renew the plan to continue" } };
       if (step === "business") return { data: null, error: { code: "22023", message: "invalid_item: 1 cart line(s) are not active products of this business" } };
       if (args.p_contact_id && !contacts.has(args.p_contact_id)) return { data: null, error: { code: "23503", message: "fk" } };
       if (!seen.has(args.p_client_sale_id)) seen.set(args.p_client_sale_id, `srv-${seen.size + 1}`);
@@ -91,7 +92,7 @@ describe("sync", () => {
     await sale();
     const server = fakeServer();
     const r = await syncOutbox(db, BIZ, server.api);
-    expect(r).toEqual({ synced: 2, failed: 0, remaining: 0 });
+    expect(r).toEqual({ synced: 2, failed: 0, remaining: 0, planEnded: false });
     expect(server.seen.size).toBe(2);
     expect((await db.outbox.toArray()).every((e) => e.status === "synced" && e.serverSaleId)).toBe(true);
     // nothing left to send
@@ -104,7 +105,7 @@ describe("sync", () => {
     await sale(undefined, t0 + 1);
     const server = fakeServer(["offline"]);
     const r = await syncOutbox(db, BIZ, server.api, () => t0 + 10);
-    expect(r).toEqual({ synced: 0, failed: 0, remaining: 2 });
+    expect(r).toEqual({ synced: 0, failed: 0, remaining: 2, planEnded: false });
     expect(server.calls).toHaveLength(1); // stopped after the first failure
     const first = (await db.outbox.orderBy("createdAt").first())!;
     expect(first).toMatchObject({ status: "pending", attempts: 1, lastError: "Failed to fetch", nextAttemptAt: t0 + 10 + backoffMs(1) });
@@ -128,12 +129,22 @@ describe("sync", () => {
     expect(server.seen.size).toBe(1); // … one sale on the server
   });
 
+  it("a locked shop keeps its sales, in order, and sends them right after the renewal", async () => {
+    await sale(undefined, 1);
+    await sale(undefined, 2);
+    const server = fakeServer(["locked"]);
+    expect(await syncOutbox(db, BIZ, server.api, () => 10)).toEqual({ synced: 0, failed: 0, remaining: 2, planEnded: true });
+    expect(server.calls).toHaveLength(1);
+    // renewed: no backoff to wait for
+    expect(await syncOutbox(db, BIZ, server.api, () => 11)).toEqual({ synced: 2, failed: 0, remaining: 0, planEnded: false });
+  });
+
   it("parks business errors and carries on with the next sale", async () => {
     await sale(undefined, 1);
     await sale(undefined, 2);
     const server = fakeServer(["business", "ok"]);
     const r = await syncOutbox(db, BIZ, server.api, () => 10);
-    expect(r).toEqual({ synced: 1, failed: 1, remaining: 0 });
+    expect(r).toEqual({ synced: 1, failed: 1, remaining: 0, planEnded: false });
     const failed = (await db.outbox.where({ status: "failed" }).toArray())[0]!;
     expect(failed.lastError).toMatch(/^invalid_item/);
     await retryNow(db, BIZ, 20);
@@ -153,7 +164,7 @@ describe("sync", () => {
       }),
     }, 2);
     const server = fakeServer();
-    expect(await syncOutbox(db, BIZ, server.api, () => 10)).toEqual({ synced: 2, failed: 0, remaining: 0 });
+    expect(await syncOutbox(db, BIZ, server.api, () => 10)).toEqual({ synced: 2, failed: 0, remaining: 0, planEnded: false });
     expect(server.contacts.has(customer.id)).toBe(true);
   });
 });
