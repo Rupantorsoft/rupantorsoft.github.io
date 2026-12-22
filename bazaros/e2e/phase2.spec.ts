@@ -30,6 +30,7 @@ test.describe("landing", () => {
     await expect(page.getByTestId("preview-due")).toHaveText("৳162.50");
 
     // BDT pricing, yearly = 10 × monthly
+    await expect(page.getByTestId("price-free")).toHaveText("14 days"); // a trial, not a ৳0 plan
     await expect(page.getByTestId("price-starter")).toHaveText("৳499");
     await page.getByRole("radio", { name: /Yearly/ }).click();
     await expect(page.getByTestId("price-starter")).toHaveText("৳4,990");
