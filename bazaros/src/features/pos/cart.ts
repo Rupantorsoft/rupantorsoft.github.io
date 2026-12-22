@@ -90,7 +90,7 @@ export function summarize(cart: Cart, payments: readonly Payment[], tendered: Po
   };
 }
 
-export type CheckoutProblem = "empty" | "unbalanced" | "zero_payment" | "due_needs_customer" | "short_tendered" | "no_account";
+export type CheckoutProblem = "empty" | "delivery_charge" | "unbalanced" | "zero_payment" | "due_needs_customer" | "short_tendered" | "no_account";
 
 /** Why the sale can't be completed yet (null = ready). Mirrors the RPC's own checks. */
 export function checkoutProblem(
@@ -100,6 +100,8 @@ export function checkoutProblem(
   accounts: readonly PosAccount[],
 ): CheckoutProblem | null {
   if (cart.lines.length === 0) return "empty";
+  // The charge differs per order: it must be entered, or set to 0 (free delivery), never assumed.
+  if (cart.cod && cart.cod.charge === null) return "delivery_charge";
   if (payments.some((p) => p.amount <= 0)) return "zero_payment";
   const s = summarize(cart, payments, tendered);
   if (s.remaining !== 0) return "unbalanced";
@@ -197,7 +199,7 @@ export function buildSaleArgs(input: {
     ...(tendered !== null ? { p_amount_tendered: toDecimalString(tendered) } : {}),
     ...(cart.cod
       ? {
-          p_delivery_charge: toDecimalString(cart.cod.charge),
+          p_delivery_charge: toDecimalString(deliveryCharge(cart)),
           p_cod: {
             delivery_zone: cart.cod.zone,
             courier_name: cart.cod.courier.trim() || "Self delivery",

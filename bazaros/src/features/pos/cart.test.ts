@@ -128,6 +128,19 @@ describe("COD", () => {
   it("lets the courier owe the due without a customer", () => {
     expect(checkoutProblem(cart, [{ method: "bkash", amount: toPoisha("100") }, { method: "due", amount: toPoisha("195") }], null, ACCOUNTS)).toBeNull();
   });
+  it("asks for a delivery charge until one is entered", () => {
+    const open = { ...base, cod: { ...cod, charge: null } };
+    expect(total(open)).toBe(toPoisha("175"));
+    expect(checkoutProblem(open, [{ method: "due", amount: total(open) }], null, ACCOUNTS)).toBe("delivery_charge");
+  });
+  it("allows free delivery and sends an explicit 0", () => {
+    const free = { ...base, cod: { ...cod, charge: toPoisha("0") } };
+    const payments = [{ method: "due" as const, amount: total(free) }];
+    expect(total(free)).toBe(toPoisha("175"));
+    expect(checkoutProblem(free, payments, null, ACCOUNTS)).toBeNull();
+    const args = buildSaleArgs({ cart: free, payments, tendered: null, businessId: "b", branchId: "br", receiptNo: "R", soldAt: new Date(0), accounts: ACCOUNTS });
+    expect(args.p_delivery_charge).toBe("0.00"); // omitted, the RPC would fall back to the shop's default charge
+  });
   it("sends the delivery charge and courier details", () => {
     const args = buildSaleArgs({ cart, payments: [{ method: "due", amount: total(cart) }], tendered: null, businessId: "b", branchId: "br", receiptNo: "R", soldAt: new Date(0), accounts: ACCOUNTS });
     expect(args.p_delivery_charge).toBe("120.00");

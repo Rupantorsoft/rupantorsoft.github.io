@@ -54,7 +54,8 @@ export interface Payment {
 /** Home delivery collected by a courier (cash on delivery). */
 export interface CodInfo {
   zone: "inside_dhaka" | "outside_dhaka";
-  charge: Poisha;
+  /** Entered by the seller for each order; 0 = free delivery, null = not entered yet. */
+  charge: Poisha | null;
   courier: string;
   recipientName: string;
   recipientPhone: string;
@@ -93,8 +94,6 @@ export interface PosContext {
     receiptFooter: string | null;
     receiptLang: Lang;
     timezone: string;
-    /** Default delivery charges for COD orders (businesses.cod_*_charge). */
-    codCharges: { inside_dhaka: Poisha; outside_dhaka: Poisha };
   };
   accounts: PosAccount[];
 }

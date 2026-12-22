@@ -255,6 +255,7 @@ const bn: Dictionary = {
       saving: "সেভ হচ্ছে…",
       problems: {
         empty: "বিল খালি।",
+        delivery_charge: "ডেলিভারি চার্জ লিখুন, অথবা ফ্রি ডেলিভারি বেছে নিন।",
         unbalanced: "পেমেন্টের মোট বিলের সমান হতে হবে।",
         zero_payment: "প্রতিটি পেমেন্টের টাকা ০-এর বেশি হতে হবে।",
         due_needs_customer: "বাকি রাখতে কাস্টমার বেছে নিন।",
@@ -539,6 +540,8 @@ const bn: Dictionary = {
     zone: "ডেলিভারি এলাকা",
     zones: { inside_dhaka: "ঢাকার ভেতরে", outside_dhaka: "ঢাকার বাইরে" },
     charge: "ডেলিভারি চার্জ",
+    freeDelivery: "ফ্রি ডেলিভারি",
+    free: "ফ্রি",
     courier: "কুরিয়ার",
     tracking: "ট্র্যাকিং নং",
     recipient: "প্রাপক",

@@ -68,7 +68,7 @@ export function Receipt({ data, paper, className }: { data: ReceiptData; paper: 
       <Rule />
       <Row label={t.receipt.subtotal} value={money(data.subtotal)} />
       {data.billDiscount > 0 ? <Row label={t.receipt.discount} value={`-${money(data.billDiscount)}`} /> : null}
-      {data.delivery ? <Row label={`${cod.charge} (${cod.zones[data.delivery.zone]})`} value={money(data.delivery.charge)} /> : null}
+      {data.delivery ? <Row label={`${cod.charge} (${cod.zones[data.delivery.zone]})`} value={data.delivery.charge === 0 ? cod.free : money(data.delivery.charge)} /> : null}
       <div className="my-[0.3em] flex justify-between border-y-2 border-black py-[0.3em] text-[1.25em] font-bold">
         <span>{t.receipt.total}</span>
         <span className="tabular-nums">{money(data.total)}</span>

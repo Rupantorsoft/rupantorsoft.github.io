@@ -252,6 +252,7 @@ const en = {
       saving: "Saving…",
       problems: {
         empty: "The bill is empty.",
+        delivery_charge: "Enter the delivery charge, or choose free delivery.",
         unbalanced: "Payments must add up to the bill total.",
         zero_payment: "Every payment line needs an amount above zero.",
         due_needs_customer: "Choose a customer to keep a due (baki).",
@@ -536,6 +537,8 @@ const en = {
     zone: "Delivery area",
     zones: { inside_dhaka: "Inside Dhaka", outside_dhaka: "Outside Dhaka" },
     charge: "Delivery charge",
+    freeDelivery: "Free delivery",
+    free: "Free",
     courier: "Courier",
     tracking: "Tracking no.",
     recipient: "Recipient",
