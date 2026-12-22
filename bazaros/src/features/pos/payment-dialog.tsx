@@ -82,6 +82,8 @@ export function PaymentDialog({
   const tendered = tenderedText.trim() ? parseAmountInput(tenderedText) : null;
   const summary = summarize(cart, payments, tendered);
   const problem = checkoutProblem(cart, payments, tendered, accounts);
+  // A due (বাকি) balances the bill, but that money has not been received.
+  const fullyPaid = summary.remaining === 0 && summary.due === 0;
   const hasCash = rows.some((r) => r.method === "cash");
 
   const update = (key: number, patch: Partial<Row>) => setRows((rs) => rs.map((r) => (r.key === key ? { ...r, ...patch } : r)));
@@ -235,16 +237,17 @@ export function PaymentDialog({
 
           <div
             role="status"
+            data-testid="pay-status"
             className={cn(
               "flex items-center justify-between rounded-xl px-4 py-3 text-sm font-semibold ring-1 ring-inset",
-              summary.remaining === 0 ? "bg-emerald-400/10 text-emerald-200 ring-emerald-400/25" : "bg-amber-400/10 text-amber-100 ring-amber-400/25",
+              fullyPaid ? "bg-emerald-400/10 text-emerald-200 ring-emerald-400/25" : "bg-amber-400/10 text-amber-100 ring-amber-400/25",
             )}
           >
             <span className="inline-flex items-center gap-2">
-              {summary.remaining === 0 ? <CircleCheck aria-hidden className="size-4" /> : null}
-              {summary.remaining === 0 ? t.pos.payment.balanced : summary.remaining > 0 ? t.pos.payment.remaining : t.pos.payment.overpaid}
+              {fullyPaid ? <CircleCheck aria-hidden className="size-4" /> : null}
+              {fullyPaid ? t.pos.payment.balanced : summary.remaining === 0 ? (cart.cod ? t.pos.payment.courierCollects : t.pos.payment.dueLeft) : summary.remaining > 0 ? t.pos.payment.remaining : t.pos.payment.overpaid}
             </span>
-            {summary.remaining !== 0 ? <span className="tabular-nums">{money(Math.abs(summary.remaining) as Poisha)}</span> : null}
+            {fullyPaid ? null : <span className="tabular-nums">{money(Math.abs(summary.remaining || summary.due) as Poisha)}</span>}
           </div>
           {problem && problem !== "unbalanced" ? (
             <p role="alert" className="text-sm text-rose-300">{t.pos.payment.problems[problem]}</p>

@@ -186,6 +186,7 @@ test.describe("phase 4", () => {
     await page.getByLabel("Phone").fill("01999000111");
     await expect(page.getByTestId("pay-total")).toHaveText("৳570.00"); // 450 + 120 delivery
     await expect(page.getByTestId("pay-amount-due")).toHaveValue("570");
+    await expect(page.getByTestId("pay-status")).toHaveText("Due, courier collects৳570.00"); // not "Fully paid"
     await page.getByRole("button", { name: "Complete sale" }).click();
     await expect(page.getByTestId("sale-status")).toHaveAttribute("data-status", "synced", { timeout: 15_000 });
     const receipt = ((await page.getByTestId("receipt-preview").textContent()) ?? "").match(/MAIN-[A-Z2-9]{4}-\d{6}/)![0];
