@@ -52,7 +52,8 @@ export function PosScreen({ ctx }: { ctx: PosContext }) {
   const catalogAt = useLiveQuery(async () => ((await db.meta.get(`catalogAt:${biz}`))?.value as number | undefined) ?? null, [biz]) ?? null;
 
   const pending = outbox.filter((e) => e.status === "pending" || e.status === "syncing").length;
-  const syncing = outbox.some((e) => e.status === "syncing");
+  // Until the queue has been read from the device, never claim "all synced".
+  const syncing = outboxRows === undefined || outbox.some((e) => e.status === "syncing");
   const failed = outbox.filter((e) => e.status === "failed").length;
 
   // Stock shown = last downloaded stock − sales on this device not yet on the server.
