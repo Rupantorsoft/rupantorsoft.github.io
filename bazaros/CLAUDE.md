@@ -236,7 +236,22 @@ BazarOS migrations into the root `supabase/` folder, or the other way round.
   `complete_subscription_payment()`, unique reference) and `bazaros_admin_set_subscription` (plan, status, last day;
   reason required). Both go to the shop's own audit log, shown there as done by "Rupantorsoft" (`isPlatformAction`).
 - The stored status stays `trialing`/`active` after the end date; the RPCs work out `expired` from the dates.
-- The app does not enforce plans yet: an expired or canceled business can still use everything.
+- These changes lock or unlock the shop at once when the plan lock is on (§4e).
+
+## 4e. Plan lock (migration 009)
+
+- A shop without a running trial or plan is locked until it renews. OFF in production until
+  `app_private.plan_lock.enabled_at` is set (`DEPLOY.md` §7); on in the local demo seed. `grace_days` (3) and
+  `lock_trials` (true) are in the same row. Canceled locks at once; Free with no end date never locks.
+- The state is worked out from the dates on every call (`app_private.plan_lock_at`); nothing is stored or scheduled.
+- **Database = the gate, writes only:** `app_private.require_role()` raises `plan_ended: …`, and a trigger does the
+  same for direct table writes. A new write RPC gets this by starting with `require_role()`; a new client-writable
+  tenant table needs the `forbid_write_when_locked` trigger. Only `start_subscription_payment` uses
+  `require_member_role()` (no lock check), so owners can pay. Reads are never refused; nothing is deleted.
+- **App:** `requireSection()` sends a locked shop to `/app/locked`; only billing passes `allowLocked`. `PlanNoticeBar`
+  shows from 7 days before the lock. If the lock state can't be read, the app stays open (the database still refuses).
+- **POS:** `plan_ended` is never a failed sale. It stays `pending`, the POS goes to `/app/locked` once open dialogs
+  are closed, and the queue is sent after the renewal.
 
 ## 5. Engineering standards
 
@@ -270,7 +285,7 @@ BazarOS migrations into the root `supabase/` folder, or the other way round.
 ```bash
 npm install
 npm run db:start      # local Supabase (API :55321, DB :55322, Studio :55323); applies migrations + seed
-npm run db:reset      # re-apply migrations 001–008 and seed 004
+npm run db:reset      # re-apply migrations 001–009 and seed 004
 npm run db:verify     # every supabase/tests/verify_*.sql (RLS, ledger, POS, Phase 4–5 RPCs) - rolls back
 npm run db:lint       # Supabase database linter
 npm run db:types      # regenerate src/lib/database.types.ts

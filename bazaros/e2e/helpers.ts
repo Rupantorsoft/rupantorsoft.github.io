@@ -39,3 +39,21 @@ export async function openAccountMenu(page: Page) {
   await page.getByTestId("account-menu-toggle").click();
   await expect(page.getByRole("menu")).toBeVisible();
 }
+
+/** Signs up a new owner with a new retail shop on its free trial, so the demo shops stay as they are. (English UI.) */
+export async function newShop(page: Page, name: string): Promise<{ email: string; shop: string }> {
+  const stamp = `${Date.now()}${Math.floor(Math.random() * 1000)}`;
+  const email = `e2e-${stamp}@bazaros.test`;
+  const shop = `${name} ${stamp}`;
+  await page.goto(`${APP}/signup`);
+  await page.getByLabel("Your name").fill("E2E Owner");
+  await page.getByLabel("Email").fill(email);
+  await page.getByLabel("Password").fill("e2e-password-123");
+  await page.getByRole("button", { name: "Create account" }).click();
+  await expect(page).toHaveURL(`${APP}/onboarding`);
+  await page.getByText("Retail shop").click();
+  await page.getByLabel("Business name").fill(shop);
+  await page.getByRole("button", { name: "Create workspace" }).click();
+  await expect(page).toHaveURL(`${APP}/app/pos`);
+  return { email, shop };
+}

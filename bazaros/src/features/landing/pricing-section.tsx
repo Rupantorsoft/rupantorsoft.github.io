@@ -35,7 +35,10 @@ export function PricingSection() {
 
       <div className="grid w-full gap-4 sm:grid-cols-2 lg:grid-cols-4">
         {PLAN_KEYS.map((key) => {
-          const plan = t.plans[key];
+          // New shops start on a 14-day trial (create_business_workspace). Free is not something an owner can
+          // choose, only an admin can set it, so the first card is the trial.
+          const isTrial = key === "free";
+          const plan = isTrial ? t.landing.trial : t.plans[key];
           const popular = key === POPULAR_PLAN;
           return (
             <div key={key} className={cn("glass-card relative flex flex-col", popular && "border-brand-400/60 bg-brand-400/[0.06] shadow-[0_30px_60px_-30px_rgba(34,205,240,0.5)]")}>
@@ -44,9 +47,9 @@ export function PricingSection() {
               <p className="mt-1 min-h-10 text-sm text-slate-400">{plan.blurb}</p>
               <p className="mt-4 flex items-baseline gap-1">
                 <span className="font-display text-3xl font-bold tracking-tight text-white" data-testid={`price-${key}`}>
-                  {formatBDT(planPrice(key, billing), { lang, decimals: "auto" })}
+                  {isTrial ? t.landing.trial.length : formatBDT(planPrice(key, billing), { lang, decimals: "auto" })}
                 </span>
-                <span className="text-sm text-slate-400">{billing === "monthly" ? t.common.perMonth : t.common.perYear}</span>
+                <span className="text-sm text-slate-400">{isTrial ? t.landing.trial.price : billing === "monthly" ? t.common.perMonth : t.common.perYear}</span>
               </p>
               <ul className="mt-6 flex flex-1 flex-col gap-2.5 text-sm text-slate-300">
                 {plan.features.map((f) => (
@@ -57,7 +60,7 @@ export function PricingSection() {
                 ))}
               </ul>
               <Button asChild className="mt-6" variant={popular ? "default" : "outline"}>
-                <Link href="/signup">{key === "free" ? t.common.signup : t.landing.choosePlan}</Link>
+                <Link href="/signup">{isTrial ? t.common.signup : t.landing.choosePlan}</Link>
               </Button>
             </div>
           );

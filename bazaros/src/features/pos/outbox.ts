@@ -123,9 +123,15 @@ export async function enqueueCustomer(
  * park them for a manager. Everything else (network, timeouts, 5xx, rate limits) is retried.
  */
 export function isPermanent(error: ApiError): boolean {
+  if (isPlanEnded(error)) return false;
   const code = error.code ?? "";
   if (["P0001", "22023", "22P02", "42501", "23505", "23503", "23514", "23502", "PGRST202", "PGRST204"].includes(code)) return true;
   return /^(not_authorized|invalid_input|invalid_item|invalid_account|payment_mismatch|due_requires_customer|insufficient_stock|not_found):/.test(error.message);
+}
+
+/** The shop is locked until it renews (migration 009). The sale is fine: keep it and send it after the renewal. */
+export function isPlanEnded(error: ApiError): boolean {
+  return error.message.startsWith("plan_ended:");
 }
 
 export function backoffMs(attempts: number): number {
@@ -138,6 +144,8 @@ export interface SyncResult {
   synced: number;
   failed: number;
   remaining: number;
+  /** The server refused because the shop is locked. Nothing was lost; the queue waits for the renewal. */
+  planEnded: boolean;
 }
 
 /**
@@ -154,6 +162,7 @@ export function syncOutbox(db: PosDb, businessId: string, api: SyncApi, now: () 
 async function runSync(db: PosDb, businessId: string, api: SyncApi, now: () => number): Promise<SyncResult> {
   let synced = 0;
   let failed = 0;
+  let planEnded = false;
   // A tab that closed mid-request leaves "syncing" rows: they are safe to resend.
   await db.outbox.where({ businessId, status: "syncing" }).modify({ status: "pending" });
 
@@ -180,6 +189,12 @@ async function runSync(db: PosDb, businessId: string, api: SyncApi, now: () => n
       synced++;
       continue;
     }
+    if (isPlanEnded(error)) {
+      // No backoff: the next run (every 30s, or when the POS opens) goes through as soon as the plan is renewed.
+      await db.outbox.update(entry.id, { status: "pending", lastError: error.message });
+      planEnded = true;
+      break;
+    }
     const attempts = entry.attempts + 1;
     if (isPermanent(error)) {
       await db.outbox.update(entry.id, { status: "failed", attempts, lastError: error.message });
@@ -190,7 +205,7 @@ async function runSync(db: PosDb, businessId: string, api: SyncApi, now: () => n
     break; // offline or server trouble: try again later, in order
   }
   const remaining = await db.outbox.where({ businessId, status: "pending" }).count();
-  return { synced, failed, remaining };
+  return { synced, failed, remaining, planEnded };
 }
 
 /** Puts failed / backed-off entries back at the front of the queue (the "retry now" button). */

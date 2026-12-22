@@ -59,11 +59,13 @@ export function useSyncEngine(db: PosDb, ctx: PosContext, online: boolean) {
   const api = useMemo(() => supabaseSyncApi(supabase), [supabase]);
   const [catalogState, setCatalogState] = useState<{ loading: boolean; error: string | null }>(() => ({ loading: navigator.onLine, error: null }));
 
+  const [planEnded, setPlanEnded] = useState(false);
+
   // No "syncing" flag here: the outbox marks rows "syncing" while a request is in flight, and the UI
   // reads that live from IndexedDB.
-  const sync = useCallback(async () => {
-    if (!navigator.onLine) return;
-    await syncOutbox(db, ctx.businessId, api);
+  const sync = useCallback((): Promise<void> => {
+    if (!navigator.onLine) return Promise.resolve();
+    return syncOutbox(db, ctx.businessId, api).then((r) => setPlanEnded(r.planEnded));
   }, [db, ctx.businessId, api]);
 
   /** Downloads the catalog. State changes only in the request's callbacks, so effects may call it. */
@@ -93,5 +95,5 @@ export function useSyncEngine(db: PosDb, ctx: PosContext, online: boolean) {
     if (online) void sync();
   }, [online, sync]);
 
-  return { sync, refreshCatalog, catalogLoading: catalogState.loading, catalogError: catalogState.error };
+  return { sync, planEnded, refreshCatalog, catalogLoading: catalogState.loading, catalogError: catalogState.error };
 }

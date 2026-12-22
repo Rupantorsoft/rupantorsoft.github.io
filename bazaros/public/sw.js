@@ -11,7 +11,7 @@
  *
  * Bump VERSION when this file's caching rules change.
  */
-const VERSION = "v1";
+const VERSION = "v2";
 const BASE = "/saas/bazaros";
 const STATIC_CACHE = `bazaros-static-${VERSION}`;
 const PAGE_CACHE = `bazaros-pages-${VERSION}`;
@@ -101,8 +101,9 @@ async function networkFirstPage(event, url) {
   try {
     const res = await withTimeout(fetch(event.request), NETWORK_TIMEOUT_MS);
     if (cacheablePage(url) && cacheable(res)) await pages.put(key, res.clone());
-    // Bounced to the login page (signed out / session expired): forget the cached POS page.
-    if (res.redirected && new URL(res.url).pathname === `${BASE}/login`) await pages.delete(POS_URL);
+    // Bounced to the login page (signed out / session expired) or the locked page (plan ended): forget the
+    // cached POS page. Unsent sales are in IndexedDB and stay there.
+    if (res.redirected && [`${BASE}/login`, `${BASE}/app/locked`].includes(new URL(res.url).pathname)) await pages.delete(POS_URL);
     return res;
   } catch {
     const cached = await pages.match(key);

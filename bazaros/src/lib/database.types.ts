@@ -1031,6 +1031,14 @@ isOneToOne: false
 "bazaros_is_admin":
 { Args: Record<PropertyKey, never>; Returns: boolean
                            },
+"bazaros_is_locked":
+{ Args: { "p_business_id": string }; Returns: boolean
+                           },
+"bazaros_plan_access":
+{ Args: Record<PropertyKey, never>; Returns: {
+              "business_id": string,"ended_at": string,"locked": boolean,"locks_at": string,"reason": string
+            }[]
+                           },
 "close_register_session":
 { Args: { "p_counted_cash": number,"p_note"?: string,"p_register_session_id": string }; Returns: Json
                            },

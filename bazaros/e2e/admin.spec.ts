@@ -1,5 +1,5 @@
-import { expect, test, type Page } from "@playwright/test";
-import { APP, chooseEnglish, login, openAccountMenu } from "./helpers";
+import { expect, test } from "@playwright/test";
+import { APP, chooseEnglish, login, newShop, openAccountMenu } from "./helpers";
 
 // The platform admin panel (/admin): who gets in, finding a business, recording a payment by hand and
 // changing a plan. Uses its own new shop, so the demo shops keep their plan.
@@ -7,23 +7,6 @@ import { APP, chooseEnglish, login, openAccountMenu } from "./helpers";
 test.beforeEach(async ({ context, baseURL }) => {
   await chooseEnglish(context, baseURL);
 });
-
-async function newShop(page: Page): Promise<{ email: string; shop: string }> {
-  const stamp = `${Date.now()}${Math.floor(Math.random() * 1000)}`;
-  const email = `e2e-admin-${stamp}@bazaros.test`;
-  const shop = `E2E Admin Shop ${stamp}`;
-  await page.goto(`${APP}/signup`);
-  await page.getByLabel("Your name").fill("E2E Owner");
-  await page.getByLabel("Email").fill(email);
-  await page.getByLabel("Password").fill("e2e-password-123");
-  await page.getByRole("button", { name: "Create account" }).click();
-  await expect(page).toHaveURL(`${APP}/onboarding`);
-  await page.getByText("Retail shop").click();
-  await page.getByLabel("Business name").fill(shop);
-  await page.getByRole("button", { name: "Create workspace" }).click();
-  await expect(page).toHaveURL(`${APP}/app/pos`);
-  return { email, shop };
-}
 
 test("signed out: /admin asks for a login and comes back", async ({ page }) => {
   await page.goto(`${APP}/admin`);
@@ -47,7 +30,7 @@ test("a shop owner gets a 404 and no menu link", async ({ page }) => {
 });
 
 test("record a payment, change the plan, and the owner sees both", async ({ page, browser, baseURL }) => {
-  const { email, shop } = await newShop(page);
+  const { email, shop } = await newShop(page, "E2E Admin Shop");
 
   const adminContext = await browser.newContext({ baseURL });
   await chooseEnglish(adminContext, baseURL);

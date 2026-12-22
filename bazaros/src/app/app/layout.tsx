@@ -6,6 +6,7 @@ import { InstallButton } from "@/features/pwa/install-button";
 import { ServiceWorkerRegistrar } from "@/features/pwa/service-worker";
 import { AccountMenu } from "@/features/workspace/account-menu";
 import { AppNav } from "@/features/workspace/app-nav";
+import { PlanNoticeBar } from "@/features/workspace/plan-notice";
 import { canOpenSection, navSectionsFor, primaryAction } from "@/features/workspace/sections";
 import { getI18n } from "@/i18n/server";
 import { withBasePath } from "@/lib/config";
@@ -18,11 +19,13 @@ import { cn } from "@/lib/utils";
  * avatar account menu on the right. Fixed glow + grid backdrop, content up to max-w-7xl.
  */
 export default async function WorkspaceLayout({ children }: { children: React.ReactNode }) {
-  const [{ t, lang }, { user, workspace, workspaces }, platformAdmin] = await Promise.all([getI18n(), requireWorkspace(), isPlatformAdmin()]);
+  const [{ t, lang }, { user, workspace, workspaces, planNotice }, platformAdmin] = await Promise.all([getI18n(), requireWorkspace(), isPlatformAdmin()]);
   const label = (w: { name: string; nameBn: string | null }) => (lang === "bn" && w.nameBn ? w.nameBn : w.name);
   const mode = workspace.businessType;
   const role = workspace.role;
-  const action = primaryAction(mode, role);
+  // A locked shop keeps only the locked page, billing, switching business and logging out.
+  const locked = planNotice?.locked ?? false;
+  const action = locked ? null : primaryAction(mode, role);
 
   return (
     <div className="relative flex min-h-dvh flex-col">
@@ -58,7 +61,7 @@ export default async function WorkspaceLayout({ children }: { children: React.Re
             </Link>
           </div>
 
-          <AppNav sections={navSectionsFor(mode, role)} />
+          {locked ? null : <AppNav sections={navSectionsFor(mode, role)} />}
 
           <div className="flex h-16 items-center justify-end gap-1.5 sm:gap-2.5 xl:col-start-3 xl:row-start-1">
             <InstallButton />
@@ -76,15 +79,17 @@ export default async function WorkspaceLayout({ children }: { children: React.Re
               roleLabel={t.app.role[role]}
               others={workspaces.filter((w) => w.businessId !== workspace.businessId).map((w) => ({ businessId: w.businessId, name: label(w) }))}
               links={{
-                settings: canOpenSection("settings", mode, role),
+                settings: !locked && canOpenSection("settings", mode, role),
                 billing: role === "owner",
-                audit: canOpenSection("audit", mode, role),
+                audit: !locked && canOpenSection("audit", mode, role),
                 admin: platformAdmin,
               }}
             />
           </div>
         </div>
       </header>
+
+      {planNotice && !locked ? <PlanNoticeBar notice={planNotice} isOwner={role === "owner"} t={t} lang={lang} /> : null}
 
       {/* min-w-0: a wide table must scroll inside its own box, never widen the page */}
       <main id="main" className="mx-auto w-full min-w-0 max-w-7xl flex-1 px-4 py-6 sm:px-6 md:py-8 lg:px-8">{children}</main>
