@@ -1,7 +1,8 @@
 import type { Dictionary } from "@/i18n/dictionaries/en";
 import { fill } from "@/i18n/format";
 
-const CODES = ["not_authorized", "invalid_input", "invalid_state", "overpayment", "insufficient_stock", "not_found", "plan_ended"] as const;
+const CODES = ["not_authorized", "invalid_input", "invalid_state", "overpayment", "insufficient_stock", "not_found", "plan_ended",
+  "already_member", "protected_member"] as const;
 
 /**
  * Our RPCs raise '<code>: <detail>' (see 003_ledger_rpcs_and_views.sql). Turn that into the user's language;

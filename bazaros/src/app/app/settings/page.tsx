@@ -1,13 +1,16 @@
+import { Suspense } from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ChevronRight } from "lucide-react";
 import { LanguageToggle } from "@/components/language-toggle";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { TeamSection, TeamSkeleton } from "@/features/team/team-section";
 import { ModeSwitch } from "@/features/workspace/mode-switch";
 import { fill } from "@/i18n/format";
 import { getI18n } from "@/i18n/server";
 import { requireSection } from "@/features/workspace/guard";
+import { canViewTeam } from "@/lib/permissions";
 
 export async function generateMetadata(): Promise<Metadata> {
   const { t } = await getI18n();
@@ -55,6 +58,12 @@ export default async function SettingsPage() {
             </CardHeader>
           </Card>
         </Link>
+      ) : null}
+
+      {canViewTeam(workspace.role) ? (
+        <Suspense fallback={<TeamSkeleton label={t.team.loading} />}>
+          <TeamSection workspace={workspace} />
+        </Suspense>
       ) : null}
 
       <Card>

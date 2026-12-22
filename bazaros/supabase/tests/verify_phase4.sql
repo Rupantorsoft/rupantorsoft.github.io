@@ -27,7 +27,7 @@ declare v_biz uuid := (public.create_business_workspace('P4 Shop A', 'retail') -
 begin
   perform bz_test.put('biz_a', v_biz);
   perform bz_test.put('cash_a', (select id from public.accounts where business_id = v_biz and account_type = 'cash_drawer'));
-  insert into public.business_members (business_id, user_id, role) values (v_biz, bz_test.id('cashier_a'), 'cashier');
+  perform bz_test.add_member(v_biz, bz_test.id('cashier_a'), 'cashier');
   perform public.record_cash_adjustment(v_biz, bz_test.id('cash_a'), 'opening_balance', 5000, 'float');
 end $$;
 

@@ -5,6 +5,7 @@ import { BazarosMark, RupantorsoftLogo } from "@/components/brand";
 import { SITE_LINKS } from "@/components/site-links";
 import { LanguageToggle } from "@/components/language-toggle";
 import { OnboardingForm } from "@/features/onboarding/onboarding-form";
+import { acceptInvites } from "@/features/team/accept";
 import { getI18n } from "@/i18n/server";
 import { getUser } from "@/lib/session";
 
@@ -16,6 +17,8 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function OnboardingPage() {
   const [{ t }, user] = await Promise.all([getI18n(), getUser()]);
   if (!user) redirect("/login?next=/onboarding");
+  // Staff who were added to a shop go straight to it instead of making one of their own.
+  if ((await acceptInvites()) > 0) redirect("/app");
 
   return (
     <div className="relative min-h-dvh overflow-hidden">

@@ -19,6 +19,7 @@ export function FormDialog({
   submitLabel,
   children,
   wide = false,
+  destructive = false,
   onSuccess,
   testId,
 }: {
@@ -29,6 +30,8 @@ export function FormDialog({
   submitLabel: string;
   children: React.ReactNode;
   wide?: boolean;
+  /** Red submit button, for removing things. */
+  destructive?: boolean;
   onSuccess?: (state: ActionState) => void;
   testId?: string;
 }) {
@@ -53,14 +56,16 @@ export function FormDialog({
           <DialogTitle>{title}</DialogTitle>
           <DialogDescription className={description ? undefined : "sr-only"}>{description ?? title}</DialogDescription>
           {/* key: a fresh form (cleared fields) every time the dialog opens */}
-          <form key={String(open) + (handled ?? "")} action={formAction} className="mt-5 flex flex-col gap-4">
+          {/* onReset: React resets a form after its action, also after an error. That would silently put a changed
+              select or radio back to its first value, so keep what the user chose. */}
+          <form key={String(open) + (handled ?? "")} action={formAction} onReset={(e) => e.preventDefault()} className="mt-5 flex flex-col gap-4">
             {children}
             {state.error && !state.ok ? (
               <p role="alert" className="rounded-xl bg-rose-400/10 px-4 py-3 text-sm text-rose-200 ring-1 ring-inset ring-rose-400/25">{state.error}</p>
             ) : null}
             <div className="flex justify-end gap-2 pt-1">
               <Button type="button" variant="ghost" onClick={() => setOpen(false)}>{t.ui.cancel}</Button>
-              <Button type="submit" disabled={pending}>
+              <Button type="submit" variant={destructive ? "destructive" : "default"} disabled={pending}>
                 {pending ? <Loader2 aria-hidden className="animate-spin" /> : null}
                 {pending ? t.ui.saving : submitLabel}
               </Button>

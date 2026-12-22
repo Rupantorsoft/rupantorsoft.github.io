@@ -43,10 +43,9 @@ begin
   perform bz_test.put('biz_a', v_biz);
   perform bz_test.put('cash_a',  (select id from public.accounts where business_id = v_biz and account_type = 'cash_drawer'));
   perform bz_test.put('bkash_a', (select id from public.accounts where business_id = v_biz and account_type = 'bkash'));
-  insert into public.business_members (business_id, user_id, role) values
-    (v_biz, bz_test.id('cashier_a'), 'cashier'),
-    (v_biz, bz_test.id('manager_a'), 'manager'),
-    (v_biz, bz_test.id('acct_a'),    'accountant');
+  perform bz_test.add_member(v_biz, bz_test.id('cashier_a'), 'cashier');
+  perform bz_test.add_member(v_biz, bz_test.id('manager_a'), 'manager');
+  perform bz_test.add_member(v_biz, bz_test.id('acct_a'),    'accountant');
   perform public.record_cash_adjustment(v_biz, bz_test.id('cash_a'),  'opening_balance', 5000, 'float');
   perform public.record_cash_adjustment(v_biz, bz_test.id('bkash_a'), 'opening_balance', 3000, 'bkash');
   select id into v_cat from public.expense_categories where business_id = v_biz and name = 'Rent';
