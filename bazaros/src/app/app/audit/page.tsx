@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { ChevronLeft, ChevronRight, ShieldCheck } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
-import { AUDIT_GROUPS, auditDetail, auditLabel, isAuditGroup } from "@/features/audit/describe";
+import { AUDIT_GROUPS, auditDetail, auditLabel, isAuditGroup, isPlatformAction } from "@/features/audit/describe";
 import { ExportMenu } from "@/features/shared/export-menu";
 import { EmptyRow, PageHeader, Table, Td, Th } from "@/features/shared/page-header";
 import { SegmentedLinks } from "@/features/shared/segmented-links";
@@ -52,7 +52,7 @@ export default async function AuditPage({ searchParams }: { searchParams: Promis
     at: formatDateTime(r.created_at, lang),
     action: r.action,
     label: auditLabel(r.action, t),
-    actor: r.actor_id ? (who.get(r.actor_id) ?? t.audit.formerMember) : t.audit.system,
+    actor: isPlatformAction(r.action, obj(r.new_data)) ? t.audit.platformAdmin : r.actor_id ? (who.get(r.actor_id) ?? t.audit.formerMember) : t.audit.system,
     detail: auditDetail(r.action, obj(r.old_data), obj(r.new_data), t, lang),
     reason: r.reason ?? "",
   }));

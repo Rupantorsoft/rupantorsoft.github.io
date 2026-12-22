@@ -1006,6 +1006,31 @@ isOneToOne: false
             "attach_subscription_payment_ref":
 { Args: { "p_payment_id": string,"p_provider_payment_id": string }; Returns: undefined
                            },
+"bazaros_admin_business":
+{ Args: { "p_business_id": string }; Returns: Json
+                           },
+"bazaros_admin_businesses":
+{ Args: { "p_limit"?: number,"p_offset"?: number,"p_search"?: string,"p_state"?: string }; Returns: {
+              "business_type": Database["public"]['Enums']["business_type"],"created_at": string,"ends_at": string,"id": string,"name": string,"name_bn": string,"owner_email": string,"phone": string,"plan": Database["public"]['Enums']["subscription_plan"],"state": string,"total_count": number
+            }[]
+                           },
+"bazaros_admin_overview":
+{ Args: Record<PropertyKey, never>; Returns: Json
+                           },
+"bazaros_admin_payments":
+{ Args: { "p_limit"?: number,"p_offset"?: number,"p_status"?: Database["public"]['Enums']["subscription_payment_status"] }; Returns: {
+              "amount": number,"business_id": string,"business_name": string,"created_at": string,"failure_reason": string,"id": string,"period": Database["public"]['Enums']["billing_period"],"plan": Database["public"]['Enums']["subscription_plan"],"provider": Database["public"]['Enums']["billing_provider"],"provider_trx_id": string,"status": Database["public"]['Enums']["subscription_payment_status"],"total_count": number
+            }[]
+                           },
+"bazaros_admin_record_payment":
+{ Args: { "p_amount": number,"p_business_id": string,"p_client_ref": string,"p_period": Database["public"]['Enums']["billing_period"],"p_plan": Database["public"]['Enums']["subscription_plan"],"p_reference": string }; Returns: Json
+                           },
+"bazaros_admin_set_subscription":
+{ Args: { "p_business_id": string,"p_plan": Database["public"]['Enums']["subscription_plan"],"p_reason": string,"p_status": Database["public"]['Enums']["subscription_status"],"p_until": string }; Returns: undefined
+                           },
+"bazaros_is_admin":
+{ Args: Record<PropertyKey, never>; Returns: boolean
+                           },
 "close_register_session":
 { Args: { "p_counted_cash": number,"p_note"?: string,"p_register_session_id": string }; Returns: Json
                            },

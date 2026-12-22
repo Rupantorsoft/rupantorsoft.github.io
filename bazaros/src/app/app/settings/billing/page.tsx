@@ -173,7 +173,7 @@ export default async function BillingPage({ searchParams }: { searchParams: Prom
                 <tr key={p.id} data-status={p.status}>
                   <Td className="whitespace-nowrap text-slate-400">{formatDateTime(p.created_at, lang)}</Td>
                   <Td>{t.plans[p.plan].name} · {p.period === "monthly" ? t.billing.monthly : t.billing.yearly}</Td>
-                  <Td>{p.provider === "bkash" ? "bKash" : t.billing.sslcommerz}</Td>
+                  <Td>{p.provider === "bkash" ? "bKash" : t.billing[p.provider]}</Td>
                   <Td align="right">{money(p.amount)}</Td>
                   <Td>
                     <Badge variant={p.status === "paid" ? "success" : p.status === "pending" ? "default" : "warning"}>{t.billing.paymentStatus[p.status]}</Badge>

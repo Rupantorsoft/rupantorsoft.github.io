@@ -37,6 +37,13 @@ export const getUser = cache(async (): Promise<SessionUser | null> => {
   return { id: claims.sub, email: typeof claims.email === "string" ? claims.email : null };
 });
 
+/** Is this user a Rupantorsoft platform admin (the /admin panel)? False on any error: the panel stays closed. */
+export const isPlatformAdmin = cache(async (): Promise<boolean> => {
+  const supabase = await getSupabaseServerClient();
+  const { data, error } = await supabase.rpc("bazaros_is_admin");
+  return !error && data === true;
+});
+
 /** Businesses the user is an active member of. RLS already limits rows to the user's own. */
 export const getWorkspaces = cache(async (userId: string): Promise<Workspace[]> => {
   const supabase = await getSupabaseServerClient();

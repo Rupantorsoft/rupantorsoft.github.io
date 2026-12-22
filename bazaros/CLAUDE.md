@@ -18,6 +18,7 @@ BazarOS migrations into the root `supabase/` folder, or the other way round.
 | Landing | `/saas/bazaros` |
 | Auth | `/saas/bazaros/login`, `/saas/bazaros/signup`, `/saas/bazaros/auth/callback` |
 | Workspace | `/saas/bazaros/app/{pos,inventory,invoices,contacts,expenses,cashflow,closing,audit,settings}`, `/app/pos/bills`, `/app/settings/billing` |
+| Platform admin | `/saas/bazaros/admin`, `/admin/businesses` (+ `/[id]`), `/admin/payments` (Rupantorsoft staff only, §4d) |
 | API | `/saas/bazaros/api/...` (Route Handlers; webhooks under `/saas/bazaros/api/webhooks/...`) |
 | PWA | `manifest.webmanifest`: `start_url: /saas/bazaros/app/pos`, `scope: /saas/bazaros/` |
 
@@ -223,6 +224,20 @@ BazarOS migrations into the root `supabase/` folder, or the other way round.
   (`ServiceWorkerRegistrar` in the workspace layout). Bump `VERSION` in `sw.js` when its caching rules change.
   Icons: `public/icons/` (generated from `bazaros.svg`, the same mark as `BazarosMark`).
 
+## 4d. Platform admin panel (`/admin`; `src/features/admin/`)
+
+- Rupantorsoft's own view of BazarOS customers: overview, businesses, subscription payments. It is NOT a tenant
+  role: access is a row in `app_private.platform_admins`, added from the SQL editor only (`DEPLOY.md` §6).
+- Every page and Server Action starts with `requirePlatformAdmin()` (404 for anyone else), and every
+  `bazaros_admin_*` RPC (migration 008) checks again. Admins act as themselves; never use the service-role key here.
+- **Tenant privacy:** admins see identity, plan and row COUNTS, never a shop's amounts, contacts or ledgers. Admin
+  rights add no RLS access. Keep it that way.
+- Writes: `bazaros_admin_record_payment` (money received by hand, provider `manual`, settled through
+  `complete_subscription_payment()`, unique reference) and `bazaros_admin_set_subscription` (plan, status, last day;
+  reason required). Both go to the shop's own audit log, shown there as done by "Rupantorsoft" (`isPlatformAction`).
+- The stored status stays `trialing`/`active` after the end date; the RPCs work out `expired` from the dates.
+- The app does not enforce plans yet: an expired or canceled business can still use everything.
+
 ## 5. Engineering standards
 
 - TypeScript `strict` + `noUncheckedIndexedAccess`. No `any` in app code.
@@ -255,7 +270,7 @@ BazarOS migrations into the root `supabase/` folder, or the other way round.
 ```bash
 npm install
 npm run db:start      # local Supabase (API :55321, DB :55322, Studio :55323); applies migrations + seed
-npm run db:reset      # re-apply migrations 001–007 and seed 004
+npm run db:reset      # re-apply migrations 001–008 and seed 004
 npm run db:verify     # every supabase/tests/verify_*.sql (RLS, ledger, POS, Phase 4–5 RPCs) - rolls back
 npm run db:lint       # Supabase database linter
 npm run db:types      # regenerate src/lib/database.types.ts
@@ -267,4 +282,4 @@ npm run db:test-local # migrations + seed + verification on a throwaway Postgres
 ```
 
 Demo logins (local only, password `BazarOS-demo-2026`): `rahim@bazaros.test` (retail owner),
-`karim@bazaros.test` (cashier), `nadia@bazaros.test` (service owner).
+`karim@bazaros.test` (cashier), `nadia@bazaros.test` (service owner), `admin@bazaros.test` (platform admin, `/admin`).

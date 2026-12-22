@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import bn from "@/i18n/dictionaries/bn";
 import en from "@/i18n/dictionaries/en";
-import { AUDIT_GROUPS, auditDetail, auditLabel, isAuditGroup } from "./describe";
+import { AUDIT_GROUPS, auditDetail, auditLabel, isAuditGroup, isPlatformAction } from "./describe";
 
 describe("auditLabel", () => {
   it("names known actions in both languages", () => {
@@ -30,6 +30,18 @@ describe("auditDetail", () => {
   });
   it("summarises stock changes", () => {
     expect(auditDetail("stock.damage", null, { sku: "SOAP-1", quantity: -2, on_hand_after: 18 }, en, "en")).toBe("SOAP-1 · qty -2 · now 18 in stock");
+  });
+  it("summarises a plan change by Rupantorsoft", () => {
+    const from = { plan: "starter", status: "trialing", ends_at: "2026-12-25T17:59:59Z" };
+    expect(auditDetail("subscription.admin_changed", from, { plan: "growth", status: "active", ends_at: "2027-01-31T17:59:59+00:00" }, en, "en")).toBe(
+      "Starter Free trial → Growth Active · until 31 Jan 2027",
+    );
+    expect(auditDetail("subscription.admin_changed", null, { plan: "free", status: "canceled", ends_at: null }, en, "en")).toBe("Free Canceled");
+  });
+  it("marks entries made by Rupantorsoft", () => {
+    expect(isPlatformAction("subscription.admin_changed", null)).toBe(true);
+    expect(isPlatformAction("subscription.paid", { provider: "manual" })).toBe(true);
+    expect(isPlatformAction("subscription.paid", { provider: "bkash" })).toBe(false);
   });
   it("never throws on odd or missing data", () => {
     expect(auditDetail("sale.voided", null, null, en, "en")).toBe("");

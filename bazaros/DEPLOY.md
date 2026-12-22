@@ -129,3 +129,17 @@ Test in the gateways' sandboxes before switching to live keys.
 - [ ] A sandbox bKash payment and a sandbox SSLCommerz payment both end on "Payment received", and the
       audit log shows "Subscription paid".
 - [ ] The rest of rupantorsoft.com (home, `/saas`, Post Pilot, ReachFlow) is unchanged.
+
+## 6. Platform admin panel (`/saas/bazaros/admin`)
+
+1. In the Supabase SQL editor, run `supabase/migrations/008_platform_admin.sql` once. Until then the panel answers
+   404 for everyone and the rest of BazarOS works as before.
+2. Give a person access (they need a BazarOS login first):
+
+   ```sql
+   insert into app_private.platform_admins (user_id, note)
+   select id, 'owner' from auth.users where email = 'person@example.com';
+   ```
+
+   To remove access: `delete from app_private.platform_admins where user_id = (select id from auth.users where email = '…');`
+3. They open `https://rupantorsoft.com/saas/bazaros/admin`, or "Admin panel" in the account menu.

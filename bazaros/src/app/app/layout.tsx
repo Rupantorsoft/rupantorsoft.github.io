@@ -9,7 +9,7 @@ import { AppNav } from "@/features/workspace/app-nav";
 import { canOpenSection, navSectionsFor, primaryAction } from "@/features/workspace/sections";
 import { getI18n } from "@/i18n/server";
 import { withBasePath } from "@/lib/config";
-import { requireWorkspace } from "@/lib/session";
+import { isPlatformAdmin, requireWorkspace } from "@/lib/session";
 import { cn } from "@/lib/utils";
 
 /**
@@ -18,7 +18,7 @@ import { cn } from "@/lib/utils";
  * avatar account menu on the right. Fixed glow + grid backdrop, content up to max-w-7xl.
  */
 export default async function WorkspaceLayout({ children }: { children: React.ReactNode }) {
-  const [{ t, lang }, { user, workspace, workspaces }] = await Promise.all([getI18n(), requireWorkspace()]);
+  const [{ t, lang }, { user, workspace, workspaces }, platformAdmin] = await Promise.all([getI18n(), requireWorkspace(), isPlatformAdmin()]);
   const label = (w: { name: string; nameBn: string | null }) => (lang === "bn" && w.nameBn ? w.nameBn : w.name);
   const mode = workspace.businessType;
   const role = workspace.role;
@@ -79,6 +79,7 @@ export default async function WorkspaceLayout({ children }: { children: React.Re
                 settings: canOpenSection("settings", mode, role),
                 billing: role === "owner",
                 audit: canOpenSection("audit", mode, role),
+                admin: platformAdmin,
               }}
             />
           </div>

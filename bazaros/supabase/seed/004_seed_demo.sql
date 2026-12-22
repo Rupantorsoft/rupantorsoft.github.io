@@ -7,6 +7,7 @@
 --   rahim@bazaros.test   owner   · Rahim General Store (retail)
 --   karim@bazaros.test   cashier · Rahim General Store
 --   nadia@bazaros.test   owner   · Rupantorsoft Agency (service)
+--   admin@bazaros.test   platform admin (/admin panel), no shop of their own
 --
 -- All money and stock below goes through the real RPCs, signed in as the demo user,
 -- so the seed also exercises the ledger rules.
@@ -25,7 +26,8 @@ select '00000000-0000-0000-0000-000000000000', u.id, 'authenticated', 'authentic
 from (values
   ('a0000000-0000-4000-8000-000000000001'::uuid, 'rahim@bazaros.test', 'Rahim Uddin'),
   ('a0000000-0000-4000-8000-000000000002'::uuid, 'karim@bazaros.test', 'Karim Hossain'),
-  ('a0000000-0000-4000-8000-000000000003'::uuid, 'nadia@bazaros.test', 'Nadia Rahman')
+  ('a0000000-0000-4000-8000-000000000003'::uuid, 'nadia@bazaros.test', 'Nadia Rahman'),
+  ('a0000000-0000-4000-8000-000000000009'::uuid, 'admin@bazaros.test', 'BazarOS Admin')
 ) as u(id, email, full_name);
 
 insert into auth.identities (id, provider_id, user_id, identity_data, provider, last_sign_in_at, created_at, updated_at)
@@ -34,6 +36,8 @@ select gen_random_uuid(), u.id::text, u.id,
        'email', now(), now(), now()
 from auth.users u
 where u.email like '%@bazaros.test';
+
+insert into app_private.platform_admins (user_id, note) values ('a0000000-0000-4000-8000-000000000009', 'demo admin');
 
 -- -----------------------------------------------------------------------------
 -- Retail: Rahim General Store
