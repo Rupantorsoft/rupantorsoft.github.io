@@ -245,6 +245,8 @@ const bn: Dictionary = {
       remaining: "আরও দিতে হবে",
       overpaid: "বেশি দেওয়া হয়েছে",
       balanced: "পুরো টাকা পরিশোধ",
+      dueLeft: "বাকি থাকবে",
+      courierCollects: "বাকি, কুরিয়ার তুলবে",
       add: "আরেকটি মাধ্যম যোগ করুন",
       fillRemaining: "বাকিটা এখানে",
       reference: "TrxID / রেফারেন্স",

@@ -242,6 +242,8 @@ const en = {
       remaining: "Still to pay",
       overpaid: "Overpaid",
       balanced: "Fully paid",
+      dueLeft: "Left as due",
+      courierCollects: "Due, courier collects",
       add: "Add payment method",
       fillRemaining: "Put the rest here",
       reference: "TrxID / reference",
