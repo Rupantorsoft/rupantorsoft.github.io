@@ -156,6 +156,8 @@ BazarOS migrations into the root `supabase/` folder, or the other way round.
 - The service worker (§4c) keeps the POS page and its assets, so the installed POS also STARTS offline.
 - **Bills** (`/app/pos/bills`, `bills-view.tsx`): the day's synced bills by date. Owners/managers void a bill
   there (`voidSaleAction` → `void_pos_sale`, reason required); cashiers only see the list.
+  The same list (`DayBills`) is the "Counter bills" tab of `/app/invoices` in retail mode. Bills are not invoices:
+  they never count in the invoice totals, filters or export.
 - **Receipts** (`receipt.tsx`) are HTML in a `#bazaros-print` portal, the only thing visible under
   `@media print`; width 58mm or 80mm per device (`usePrinterSettings`); printed in the shop's receipt language
   (`businesses.default_locale`), not the cashier's UI language. Black on white only.

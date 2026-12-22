@@ -308,6 +308,11 @@ test.describe("bills: void a POS bill", () => {
     await expect(page).toHaveURL(`${APP}/app/pos/bills`);
     const row = page.locator(`tr[data-receipt="${receipt}"]`);
     await expect(row).toHaveAttribute("data-status", "completed");
+    // The same bill is on the invoices page's counter tab.
+    await page.goto(`${APP}/app/invoices`);
+    await page.getByTestId("counter-bills-tab").click();
+    await expect(page).toHaveURL(`${APP}/app/invoices?view=counter`);
+    await expect(row).toHaveAttribute("data-status", "completed");
     await row.getByRole("button", { name: `Void bill: ${receipt}` }).click();
     const dialog = page.getByRole("dialog");
     await dialog.getByLabel("Reason").fill("E2E wrong item");

@@ -455,6 +455,7 @@ const bn: Dictionary = {
   },
   invoices: {
     new: "নতুন ইনভয়েস",
+    counterBills: "কাউন্টার বিল",
     invoiceNo: "ইনভয়েস নং",
     customer: "কাস্টমার",
     issueDate: "ইস্যুর তারিখ",
