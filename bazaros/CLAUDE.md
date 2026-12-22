@@ -76,7 +76,7 @@ BazarOS migrations into the root `supabase/` folder, or the other way round.
   Timezone `Asia/Dhaka`.
 - `businesses.business_type` decides the workspace mode (same database for both):
   - `retail`: Counter POS, USB/keyboard barcode scanner input, product variants, stock movements, 58mm/80mm
-    Bangla thermal receipts, COD tracking (Inside/Outside Dhaka delivery fees, courier receivables).
+    Bangla thermal receipts, COD tracking (Inside/Outside Dhaka area, a delivery charge typed per order or free delivery, courier receivables).
   - `service`: hides POS, barcode and stock screens. Puts client invoicing, recurring retainers, operating
     expenses and multi-account cash flow first. Rupantorsoft uses this mode for its own books.
 

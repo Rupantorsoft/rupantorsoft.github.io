@@ -385,7 +385,6 @@ export function PosScreen({ ctx }: { ctx: PosContext }) {
         customer={customer}
         onChooseCustomer={() => setCustomerOpen(true)}
         onComplete={completeSale}
-        codCharges={ctx.business.codCharges}
         onCodChange={(cod) => setCart((c) => ({ ...c, cod }))}
       />
       <CustomerPicker

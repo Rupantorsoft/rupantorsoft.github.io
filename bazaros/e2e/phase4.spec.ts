@@ -174,10 +174,17 @@ test.describe("phase 4", () => {
     await page.keyboard.press("F9");
     await page.getByTestId("cod-toggle").check();
     await page.getByRole("radio", { name: /Outside Dhaka/ }).click();
+    // No assumed charge: the sale waits for an amount or free delivery.
+    await expect(page.getByTestId("cod-charge")).toHaveValue("");
+    await expect(page.getByRole("button", { name: "Complete sale" })).toBeDisabled();
+    await page.getByRole("button", { name: "Free delivery" }).click();
+    await expect(page.getByTestId("pay-total")).toHaveText("৳450.00");
+    await expect(page.getByRole("button", { name: "Complete sale" })).toBeEnabled();
+    await page.getByTestId("cod-charge").fill("120");
     await page.getByLabel("Courier").fill("Pathao");
     await page.getByLabel("Recipient").fill("E2E Buyer");
     await page.getByLabel("Phone").fill("01999000111");
-    await expect(page.getByTestId("pay-total")).toHaveText("৳570.00"); // 450 + 120 outside Dhaka
+    await expect(page.getByTestId("pay-total")).toHaveText("৳570.00"); // 450 + 120 delivery
     await expect(page.getByTestId("pay-amount-due")).toHaveValue("570");
     await page.getByRole("button", { name: "Complete sale" }).click();
     await expect(page.getByTestId("sale-status")).toHaveAttribute("data-status", "synced", { timeout: 15_000 });

@@ -30,7 +30,6 @@ export function PaymentDialog({
   customer,
   onChooseCustomer,
   onComplete,
-  codCharges,
   onCodChange,
 }: {
   open: boolean;
@@ -40,8 +39,7 @@ export function PaymentDialog({
   customer: Customer | null;
   onChooseCustomer: () => void;
   onComplete: (payments: Payment[], tendered: Poisha | null) => Promise<void>;
-  /** Shop defaults for COD delivery charges; omit to hide home delivery. */
-  codCharges?: { inside_dhaka: Poisha; outside_dhaka: Poisha };
+  /** Omit to hide home delivery. */
   onCodChange?: (cod: CodInfo | null) => void;
 }) {
   const { t, lang } = useI18n();
@@ -116,10 +114,9 @@ export function PaymentDialog({
             <span className="font-display text-3xl font-bold text-white tabular-nums" data-testid="pay-total">{money(billTotal)}</span>
           </div>
 
-          {codCharges && onCodChange ? (
+          {onCodChange ? (
             <CodSection
               cod={cart.cod ?? null}
-              charges={codCharges}
               onChange={(cod) => {
                 onCodChange(cod);
                 // Turning COD on: by default the courier collects the whole bill (as a due).
@@ -255,14 +252,12 @@ const COURIERS = ["Pathao", "Steadfast", "RedX", "Sundarban", "Paperfly", "eCour
 /** Home delivery (cash on delivery): area + charge, courier and recipient. */
 function CodSection({
   cod,
-  charges,
   onChange,
 }: {
   cod: CodInfo | null;
-  charges: { inside_dhaka: Poisha; outside_dhaka: Poisha };
   onChange: (cod: CodInfo | null) => void;
 }) {
-  const { t, lang } = useI18n();
+  const { t } = useI18n();
   const set = (patch: Partial<CodInfo>) => cod && onChange({ ...cod, ...patch });
   return (
     <div className="rounded-2xl border border-white/[0.07] bg-white/[0.03] p-3">
@@ -271,7 +266,7 @@ function CodSection({
           type="checkbox"
           checked={Boolean(cod)}
           onChange={(e) =>
-            onChange(e.target.checked ? { zone: "inside_dhaka", charge: charges.inside_dhaka, courier: "", recipientName: "", recipientPhone: "", recipientAddress: "" } : null)
+            onChange(e.target.checked ? { zone: "inside_dhaka", charge: null, courier: "", recipientName: "", recipientPhone: "", recipientAddress: "" } : null)
           }
           className="size-4 accent-brand-400"
           data-testid="cod-toggle"
@@ -288,38 +283,69 @@ function CodSection({
                 type="button"
                 role="radio"
                 aria-checked={cod.zone === z}
-                onClick={() => set({ zone: z, charge: charges[z] })}
+                onClick={() => set({ zone: z })}
                 className={cn(
                   "rounded-full border px-3 py-1.5 text-sm font-semibold transition",
                   cod.zone === z ? "border-brand-400 bg-brand-400/15 text-white" : "border-white/10 bg-white/5 text-slate-300 hover:border-brand-400/50",
                 )}
               >
-                {t.cod.zones[z]} · {formatBDT(charges[z], { lang, decimals: "auto" })}
+                {t.cod.zones[z]}
               </button>
             ))}
           </div>
+          <DeliveryCharge charge={cod.charge} onChange={(charge) => set({ charge })} />
           <div className="grid gap-2 sm:grid-cols-2">
             <Input aria-label={t.cod.courier} placeholder={t.cod.courier} list="bazaros-couriers" value={cod.courier} onChange={(e) => set({ courier: e.target.value })} className="h-10" />
             <datalist id="bazaros-couriers">{COURIERS.map((c) => <option key={c} value={c} />)}</datalist>
-            <Input
-              aria-label={`${t.cod.charge} ৳`}
-              placeholder={`${t.cod.charge} ৳`}
-              inputMode="decimal"
-              defaultValue={poishaToInput(cod.charge)}
-              key={cod.zone}
-              onBlur={(e) => {
-                const p = parseAmountInput(e.target.value);
-                if (p !== null) set({ charge: p });
-              }}
-              className="h-10"
-            />
             <Input aria-label={t.cod.recipient} placeholder={t.cod.recipient} value={cod.recipientName} onChange={(e) => set({ recipientName: e.target.value })} className="h-10" />
             <Input aria-label={t.cod.phone} placeholder={t.cod.phone} inputMode="tel" value={cod.recipientPhone} onChange={(e) => set({ recipientPhone: e.target.value })} className="h-10" />
-            <Input aria-label={t.cod.address} placeholder={t.cod.address} value={cod.recipientAddress} onChange={(e) => set({ recipientAddress: e.target.value })} className="h-10 sm:col-span-2" />
+            <Input aria-label={t.cod.address} placeholder={t.cod.address} value={cod.recipientAddress} onChange={(e) => set({ recipientAddress: e.target.value })} className="h-10" />
           </div>
           <p className="text-xs text-slate-500">{t.cod.note}</p>
         </div>
       ) : null}
+    </div>
+  );
+}
+
+/** The charge differs per order, so the seller types it, or marks the delivery as free (0). */
+function DeliveryCharge({ charge, onChange }: { charge: Poisha | null; onChange: (charge: Poisha | null) => void }) {
+  const { t } = useI18n();
+  const [text, setText] = useState(charge === null ? "" : poishaToInput(charge));
+  const inputRef = useRef<HTMLInputElement>(null);
+  const free = charge === 0;
+  return (
+    <div className="flex items-center gap-2">
+      <Input
+        ref={inputRef}
+        aria-label={`${t.cod.charge} ৳`}
+        placeholder={`${t.cod.charge} ৳`}
+        inputMode="decimal"
+        value={text}
+        onChange={(e) => {
+          setText(e.target.value);
+          onChange(parseAmountInput(e.target.value));
+        }}
+        onFocus={(e) => e.target.select()}
+        className="h-10"
+        data-testid="cod-charge"
+      />
+      <button
+        type="button"
+        aria-pressed={free}
+        onClick={() => {
+          setText(free ? "" : "0");
+          onChange(free ? null : (0 as Poisha));
+          if (free) inputRef.current?.focus();
+        }}
+        className={cn(
+          "shrink-0 rounded-full border px-3 py-1.5 text-sm font-semibold transition",
+          free ? "border-emerald-400 bg-emerald-400/15 text-emerald-100" : "border-white/10 bg-white/5 text-slate-300 hover:border-emerald-400/50",
+        )}
+        data-testid="cod-free"
+      >
+        {t.cod.freeDelivery}
+      </button>
     </div>
   );
 }

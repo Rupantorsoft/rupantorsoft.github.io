@@ -1,6 +1,6 @@
 import type { Lang } from "@/i18n/config";
 import type { Milli, Poisha } from "@/lib/money";
-import { lineAmount, subtotal, summarize, total } from "./cart";
+import { deliveryCharge, lineAmount, subtotal, summarize, total } from "./cart";
 import type { Cart, Customer, Payment, PaymentMethod, PosContext } from "./types";
 
 /** Everything printed on a receipt, frozen at checkout (so reprints match the original). */
@@ -60,7 +60,7 @@ export function buildReceipt(input: {
     })),
     subtotal: subtotal(cart),
     billDiscount: cart.billDiscount,
-    delivery: cart.cod ? { charge: cart.cod.charge, courier: cart.cod.courier, zone: cart.cod.zone } : null,
+    delivery: cart.cod ? { charge: deliveryCharge(cart), courier: cart.cod.courier, zone: cart.cod.zone } : null,
     total: total(cart),
     payments: payments.filter((p) => p.amount > 0).map((p) => ({ method: p.method, amount: p.amount })),
     tendered,
