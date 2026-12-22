@@ -24,6 +24,14 @@ export interface Workspace {
   defaultLocale: string;
 }
 
+/** A shop whose plan has ended or ends soon (plan lock, migration 009). */
+export interface PlanNotice {
+  locked: boolean;
+  reason: "trial_ended" | "plan_ended" | "canceled";
+  endedAt: string;
+  locksAt: string;
+}
+
 /** Remembers which business the user last opened (a user can belong to several). */
 export const ACTIVE_BUSINESS_COOKIE = "bazaros-biz";
 
@@ -35,6 +43,30 @@ export const getUser = cache(async (): Promise<SessionUser | null> => {
   const claims = data?.claims;
   if (!claims?.sub) return null;
   return { id: claims.sub, email: typeof claims.email === "string" ? claims.email : null };
+});
+
+/** Is this user a Rupantorsoft platform admin (the /admin panel)? False on any error: the panel stays closed. */
+export const isPlatformAdmin = cache(async (): Promise<boolean> => {
+  const supabase = await getSupabaseServerClient();
+  const { data, error } = await supabase.rpc("bazaros_is_admin");
+  return !error && data === true;
+});
+
+/**
+ * The user's businesses that are locked or about to be, by business id. Empty on any error (also before
+ * migration 009 is applied): the database refuses a locked shop's writes itself, so a hiccup here must not
+ * lock out a shop that has paid.
+ */
+const getPlanNotices = cache(async (): Promise<Map<string, PlanNotice>> => {
+  const supabase = await getSupabaseServerClient();
+  const { data, error } = await supabase.rpc("bazaros_plan_access");
+  if (error && error.code !== "PGRST202") console.error("bazaros_plan_access failed", error.code, error.message);
+  return new Map(
+    (data ?? []).map((r) => [
+      r.business_id,
+      { locked: r.locked, reason: r.reason as PlanNotice["reason"], endedAt: r.ended_at, locksAt: r.locks_at },
+    ]),
+  );
 });
 
 /** Businesses the user is an active member of. RLS already limits rows to the user's own. */
@@ -75,15 +107,21 @@ export async function currentWorkspace(): Promise<{ user: SessionUser; workspace
 }
 
 /**
- * For pages under /app: the signed-in user and their active workspace.
- * Redirects to /login (no session) or /onboarding (no business yet).
+ * For pages under /app: the signed-in user, their active workspace and its plan notice, if any.
+ * Redirects to /login (no session) or /onboarding (no business yet). It does NOT stop a locked shop:
+ * requireSection() does.
  */
-export async function requireWorkspace(): Promise<{ user: SessionUser; workspace: Workspace; workspaces: Workspace[] }> {
+export async function requireWorkspace(): Promise<{
+  user: SessionUser;
+  workspace: Workspace;
+  workspaces: Workspace[];
+  planNotice: PlanNotice | null;
+}> {
   const user = await getUser();
   if (!user) redirect("/login");
-  const workspaces = await getWorkspaces(user.id);
+  const [workspaces, planNotices] = await Promise.all([getWorkspaces(user.id), getPlanNotices()]);
   if (workspaces.length === 0) redirect("/onboarding");
   const wanted = (await cookies()).get(ACTIVE_BUSINESS_COOKIE)?.value;
   const workspace = workspaces.find((w) => w.businessId === wanted) ?? workspaces[0]!;
-  return { user, workspace, workspaces };
+  return { user, workspace, workspaces, planNotice: planNotices.get(workspace.businessId) ?? null };
 }

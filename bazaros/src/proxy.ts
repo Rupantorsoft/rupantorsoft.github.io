@@ -2,7 +2,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { publicAppUrl } from "@/lib/config";
 import { updateSession } from "@/lib/supabase/proxy";
 
-const isProtected = (path: string) => path === "/app" || path.startsWith("/app/") || path === "/onboarding";
+const isProtected = (path: string) => path === "/app" || path.startsWith("/app/") || path === "/onboarding" || path === "/admin" || path.startsWith("/admin/");
 const isAuthPage = (path: string) => path === "/login" || path === "/signup";
 
 /** Redirect that keeps any refreshed session cookie. request.nextUrl paths exclude the base path. */

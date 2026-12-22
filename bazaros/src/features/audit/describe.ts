@@ -1,5 +1,6 @@
 import type { Dictionary as Dict } from "@/i18n/dictionaries/en";
 import type { Lang } from "@/i18n/config";
+import { formatDate } from "@/i18n/date";
 import { fill, localDigits } from "@/i18n/format";
 import { formatBDT, toPoisha } from "@/lib/money";
 
@@ -38,6 +39,11 @@ export function auditLabel(action: string, t: Dict): string {
   }
   const known = (t.audit.actions as Record<string, Record<string, string> | undefined>)[group];
   return known?.[rest] ?? action;
+}
+
+/** Entries made by Rupantorsoft's own staff (the platform admin panel), not by someone in the shop. */
+export function isPlatformAction(action: string, newData: Json): boolean {
+  return action === "subscription.admin_changed" || (action === "subscription.paid" && newData?.provider === "manual");
 }
 
 /** One-line summary of what changed, built from the row's JSON. Never throws on odd data. */
@@ -103,6 +109,16 @@ export function auditDetail(action: string, oldData: Json, newData: Json, t: Dic
       push(d.total, { amount: money(n.amount, lang) });
       push(d.trx, { id: str(n.trx_id) });
       break;
+    case "subscription.admin_changed": {
+      const plan = (v: unknown) => (typeof v === "string" && v in t.plans ? t.plans[v as keyof Dict["plans"]].name : null);
+      const status = (v: unknown) => (typeof v === "string" && v in t.billing.status ? t.billing.status[v as keyof Dict["billing"]["status"]] : null);
+      const side = (j: Record<string, unknown>) => [plan(j.plan), status(j.status)].filter(Boolean).join(" ");
+      parts.push([side(o), side(n)].filter(Boolean).join(" → "));
+      if (n.status !== "canceled" && typeof n.ends_at === "string" && !Number.isNaN(Date.parse(n.ends_at))) {
+        push(d.until, { date: formatDate(n.ends_at, lang) });
+      }
+      break;
+    }
     case "subscription.amount_mismatch":
       push(d.expected, { amount: money(o.expected, lang) });
       push(d.received, { amount: money(n.received, lang) });

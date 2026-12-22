@@ -129,3 +129,48 @@ Test in the gateways' sandboxes before switching to live keys.
 - [ ] A sandbox bKash payment and a sandbox SSLCommerz payment both end on "Payment received", and the
       audit log shows "Subscription paid".
 - [ ] The rest of rupantorsoft.com (home, `/saas`, Post Pilot, ReachFlow) is unchanged.
+
+## 6. Platform admin panel (`/saas/bazaros/admin`)
+
+1. In the Supabase SQL editor, run `supabase/migrations/008_platform_admin.sql` once. Until then the panel answers
+   404 for everyone and the rest of BazarOS works as before.
+2. Give a person access (they need a BazarOS login first):
+
+   ```sql
+   insert into app_private.platform_admins (user_id, note)
+   select id, 'owner' from auth.users where email = 'person@example.com';
+   ```
+
+   To remove access: `delete from app_private.platform_admins where user_id = (select id from auth.users where email = '…');`
+3. They open `https://rupantorsoft.com/saas/bazaros/admin`, or "Admin panel" in the account menu.
+
+## 7. Plan lock (locks shops whose trial or plan has ended)
+
+Needs §6 first. The lock starts OFF: applying the migration and deploying changes nothing for any shop.
+
+1. In the Supabase SQL editor, run `supabase/migrations/009_plan_lock.sql` once, and deploy the app.
+2. See which shops it would lock in the next 30 days if you turned it on now:
+
+   ```sql
+   select * from app_private.plan_lock_preview(30);
+   ```
+
+   To keep a shop open for good (e.g. Rupantorsoft's own), set it to plan **Free**, status **Active**, no last day,
+   in the admin panel.
+3. Make sure owners can pay: online gateways set up (§4), or someone ready to record payments in the admin panel.
+4. Turn it on:
+
+   ```sql
+   update app_private.plan_lock set enabled_at = now();
+   ```
+
+   Shops whose trial or plan has already ended see a notice and are locked 3 days later. Shops marked canceled
+   are locked at once.
+
+Settings (they apply immediately):
+
+| | |
+|---|---|
+| Turn it off again; every shop opens | `update app_private.plan_lock set enabled_at = null;` |
+| Days between the end date and the lock (default 3) | `update app_private.plan_lock set grace_days = 7;` |
+| Don't lock shops whose free trial ended | `update app_private.plan_lock set lock_trials = false;` |

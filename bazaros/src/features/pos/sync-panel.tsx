@@ -32,7 +32,9 @@ export function SyncBadge({
     ? fill(t.pos.sync.failed, { count: n(failed) })
     : pending > 0
       ? fill(t.pos.sync.pending, { count: n(pending) })
-      : t.pos.sync.allSynced;
+      : syncing
+        ? t.pos.sync.syncing
+        : t.pos.sync.allSynced;
   return (
     <button
       type="button"
@@ -46,7 +48,7 @@ export function SyncBadge({
           ? "border-rose-400/40 bg-rose-400/10 text-rose-200"
           : !online
             ? "border-amber-400/40 bg-amber-400/10 text-amber-100"
-            : pending > 0
+            : pending > 0 || syncing
               ? "border-brand-400/40 bg-brand-400/10 text-brand-100"
               : "border-emerald-400/30 bg-emerald-400/10 text-emerald-200",
       )}

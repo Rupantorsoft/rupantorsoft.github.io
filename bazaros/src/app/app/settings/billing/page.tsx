@@ -26,7 +26,7 @@ const PAYABLE = ["starter", "growth", "pro"] as const;
 
 /** Plan & billing (owner only). Payment goes through POST /api/billing/checkout → bKash / SSLCommerz. */
 export default async function BillingPage({ searchParams }: { searchParams: Promise<{ billing?: string }> }) {
-  const [{ t, lang }, { workspace }, params] = await Promise.all([getI18n(), requireSection("settings"), searchParams]);
+  const [{ t, lang }, { workspace }, params] = await Promise.all([getI18n(), requireSection("settings", { allowLocked: true }), searchParams]);
   if (workspace.role !== "owner") redirect("/app/settings");
   const outcome = (OUTCOMES as readonly string[]).includes(params.billing ?? "") ? (params.billing as Outcome) : null;
   const supabase = await getSupabaseServerClient();
@@ -45,8 +45,8 @@ export default async function BillingPage({ searchParams }: { searchParams: Prom
   const providers = configuredProviders();
   const price = new Map((plans.data ?? []).map((p) => [p.plan, p]));
   const s = sub.data;
-  const expired = s?.status === "active" && s.current_period_end && new Date(s.current_period_end) < new Date();
   const until = s?.status === "trialing" ? s.trial_ends_at : s?.current_period_end;
+  const expired = (s?.status === "active" || s?.status === "trialing") && until && new Date(until) < new Date();
   const money = (v: number | string) => formatBDT(toPoisha(String(v)), { lang });
 
   return (
@@ -173,7 +173,7 @@ export default async function BillingPage({ searchParams }: { searchParams: Prom
                 <tr key={p.id} data-status={p.status}>
                   <Td className="whitespace-nowrap text-slate-400">{formatDateTime(p.created_at, lang)}</Td>
                   <Td>{t.plans[p.plan].name} · {p.period === "monthly" ? t.billing.monthly : t.billing.yearly}</Td>
-                  <Td>{p.provider === "bkash" ? "bKash" : t.billing.sslcommerz}</Td>
+                  <Td>{p.provider === "bkash" ? "bKash" : t.billing[p.provider]}</Td>
                   <Td align="right">{money(p.amount)}</Td>
                   <Td>
                     <Badge variant={p.status === "paid" ? "success" : p.status === "pending" ? "default" : "warning"}>{t.billing.paymentStatus[p.status]}</Badge>

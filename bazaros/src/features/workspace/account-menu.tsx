@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
-import { CreditCard, LayoutGrid, LogOut, Settings, ShieldCheck, Store } from "lucide-react";
+import { CreditCard, LayoutGrid, LogOut, Settings, ShieldCheck, Store, UserCog } from "lucide-react";
 import { signOutAction } from "@/features/auth/actions";
 import { useI18n } from "@/i18n/client";
 import { switchWorkspaceAction } from "./actions";
@@ -29,7 +29,7 @@ export function AccountMenu({
   modeLabel: string;
   roleLabel: string;
   others: MenuWorkspace[];
-  links: { settings: boolean; billing: boolean; audit: boolean };
+  links: { settings: boolean; billing: boolean; audit: boolean; admin: boolean };
 }) {
   const { t } = useI18n();
   const [open, setOpen] = useState(false);
@@ -135,6 +135,12 @@ export function AccountMenu({
           <Link href="/app/audit" role="menuitem" className={ITEM} onClick={close}>
             <ShieldCheck aria-hidden className="size-4 text-slate-500" />
             {t.app.sections.audit}
+          </Link>
+        ) : null}
+        {links.admin ? (
+          <Link href="/admin" role="menuitem" className={ITEM} onClick={close}>
+            <UserCog aria-hidden className="size-4 text-slate-500" />
+            {t.admin.menuLink}
           </Link>
         ) : null}
         <a href="https://rupantorsoft.com/saas" role="menuitem" className={ITEM}>

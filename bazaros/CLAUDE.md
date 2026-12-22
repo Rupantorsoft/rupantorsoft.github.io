@@ -18,6 +18,7 @@ BazarOS migrations into the root `supabase/` folder, or the other way round.
 | Landing | `/saas/bazaros` |
 | Auth | `/saas/bazaros/login`, `/saas/bazaros/signup`, `/saas/bazaros/auth/callback` |
 | Workspace | `/saas/bazaros/app/{pos,inventory,invoices,contacts,expenses,cashflow,closing,audit,settings}`, `/app/pos/bills`, `/app/settings/billing` |
+| Platform admin | `/saas/bazaros/admin`, `/admin/businesses` (+ `/[id]`), `/admin/payments` (Rupantorsoft staff only, §4d) |
 | API | `/saas/bazaros/api/...` (Route Handlers; webhooks under `/saas/bazaros/api/webhooks/...`) |
 | PWA | `manifest.webmanifest`: `start_url: /saas/bazaros/app/pos`, `scope: /saas/bazaros/` |
 
@@ -223,6 +224,35 @@ BazarOS migrations into the root `supabase/` folder, or the other way round.
   (`ServiceWorkerRegistrar` in the workspace layout). Bump `VERSION` in `sw.js` when its caching rules change.
   Icons: `public/icons/` (generated from `bazaros.svg`, the same mark as `BazarosMark`).
 
+## 4d. Platform admin panel (`/admin`; `src/features/admin/`)
+
+- Rupantorsoft's own view of BazarOS customers: overview, businesses, subscription payments. It is NOT a tenant
+  role: access is a row in `app_private.platform_admins`, added from the SQL editor only (`DEPLOY.md` §6).
+- Every page and Server Action starts with `requirePlatformAdmin()` (404 for anyone else), and every
+  `bazaros_admin_*` RPC (migration 008) checks again. Admins act as themselves; never use the service-role key here.
+- **Tenant privacy:** admins see identity, plan and row COUNTS, never a shop's amounts, contacts or ledgers. Admin
+  rights add no RLS access. Keep it that way.
+- Writes: `bazaros_admin_record_payment` (money received by hand, provider `manual`, settled through
+  `complete_subscription_payment()`, unique reference) and `bazaros_admin_set_subscription` (plan, status, last day;
+  reason required). Both go to the shop's own audit log, shown there as done by "Rupantorsoft" (`isPlatformAction`).
+- The stored status stays `trialing`/`active` after the end date; the RPCs work out `expired` from the dates.
+- These changes lock or unlock the shop at once when the plan lock is on (§4e).
+
+## 4e. Plan lock (migration 009)
+
+- A shop without a running trial or plan is locked until it renews. OFF in production until
+  `app_private.plan_lock.enabled_at` is set (`DEPLOY.md` §7); on in the local demo seed. `grace_days` (3) and
+  `lock_trials` (true) are in the same row. Canceled locks at once; Free with no end date never locks.
+- The state is worked out from the dates on every call (`app_private.plan_lock_at`); nothing is stored or scheduled.
+- **Database = the gate, writes only:** `app_private.require_role()` raises `plan_ended: …`, and a trigger does the
+  same for direct table writes. A new write RPC gets this by starting with `require_role()`; a new client-writable
+  tenant table needs the `forbid_write_when_locked` trigger. Only `start_subscription_payment` uses
+  `require_member_role()` (no lock check), so owners can pay. Reads are never refused; nothing is deleted.
+- **App:** `requireSection()` sends a locked shop to `/app/locked`; only billing passes `allowLocked`. `PlanNoticeBar`
+  shows from 7 days before the lock. If the lock state can't be read, the app stays open (the database still refuses).
+- **POS:** `plan_ended` is never a failed sale. It stays `pending`, the POS goes to `/app/locked` once open dialogs
+  are closed, and the queue is sent after the renewal.
+
 ## 5. Engineering standards
 
 - TypeScript `strict` + `noUncheckedIndexedAccess`. No `any` in app code.
@@ -255,7 +285,7 @@ BazarOS migrations into the root `supabase/` folder, or the other way round.
 ```bash
 npm install
 npm run db:start      # local Supabase (API :55321, DB :55322, Studio :55323); applies migrations + seed
-npm run db:reset      # re-apply migrations 001–007 and seed 004
+npm run db:reset      # re-apply migrations 001–009 and seed 004
 npm run db:verify     # every supabase/tests/verify_*.sql (RLS, ledger, POS, Phase 4–5 RPCs) - rolls back
 npm run db:lint       # Supabase database linter
 npm run db:types      # regenerate src/lib/database.types.ts
@@ -267,4 +297,4 @@ npm run db:test-local # migrations + seed + verification on a throwaway Postgres
 ```
 
 Demo logins (local only, password `BazarOS-demo-2026`): `rahim@bazaros.test` (retail owner),
-`karim@bazaros.test` (cashier), `nadia@bazaros.test` (service owner).
+`karim@bazaros.test` (cashier), `nadia@bazaros.test` (service owner), `admin@bazaros.test` (platform admin, `/admin`).
