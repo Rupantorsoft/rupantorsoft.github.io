@@ -174,3 +174,14 @@ Settings (they apply immediately):
 | Turn it off again; every shop opens | `update app_private.plan_lock set enabled_at = null;` |
 | Days between the end date and the lock (default 3) | `update app_private.plan_lock set grace_days = 7;` |
 | Don't lock shops whose free trial ended | `update app_private.plan_lock set lock_trials = false;` |
+
+## 8. Team management (Settings → Team)
+
+1. In the Supabase SQL editor, run `supabase/migrations/010_team_management.sql` once, inside `begin; … commit;`. Until
+   then the Team section says it couldn't load, and the rest of BazarOS works as before.
+2. Supabase → Authentication → Providers → Email: keep **Confirm email** ON. A new team member joins by proving they own
+   the email address; without confirmation anyone could sign up with it.
+3. Supabase → Authentication → Emails: set up custom SMTP before adding real staff. BazarOS sends no invitation email, but
+   new staff need Supabase's confirmation email to sign up, and the built-in mailer sends only 2 an hour.
+
+No new environment variables.

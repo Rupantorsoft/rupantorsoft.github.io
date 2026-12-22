@@ -72,6 +72,9 @@ create function bz_test.footprint(p_business uuid) returns text language sql sec
     bz_test.cnt('sales', p_business), bz_test.cnt('sale_items', p_business), bz_test.cnt('sale_payments', p_business),
     bz_test.cnt('stock_movements', p_business), bz_test.cnt('cash_ledger', p_business),
     bz_test.cnt('cod_shipments', p_business), bz_test.cnt('audit_logs', p_business)) $$;
+-- Clients can't write business_members (migration 010), so tests add staff as the database owner.
+create function bz_test.add_member(p_business uuid, p_user uuid, p_role public.member_role) returns void language sql security definer as $$
+  insert into public.business_members (business_id, user_id, role) values (p_business, p_user, p_role) $$;
 create function bz_test.id(p_key text) returns uuid language sql stable as $$
   select current_setting('bz.' || p_key)::uuid $$;
 create function bz_test.put(p_key text, p_val uuid) returns void language sql as $$

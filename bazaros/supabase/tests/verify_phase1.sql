@@ -88,7 +88,7 @@ begin
   perform bz_test.put('var_a', v_tmp);
   insert into public.contacts (business_id, contact_type, name, phone) values (v_biz, 'customer', 'Customer A', '01700000001') returning id into v_tmp;
   perform bz_test.put('cust_a', v_tmp);
-  insert into public.business_members (business_id, user_id, role) values (v_biz, bz_test.id('cashier_a'), 'cashier');
+  perform bz_test.add_member(v_biz, bz_test.id('cashier_a'), 'cashier');
 
   perform public.record_stock_adjustment(v_biz, bz_test.id('var_a'), 10, 'opening');
   perform public.record_cash_adjustment(v_biz, bz_test.id('cash_a'), 'opening_balance', 1000, 'float');
@@ -153,7 +153,7 @@ select bz_test.throws(
 select bz_test.throws(
   format($q$insert into public.business_members (business_id, user_id, role) values (%L, %L, 'owner')$q$,
          bz_test.id('biz_a'), bz_test.id('owner_b')),
-  'row-level security', 'B cannot make itself a member of A');
+  'permission denied', 'B cannot make itself a member of A');
 select bz_test.throws(
   format($q$insert into public.products (business_id, category_id, name) values (%L, %L, 'x')$q$,
          bz_test.id('biz_b'), bz_test.id('cat_a')),
@@ -478,9 +478,9 @@ end $$;
 -- =============================================================================
 -- 11. Membership safety
 -- =============================================================================
-select bz_test.throws(format($q$delete from public.business_members where business_id = %L and user_id = %L$q$,
-  bz_test.id('biz_a'), bz_test.id('owner_a')), 'last_owner', 'the last owner cannot remove themself');
-
 select bz_test.as_admin();
+select bz_test.throws(format($q$delete from public.business_members where business_id = %L and user_id = %L$q$,
+  bz_test.id('biz_a'), bz_test.id('owner_a')), 'last_owner', 'the last owner cannot be removed, even by the database owner');
+
 do $$ begin raise notice '================  ALL PHASE 1 CHECKS PASSED  ================'; end $$;
 rollback;

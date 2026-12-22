@@ -253,6 +253,17 @@ BazarOS migrations into the root `supabase/` folder, or the other way round.
 - **POS:** `plan_ended` is never a failed sale. It stays `pending`, the POS goes to `/app/locked` once open dialogs
   are closed, and the queue is sent after the renewal.
 
+## 4f. Team (Settings → Team; `src/features/team/`, migration 010)
+
+- The shop's `owner` is shown as **Admin**. Only owners manage the team; managers see it read-only; cashiers and
+  accountants don't see it. Assignable roles: manager, cashier, accountant. Owner rows are protected (`N/A`).
+- `business_members` is written ONLY by `bazaros_invite_member`, `bazaros_set_member_role`, `bazaros_remove_member` and
+  `bazaros_accept_invites`: clients have no write grant. All are audited (`team.*`), and the first three obey the plan lock.
+- Adding someone always creates a `business_invites` row, never an account or an email, and never says whether that email
+  is registered. `acceptInvites()` (on `/app` and `/onboarding`) turns it into a membership once the person is signed in
+  with that CONFIRMED email. Email confirmation must stay on in Supabase Auth, or anyone could claim an invite.
+- The `?` help lists screens from `sections.ts`; what a role can't do is in `t.team.notes`. Update it when a role changes.
+
 ## 5. Engineering standards
 
 - TypeScript `strict` + `noUncheckedIndexedAccess`. No `any` in app code.
@@ -285,7 +296,7 @@ BazarOS migrations into the root `supabase/` folder, or the other way round.
 ```bash
 npm install
 npm run db:start      # local Supabase (API :55321, DB :55322, Studio :55323); applies migrations + seed
-npm run db:reset      # re-apply migrations 001–009 and seed 004
+npm run db:reset      # re-apply migrations 001–010 and seed 004
 npm run db:verify     # every supabase/tests/verify_*.sql (RLS, ledger, POS, Phase 4–5 RPCs) - rolls back
 npm run db:lint       # Supabase database linter
 npm run db:types      # regenerate src/lib/database.types.ts

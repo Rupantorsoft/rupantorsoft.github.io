@@ -2,10 +2,11 @@ import type { Dictionary as Dict } from "@/i18n/dictionaries/en";
 import type { Lang } from "@/i18n/config";
 import { formatDate } from "@/i18n/date";
 import { fill, localDigits } from "@/i18n/format";
+import { teamRoleLabel } from "@/features/team/roles";
 import { formatBDT, toPoisha } from "@/lib/money";
 
 /** Filter groups shown on /app/audit. Each is a prefix of audit_logs.action. */
-export const AUDIT_GROUPS = ["sale", "expense", "invoice", "cash", "stock", "register", "subscription", "business"] as const;
+export const AUDIT_GROUPS = ["sale", "expense", "invoice", "cash", "stock", "register", "subscription", "business", "team"] as const;
 export type AuditGroup = (typeof AUDIT_GROUPS)[number];
 
 export function isAuditGroup(v: string | undefined): v is AuditGroup {
@@ -123,6 +124,15 @@ export function auditDetail(action: string, oldData: Json, newData: Json, t: Dic
       push(d.expected, { amount: money(o.expected, lang) });
       push(d.received, { amount: money(n.received, lang) });
       break;
+    case "team.invited":
+    case "team.joined":
+    case "team.removed":
+    case "team.role_changed": {
+      const role = (v: unknown) => (typeof v === "string" && v in t.app.role ? teamRoleLabel(t, v as keyof Dict["app"]["role"]) : null);
+      push("{email}", { email: str(n.email) ?? str(o.email) });
+      parts.push([role(o.role), role(n.role)].filter(Boolean).join(" → "));
+      break;
+    }
     default:
       if (action.startsWith("cash.")) push(d.total, { amount: money(n.amount, lang) });
       if (action.startsWith("stock.")) {
@@ -131,5 +141,5 @@ export function auditDetail(action: string, oldData: Json, newData: Json, t: Dic
         push(d.onHand, { qty: digits(n.on_hand_after) });
       }
   }
-  return parts.join(" · ");
+  return parts.filter(Boolean).join(" · ");
 }

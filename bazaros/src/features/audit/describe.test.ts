@@ -38,6 +38,13 @@ describe("auditDetail", () => {
     );
     expect(auditDetail("subscription.admin_changed", null, { plan: "free", status: "canceled", ends_at: null }, en, "en")).toBe("Free Canceled");
   });
+  it("summarises team changes", () => {
+    const who = { email: "a@b.test", role: "cashier" };
+    expect(auditDetail("team.invited", null, who, en, "en")).toBe("a@b.test · Cashier");
+    expect(auditDetail("team.role_changed", who, { ...who, role: "manager" }, en, "en")).toBe("a@b.test · Cashier → Manager");
+    expect(auditDetail("team.removed", who, null, bn, "bn")).toBe("a@b.test · ক্যাশিয়ার");
+    expect(auditDetail("team.removed", null, null, en, "en")).toBe("");
+  });
   it("marks entries made by Rupantorsoft", () => {
     expect(isPlatformAction("subscription.admin_changed", null)).toBe(true);
     expect(isPlatformAction("subscription.paid", { provider: "manual" })).toBe(true);

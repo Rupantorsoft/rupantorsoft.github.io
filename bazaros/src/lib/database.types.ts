@@ -71,6 +71,26 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"business_invites": {
+                  Row: {
+                    "business_id": string,"created_at": string,"email": string,"id": string,"invited_by": string | null,"role": Database["public"]['Enums']["member_role"],"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "business_id": string,"created_at"?: string,"email": string,"id"?: string,"invited_by"?: string | null,"role": Database["public"]['Enums']["member_role"],"updated_at"?: string
+                  }
+                  Update: {
+                    "business_id"?: string,"created_at"?: string,"email"?: string,"id"?: string,"invited_by"?: string | null,"role"?: Database["public"]['Enums']["member_role"],"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "business_invites_business_id_fkey"
+      columns: ["business_id"]
+isOneToOne: false
+      referencedRelation: "businesses"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"business_members": {
                   Row: {
                     "branch_id": string | null,"business_id": string,"created_at": string,"display_name": string | null,"id": string,"is_active": boolean,"role": Database["public"]['Enums']["member_role"],"updated_at": string,"user_id": string
@@ -1006,6 +1026,9 @@ isOneToOne: false
             "attach_subscription_payment_ref":
 { Args: { "p_payment_id": string,"p_provider_payment_id": string }; Returns: undefined
                            },
+"bazaros_accept_invites":
+{ Args: Record<PropertyKey, never>; Returns: number
+                           },
 "bazaros_admin_business":
 { Args: { "p_business_id": string }; Returns: Json
                            },
@@ -1028,6 +1051,9 @@ isOneToOne: false
 "bazaros_admin_set_subscription":
 { Args: { "p_business_id": string,"p_plan": Database["public"]['Enums']["subscription_plan"],"p_reason": string,"p_status": Database["public"]['Enums']["subscription_status"],"p_until": string }; Returns: undefined
                            },
+"bazaros_invite_member":
+{ Args: { "p_business_id": string,"p_email": string,"p_role": Database["public"]['Enums']["member_role"] }; Returns: string
+                           },
 "bazaros_is_admin":
 { Args: Record<PropertyKey, never>; Returns: boolean
                            },
@@ -1037,6 +1063,17 @@ isOneToOne: false
 "bazaros_plan_access":
 { Args: Record<PropertyKey, never>; Returns: {
               "business_id": string,"ended_at": string,"locked": boolean,"locks_at": string,"reason": string
+            }[]
+                           },
+"bazaros_remove_member":
+{ Args: { "p_business_id": string,"p_id": string }; Returns: undefined
+                           },
+"bazaros_set_member_role":
+{ Args: { "p_business_id": string,"p_id": string,"p_role": Database["public"]['Enums']["member_role"] }; Returns: undefined
+                           },
+"bazaros_team":
+{ Args: { "p_business_id": string }; Returns: {
+              "email": string,"id": string,"is_self": boolean,"pending": boolean,"role": Database["public"]['Enums']["member_role"]
             }[]
                            },
 "close_register_session":
