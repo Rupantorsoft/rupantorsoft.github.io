@@ -458,6 +458,7 @@ const bn: Dictionary = {
   invoices: {
     new: "নতুন ইনভয়েস",
     counterBills: "কাউন্টার বিল",
+    counterHint: "পিওএস-এর বিক্রি আলাদা তালিকায় থাকে:",
     invoiceNo: "ইনভয়েস নং",
     customer: "কাস্টমার",
     issueDate: "ইস্যুর তারিখ",

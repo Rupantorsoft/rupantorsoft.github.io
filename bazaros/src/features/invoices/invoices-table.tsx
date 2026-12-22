@@ -27,7 +27,8 @@ const STATUS_VARIANT: Record<string, "success" | "warning" | "danger" | "seconda
   void: "secondary",
 };
 
-export function InvoicesTable({ rows }: { rows: InvoiceRow[] }) {
+/** counterBillsHref: set when a shop with a counter has no invoices, to point it to its counter bills. */
+export function InvoicesTable({ rows, counterBillsHref }: { rows: InvoiceRow[]; counterBillsHref?: string }) {
   const { t, lang } = useI18n();
   const money = (n: number) => formatBDT(toPoisha(n), { lang });
   const d = (s: string | null) => (s ? (lang === "bn" ? toBanglaDigits(s) : s) : "—");
@@ -54,7 +55,15 @@ export function InvoicesTable({ rows }: { rows: InvoiceRow[] }) {
         </thead>
         <tbody data-testid="invoice-rows">
           {rows.length === 0 ? (
-            <EmptyRow colSpan={6}>{t.invoices.noInvoices}</EmptyRow>
+            <EmptyRow colSpan={6}>
+              {t.invoices.noInvoices}
+              {counterBillsHref ? (
+                <span className="mt-2 block">
+                  {t.invoices.counterHint}{" "}
+                  <Link href={counterBillsHref} className="font-semibold text-brand-300 hover:underline">{t.invoices.counterBills}</Link>
+                </span>
+              ) : null}
+            </EmptyRow>
           ) : (
             rows.map((r) => (
               <tr key={r.id} className="hover:bg-white/[0.02]">
