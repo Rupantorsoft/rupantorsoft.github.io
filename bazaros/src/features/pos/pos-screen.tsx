@@ -357,6 +357,12 @@ export function PosScreen({ ctx }: { ctx: PosContext }) {
                 label={t.pos.discount}
               />
             </label>
+            {cart.cod ? (
+              <div className="flex justify-between text-sm text-slate-400" data-testid="cart-delivery">
+                <span>{t.cod.charge}</span>
+                <span className="tabular-nums">{cart.cod.charge === null ? "—" : cart.cod.charge === 0 ? t.cod.free : money(cart.cod.charge)}</span>
+              </div>
+            ) : null}
             <div className="flex items-end justify-between pt-1">
               <span className="font-semibold text-white">{t.pos.total}</span>
               <span className="font-display text-3xl font-bold text-white tabular-nums" data-testid="cart-total">{money(total(cart))}</span>
@@ -578,8 +584,9 @@ function AmountField({ value, onCommit, className, label }: { value: Poisha; onC
       onChange={(e) => setText(e.target.value)}
       onBlur={() => {
         const p = text.trim() === "" ? (0 as Poisha) : parseAmountInput(text);
-        if (p === null) setText(poishaToInput(value));
-        else onCommit(p);
+        // Show the real value; a commit that changes it updates the text (a clamped discount must not keep the typed amount).
+        setText(poishaToInput(value));
+        if (p !== null) onCommit(p);
       }}
       onKeyDown={(e) => e.key === "Enter" && (e.currentTarget as HTMLInputElement).blur()}
       onFocus={(e) => e.target.select()}

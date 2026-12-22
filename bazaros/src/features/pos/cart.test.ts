@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { toMilli, toPoisha, type Poisha } from "@/lib/money";
 import {
-  addItem, availableMethods, buildSaleArgs, checkoutProblem, findByCode, newCart, searchItems, searchText,
+  addItem, availableMethods, buildSaleArgs, checkoutProblem, findByCode, followTotal, newCart, removeLine, searchItems, searchText,
   setBillDiscount, setQty, setUnitPrice, subtotal, summarize, total,
 } from "./cart";
 import type { CatalogItem, PosAccount } from "./types";
@@ -145,5 +145,25 @@ describe("COD", () => {
     const args = buildSaleArgs({ cart, payments: [{ method: "due", amount: total(cart) }], tendered: null, businessId: "b", branchId: "br", receiptNo: "R", soldAt: new Date(0), accounts: ACCOUNTS });
     expect(args.p_delivery_charge).toBe("120.00");
     expect(args.p_cod).toEqual({ delivery_zone: "outside_dhaka", courier_name: "Steadfast", recipient_name: "Shirin", recipient_phone: "01811000002", recipient_address: "Agrabad" });
+  });
+});
+
+describe("bill changes after a discount or payments were entered", () => {
+  const two = addItem(newCart("c"), oil);
+  it("never leaves a discount larger than the bill", () => {
+    const discounted = setBillDiscount(setQty(two, oil.id, toMilli("2")), toPoisha("300")); // 350 − 300
+    expect(total(setQty(discounted, oil.id, toMilli("1")))).toBe(toPoisha("0"));
+    expect(total(removeLine(discounted, oil.id))).toBe(toPoisha("0"));
+    expect(total(setUnitPrice(discounted, oil.id, toPoisha("200")))).toBe(toPoisha("100"));
+  });
+  const p = (method: "cash" | "bkash" | "due", amount: string) => ({ method, amount: toPoisha(amount) });
+  it("moves a delivery charge onto the due, or the last line", () => {
+    expect(followTotal([p("bkash", "450")], toPoisha("450"), toPoisha("535"))).toEqual([toPoisha("535")]);
+    expect(followTotal([p("due", "350"), p("bkash", "100")], toPoisha("450"), toPoisha("535"))).toEqual([toPoisha("435"), toPoisha("100")]);
+    expect(followTotal([p("cash", "350"), p("bkash", "185")], toPoisha("535"), toPoisha("450"))).toEqual([toPoisha("350"), toPoisha("100")]);
+  });
+  it("leaves amounts alone that didn't add up, or would go below zero", () => {
+    expect(followTotal([p("cash", "200")], toPoisha("450"), toPoisha("535"))).toEqual([toPoisha("200")]);
+    expect(followTotal([p("cash", "400"), p("bkash", "50")], toPoisha("450"), toPoisha("300"))).toEqual([toPoisha("400"), toPoisha("50")]);
   });
 });

@@ -4,7 +4,7 @@ import type { Cart, CartLine, CatalogItem, Payment, PaymentMethod, PosAccount } 
 /**
  * Cart maths, written to match create_pos_sale exactly:
  *   line_total = round(qty × unit_price, 2) − discount
- *   total      = Σ line_total − bill_discount        (delivery is 0 at the counter)
+ *   total      = Σ line_total − bill_discount + delivery_charge        (delivery is 0 at the counter)
  * Everything is integer poisha / milli-units, so the browser and Postgres can't disagree.
  */
 
@@ -36,22 +36,25 @@ export function addItem(cart: Cart, item: CatalogItem, qty: Milli = 1000 as Mill
 
 export function setQty(cart: Cart, variantId: string, qty: Milli): Cart {
   if (qty <= 0) return removeLine(cart, variantId);
-  return { ...cart, lines: cart.lines.map((l) => (l.variantId === variantId ? clampDiscount({ ...l, qty }) : l)) };
+  return clampBillDiscount({ ...cart, lines: cart.lines.map((l) => (l.variantId === variantId ? clampDiscount({ ...l, qty }) : l)) });
 }
 
 export function setUnitPrice(cart: Cart, variantId: string, unitPrice: Poisha): Cart {
   if (unitPrice < 0) return cart;
-  return { ...cart, lines: cart.lines.map((l) => (l.variantId === variantId ? clampDiscount({ ...l, unitPrice }) : l)) };
+  return clampBillDiscount({ ...cart, lines: cart.lines.map((l) => (l.variantId === variantId ? clampDiscount({ ...l, unitPrice }) : l)) });
 }
 
 export function removeLine(cart: Cart, variantId: string): Cart {
-  return { ...cart, lines: cart.lines.filter((l) => l.variantId !== variantId) };
+  return clampBillDiscount({ ...cart, lines: cart.lines.filter((l) => l.variantId !== variantId) });
 }
 
 export function setBillDiscount(cart: Cart, discount: Poisha): Cart {
   const sub = subtotal(cart);
   return { ...cart, billDiscount: Math.max(0, Math.min(discount, sub)) as Poisha };
 }
+
+/** A smaller bill can't keep a discount larger than itself (the total would go below zero). */
+const clampBillDiscount = (cart: Cart): Cart => setBillDiscount(cart, cart.billDiscount);
 
 function clampDiscount(line: CartLine): CartLine {
   const gross = lineTotal(line.unitPrice, line.qty);
@@ -88,6 +91,22 @@ export function summarize(cart: Cart, payments: readonly Payment[], tendered: Po
     cash,
     change: tendered === null ? null : ((tendered - cash) as Poisha),
   };
+}
+
+/**
+ * The bill total changed while payments were already entered (delivery charge, discount). Payments that added
+ * up to the old total keep adding up: the due line takes the difference, else the last line. Amounts the
+ * cashier has left unbalanced are not touched. Returns the new amounts, in the same order.
+ */
+export function followTotal(payments: readonly Pick<Payment, "method" | "amount">[], from: Poisha, to: Poisha): Poisha[] {
+  const amounts = payments.map((p) => p.amount);
+  if (from === to || amounts.length === 0 || sumPoisha(amounts) !== from) return amounts;
+  const due = payments.findIndex((p) => p.method === "due");
+  const index = due >= 0 ? due : amounts.length - 1;
+  const next = amounts[index]! + to - from;
+  if (next < 0) return amounts;
+  amounts[index] = next as Poisha;
+  return amounts;
 }
 
 export type CheckoutProblem = "empty" | "delivery_charge" | "unbalanced" | "zero_payment" | "due_needs_customer" | "short_tendered" | "no_account";

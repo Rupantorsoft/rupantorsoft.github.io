@@ -8,7 +8,7 @@ import { Input } from "@/components/ui/input";
 import { useI18n } from "@/i18n/client";
 import { formatBDT, parseAmountInput, poishaToInput, type Poisha } from "@/lib/money";
 import { cn } from "@/lib/utils";
-import { availableMethods, checkoutProblem, summarize, total } from "./cart";
+import { availableMethods, checkoutProblem, followTotal, summarize, total } from "./cart";
 import type { Cart, CodInfo, Customer, Payment, PaymentMethod, PosAccount } from "./types";
 
 interface Row {
@@ -52,14 +52,27 @@ export function PaymentDialog({
   const nextKey = useRef(1);
   const completeRef = useRef<HTMLButtonElement>(null);
 
-  // Every time the dialog opens: one cash line for the whole bill.
+  // Every time the dialog opens: one line for the whole bill, cash or (home delivery) due from the courier.
   useEffect(() => {
     if (open) {
-      setRows([{ key: nextKey.current++, method: methods[0] ?? "cash", amount: poishaToInput(billTotal), reference: "" }]);
+      setRows([{ key: nextKey.current++, method: cart.cod ? "due" : (methods[0] ?? "cash"), amount: poishaToInput(billTotal), reference: "" }]);
       setTenderedText("");
       setSaving(false);
     }
   }, [open]); // eslint-disable-line react-hooks/exhaustive-deps -- reset only on open
+
+  // The total changed under the entered payments (delivery charge typed, a discount committed late).
+  const lastTotal = useRef(billTotal);
+  useEffect(() => {
+    const from = lastTotal.current;
+    lastTotal.current = billTotal;
+    if (from === billTotal) return;
+    setRows((rs) => {
+      const before = rs.map((r) => ({ method: r.method, amount: parseAmountInput(r.amount) ?? (0 as Poisha) }));
+      const after = followTotal(before, from, billTotal);
+      return rs.map((r, i) => (after[i] === before[i]!.amount ? r : { ...r, amount: poishaToInput(after[i]!) }));
+    });
+  }, [billTotal]);
 
   const payments: Payment[] = rows.map((r) => ({
     method: r.method,
@@ -119,12 +132,12 @@ export function PaymentDialog({
               cod={cart.cod ?? null}
               onChange={(cod) => {
                 onCodChange(cod);
+                // A split the cashier already entered stays; its amounts follow the total (effect above).
+                if (rows.length !== 1) return;
                 // Turning COD on: by default the courier collects the whole bill (as a due).
                 const newTotal = (billTotal - (cart.cod?.charge ?? 0) + (cod?.charge ?? 0)) as Poisha;
                 if (cod && !cart.cod) setRows([{ key: nextKey.current++, method: "due", amount: poishaToInput(newTotal), reference: "" }]);
                 else if (!cod && cart.cod) setRows([{ key: nextKey.current++, method: methods[0] ?? "cash", amount: poishaToInput(newTotal), reference: "" }]);
-                // Area / charge changed: a single courier-due line follows the new total.
-                else if (cod && rows.length === 1 && rows[0]?.method === "due") setRows([{ ...rows[0], amount: poishaToInput(newTotal) }]);
               }}
             />
           ) : null}
