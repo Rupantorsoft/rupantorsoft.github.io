@@ -370,7 +370,7 @@ export function PosScreen({ ctx }: { ctx: PosContext }) {
                 <Trash2 aria-hidden />
               </Button>
               <Button type="button" size="lg" onClick={() => setPayOpen(true)} disabled={!cart.lines.length} data-testid="pos-pay">
-                {t.pos.pay} <kbd className="rounded bg-ink-950/20 px-1.5 text-xs">F9</kbd>
+                {t.pos.pay}
               </Button>
             </div>
           </div>
