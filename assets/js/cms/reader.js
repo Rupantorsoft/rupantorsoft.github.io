@@ -68,7 +68,7 @@ function itemPage(item) {
 function gatePage(gate) {
   const text = {
     login: t('This page is private. Log in to continue.', 'এই পেজটি প্রাইভেট। দেখতে লগইন করুন।'),
-    client: t('This page is only for clients and partners. Ask your contact at Rupantorsoft for access.', 'এই পেজটি শুধু ক্লায়েন্ট ও পার্টনারদের জন্য। অ্যাক্সেস পেতে Rupantorsoft-এ আপনার পরিচিত জনকে বলুন।'),
+    client: t('This page is private, and your account does not have access. Ask your contact at Rupantorsoft.', 'এই পেজটি প্রাইভেট, আপনার অ্যাকাউন্টে এটি দেখার অনুমতি নেই। Rupantorsoft-এ আপনার পরিচিত জনকে বলুন।'),
     not_found: t('This page does not exist, or you cannot open it.', 'পেজটি নেই, অথবা আপনার দেখার অনুমতি নেই।'),
   }[gate];
   setHead(gate === 'not_found' ? t('Page not found', 'পেজটি পাওয়া যায়নি') : t('Private page', 'প্রাইভেট পেজ'));

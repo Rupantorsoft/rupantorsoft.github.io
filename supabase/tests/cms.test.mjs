@@ -69,6 +69,7 @@ test('each role can call exactly what the matrix says', async () => {
     cms_user_update: [{ p_id: random, p_role: 'super_admin' }, ['super_admin']],
     cms_settings_save: [{ p_settings: {} }, ['super_admin']],
     cms_audit: [{}, ['super_admin']],
+    cms_client_pages: [{ p_member: random }, ['super_admin']],
     cms_content_save: [{ p_id: null, p_item: {} }, ['super_admin', 'editor', 'author']],
   };
   for (const [fn, [args, allowed]] of Object.entries(calls)) {
@@ -172,6 +173,39 @@ test('gated content and staging previews', async () => {
   assert.deepEqual(await read('client', 'client-handbook'), { gate: 'client' });
   assert.ok((await read('author', 'client-handbook')).item, 'staff keep access');
   await as('super_admin', 'cms_settings_save', { p_settings: { ...settings, client_access_enabled: true } });
+});
+
+test('per-client access: a client opens only what is assigned to them', async () => {
+  const read = (who, slug, type = 'page', preview = false) => as(who, 'cms_read', { p_type: type, p_slug: slug, p_preview: preview });
+  const slugs = async (who) => (await as(who, 'cms_read_list')).filter((i) => i.visibility === 'client').map((i) => i.slug).sort();
+  assert.deepEqual(await slugs('client'), ['client-handbook', 'post-pilot', 'project-dashboard']);
+  assert.deepEqual(await slugs('client_two'), ['client-handbook', 'project-dashboard-booking']);
+  assert.deepEqual(await read('client', 'project-dashboard-booking'), { gate: 'client' });
+  assert.deepEqual(await read('client_two', 'post-pilot', 'case_study', true), { gate: 'not_found' }, 'a shared preview needs the assignment too');
+  assert.ok((await read('author', 'project-dashboard-booking')).item, 'staff are not limited');
+
+  const item = await publish(await create('editor', { type: 'page', visibility: 'client' }));
+  const [one, two] = [await memberId('client'), await memberId('client_two')];
+  const assign = (who, members) => as(who, 'cms_client_access_save', { p_id: item.id, p_members: members });
+  assert.deepEqual(await read('client', item.slug), { gate: 'client' }, 'nobody until assigned');
+  await fails(assign('author', [one]), 'not_found');
+  await fails(assign('client', [one]), 'forbidden');
+  await fails(as('client', 'cms_client_access', { p_id: item.id }), 'forbidden');
+  const own = await create('author');
+  await fails(as('author', 'cms_client_access_save', { p_id: own.id, p_members: [one] }), 'forbidden');
+  await fails(as('author', 'cms_client_access', { p_id: own.id }), 'forbidden');
+  await fails(assign('editor', [await memberId('author')]), 'invalid_field');
+  await fails(assign('editor', null), 'invalid_field');
+
+  await assign('editor', [one]);
+  assert.ok((await read('client', item.slug)).item);
+  assert.deepEqual(await read('client_two', item.slug), { gate: 'client' });
+  await assign('editor', [two]);
+  assert.deepEqual(await read('client', item.slug), { gate: 'client' }, 'removal applies at once');
+  const [entry] = await as('super_admin', 'cms_audit', { p_group: 'content' });
+  assert.deepEqual([entry.action, entry.details], ['content.access', { added: USERS.client_two.name, removed: USERS.client.name }]);
+  assert.deepEqual((await as('editor', 'cms_client_access', { p_id: item.id })).map((c) => [c.name, c.assigned]), [[USERS.client.name, false], [USERS.client_two.name, true]]);
+  assert.ok((await as('super_admin', 'cms_client_pages', { p_member: two })).some((p) => p.id === item.id));
 });
 
 test('pricing: BDT falls back to the exchange rate, and values are checked', async () => {

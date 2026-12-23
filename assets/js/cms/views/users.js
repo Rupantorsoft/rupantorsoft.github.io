@@ -2,7 +2,7 @@
 /** User directory (Super Admin): invite people, change roles, turn access on or off, see signed-in devices. */
 
 import { api } from '../api.js';
-import { ROLES } from '../schema.js';
+import { ROLES, STATUSES, TYPES } from '../schema.js';
 import { formatDate, formatDateTime, formatNumber, t } from '../text.js';
 import { confirmDialog, emptyState, esc, icon, onAction, openDialog, optionsHtml, pageHeader, roleBadge, toast, toastError } from '../ui.js';
 
@@ -41,7 +41,7 @@ export default async function usersView(root, ctx) {
       <td><span class="cms-badge ${STATUS[m.status].tone}">${STATUS[m.status].label()}</span></td>
       <td class="whitespace-nowrap">${m.sessions ? `<button type="button" class="font-medium text-cms-accent hover:underline" data-do="sessions" data-id="${m.id}">${t(`${m.sessions} active`, `${formatNumber(m.sessions)}টি চালু`)}</button>` : '<span class="text-cms-muted">—</span>'}</td>
       <td class="whitespace-nowrap text-cms-muted">${m.last_seen_at ? formatDateTime(m.last_seen_at) : `${t('Added', 'যোগ')} ${formatDate(m.created_at)}`}</td>
-      <td class="text-right">${self ? '' : m.status === 'inactive'
+      <td class="whitespace-nowrap text-right">${m.role === 'client' ? `<button type="button" class="cms-btn mr-2 px-3 py-1.5" data-do="pages" data-id="${m.id}">${t('Pages', 'পেজ')}</button>` : ''}${self ? '' : m.status === 'inactive'
         ? `<button type="button" class="cms-btn px-3 py-1.5" data-do="activate" data-id="${m.id}">${t('Activate', 'সক্রিয় করুন')}</button>`
         : `<button type="button" class="cms-btn-danger px-3 py-1.5" data-do="deactivate" data-id="${m.id}">${m.status === 'invited' ? t('Revoke invite', 'আমন্ত্রণ বাতিল') : t('Deactivate', 'নিষ্ক্রিয় করুন')}</button>`}</td>
     </tr>`;
@@ -118,6 +118,18 @@ export default async function usersView(root, ctx) {
       await api.userUpdate(m.id, { active: false });
       await refresh();
       toast(t('Access is off.', 'অ্যাক্সেস বন্ধ হয়েছে।'));
+    },
+    pages: async (el) => {
+      const m = find(el);
+      const pages = await api.clientPages(m.id);
+      void openDialog({
+        title: t(`Pages for ${m.name}`, `${m.name} যেসব পেজ দেখতে পারবেন`),
+        body: `${pages.length ? `<ul>${pages.map((p) => `<li class="border-t border-cms-line py-3 first:border-0"><a class="font-medium text-cms-accent hover:underline" href="#/content/${p.id}">${esc(p.title)}</a><p class="text-xs leading-5 text-cms-muted">${TYPES[p.type].label()} · ${p.live ? t('Live', 'লাইভ') : p.preview_shared ? t('Preview shared', 'প্রিভিউ দেওয়া') : `${STATUSES[p.status].label()}, ${t('not visible yet', 'এখনো দেখা যাচ্ছে না')}`}</p></li>`).join('')}</ul>` : `<p>${t('Nothing is assigned yet.', 'এখনো কিছু দেওয়া হয়নি।')}</p>`}
+          <p class="cms-hint">${t('To give access, open a client-only item and press Choose clients.', 'অ্যাক্সেস দিতে একটি “শুধু ক্লায়েন্ট” কনটেন্ট খুলে “ক্লায়েন্ট বাছুন” চাপুন।')}</p>`,
+        onOpen: (dialog) => dialog.addEventListener('click', (event) => {
+          if (/** @type {Element} */ (event.target).closest('a')) dialog.close();
+        }),
+      });
     },
     sessions: async (el) => {
       const m = find(el);

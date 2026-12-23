@@ -138,8 +138,9 @@ users, sample content and switcher live in `scripts/cms-dev/` and are never sent
   deletes. Editing a published item starts a new draft while visitors keep seeing the approved version.
 - **Versions:** every save and publish is kept. Rolling a live item back to a version that was approved before
   puts it live at once; any other version comes back as a draft.
-- **Visibility:** Public, Authenticated (any Rupantorsoft account) or Client-only (every active CMS member, so
-  one client can read another client's client-only pages).
+- **Visibility:** Public, Authenticated (any Rupantorsoft account) or Client-only (staff, and the clients
+  chosen for that item with "Choose clients"; nobody else, and no client until one is chosen). A shared staging
+  preview follows the same list.
 - **Text** in these pages is written as `t('English', 'বাংলা')`, not through `i18n-en.js`.
 
 The static pages (homepage, `/saas`, …) are not managed by the CMS. Published items appear on `/content`, which is
@@ -147,8 +148,9 @@ The static pages (homepage, `/saas`, …) are not managed by the CMS. Published 
 
 Going live:
 
-1. Run `supabase/migrations/20261223000200_cms_schema.sql`, then `20261223000300_cms_api.sql`
-   (`supabase db push`, or paste them into the SQL editor in that order).
+1. Run `supabase/migrations/20261223000200_cms_schema.sql`, then `20261223000300_cms_api.sql`,
+   then `20261223000400_cms_client_access.sql` (`supabase db push`, or paste them into the SQL editor in that order).
+   If the first two are already in place, run only the third.
 2. Add yourself, with the email you use at `/login`:
    `insert into cms.members (email, name, role) values ('you@example.com', 'Your name', 'super_admin');`
 3. Open `/admin/`. Invite others under Users and send them the link; no email goes out automatically, and an

@@ -24,7 +24,7 @@ export default async function permissionsView(root) {
       <div class="space-y-6">${roles.map((role) => `<section class="cms-panel overflow-x-auto"><div class="flex flex-wrap items-center gap-3 px-4 pt-4"><h2>${roleBadge(role)}</h2><p class="text-sm text-cms-muted">${ROLES[role].hint()}</p></div>
         <table class="cms-table mt-2 table-fixed" style="min-width:40rem"><thead><tr><th scope="col" class="w-1/4">${t('Area', 'বিভাগ')}</th>${ACTIONS.map(([, label]) => `<th scope="col">${label()}</th>`).join('')}</tr></thead>
         <tbody>${RESOURCES.map(([resource, label]) => `<tr><th scope="row" class="border-t border-cms-line text-sm font-medium text-cms-strong">${label()}</th>${ACTIONS.map(([action]) => `<td>${cell(role, resource, action)}</td>`).join('')}</tr>`).join('')}</tbody></table></section>`).join('')}</div>
-      <p class="cms-hint mt-4">${t('Own: only items the person wrote, while they are drafts. Shared: published pages and previews shared with clients.', 'নিজের: শুধু নিজের লেখা কনটেন্ট, ড্রাফট থাকা অবস্থায়। শেয়ার করা: পাবলিশড পেজ আর ক্লায়েন্টদের দেওয়া প্রিভিউ।')}</p>`;
+      <p class="cms-hint mt-4">${t('Own: only items the person wrote, while they are drafts. Shared: published pages they may open, and client-only pages and previews assigned to them.', 'নিজের: শুধু নিজের লেখা কনটেন্ট, ড্রাফট থাকা অবস্থায়। শেয়ার করা: দেখার অনুমতি থাকা পাবলিশড পেজ, আর তাঁকে দেওয়া ক্লায়েন্ট পেজ ও প্রিভিউ।')}</p>`;
   }
 
   render();

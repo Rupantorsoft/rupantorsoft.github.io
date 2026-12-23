@@ -74,7 +74,7 @@ export const VISIBILITY = {
   },
   client: {
     label: () => t('Client-only', 'শুধু ক্লায়েন্ট'), icon: 'shield-check',
-    hint: () => t('Every client / partner and your team.', 'সব ক্লায়েন্ট / পার্টনার আর আপনার টিম।'),
+    hint: () => t('Only the clients you choose, and your team.', 'শুধু আপনার বেছে নেওয়া ক্লায়েন্ট আর আপনার টিম।'),
   },
 };
 
@@ -83,7 +83,7 @@ export const ROLES = {
   super_admin: { label: () => 'Super Admin', hint: () => t('Full control, including users and settings.', 'ইউজার ও সেটিংসসহ সবকিছুর নিয়ন্ত্রণ।') },
   editor: { label: () => 'Editor', hint: () => t('Edits, approves and publishes all content.', 'সব কনটেন্ট এডিট, অনুমোদন ও পাবলিশ করেন।') },
   author: { label: () => 'Author', hint: () => t('Writes drafts and sends them for review.', 'ড্রাফট লিখে রিভিউতে পাঠান।') },
-  client: { label: () => 'Client / Partner', hint: () => t('Reads client-only pages and shared previews.', 'ক্লায়েন্টদের পেজ আর শেয়ার করা প্রিভিউ পড়েন।') },
+  client: { label: () => 'Client / Partner', hint: () => t('Reads only the pages and previews assigned to them.', 'শুধু তাঁকে দেওয়া পেজ আর প্রিভিউ পড়েন।') },
 };
 
 /** @type {[string, () => string][]} */
@@ -117,6 +117,7 @@ export const AUDIT = {
   'content.rollback': () => t('rolled back', 'আগের ভার্সনে ফিরিয়েছেন'),
   'content.share_preview': () => t('shared a preview with clients', 'ক্লায়েন্টদের প্রিভিউ দিয়েছেন'),
   'content.unshare_preview': () => t('stopped sharing the preview', 'প্রিভিউ বন্ধ করেছেন'),
+  'content.access': () => t('changed which clients can open', 'কোন ক্লায়েন্ট দেখবেন তা বদলেছেন'),
   'content.delete': () => t('deleted', 'ডিলিট করেছেন'),
   'content.restore': () => t('restored', 'ফিরিয়ে এনেছেন'),
   'media.create': () => t('added a file', 'ফাইল যোগ করেছেন'),
