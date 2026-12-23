@@ -2,6 +2,7 @@ import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 import type { Database } from "@/lib/database.types";
 import { AUTH_COOKIE_OPTIONS, isSupabaseConfigured, supabasePublicEnv } from "@/lib/config";
+import { ownSessionCookies, sessionCookieOptions } from "./session-cookie";
 
 /**
  * Refreshes the Supabase session cookie on every matched request (see src/proxy.ts) and returns the
@@ -12,8 +13,9 @@ export async function updateSession(request: NextRequest) {
   if (!isSupabaseConfigured()) return { response, user: null };
 
   const { url, anonKey } = supabasePublicEnv();
+  const cookieOptions = sessionCookieOptions(request.cookies.getAll());
   const supabase = createServerClient<Database>(url, anonKey, {
-    cookieOptions: AUTH_COOKIE_OPTIONS,
+    cookieOptions,
     cookies: {
       getAll: () => request.cookies.getAll(),
       setAll: (cookiesToSet, headers) => {
@@ -27,5 +29,12 @@ export async function updateSession(request: NextRequest) {
 
   // Do not put code between createServerClient and getClaims(): it is what refreshes the token.
   const { data } = await supabase.auth.getClaims();
-  return { response, user: data?.claims ?? null };
+  const user = data?.claims ?? null;
+  if (user && cookieOptions.name !== AUTH_COOKIE_OPTIONS.name) {
+    // The shared login has taken over. Left behind, BazarOS's own session would outlive logging out of it.
+    for (const name of ownSessionCookies(request.cookies.getAll())) {
+      response.cookies.set(name, "", { path: AUTH_COOKIE_OPTIONS.path, expires: new Date(0) });
+    }
+  }
+  return { response, user };
 }

@@ -27,7 +27,7 @@ export interface Workspace {
 /** A shop whose plan has ended or ends soon (plan lock, migration 009). */
 export interface PlanNotice {
   locked: boolean;
-  reason: "trial_ended" | "plan_ended" | "canceled" | "no_plan"; // no_plan: a second business that was never paid for (migration 012)
+  reason: "trial_ended" | "plan_ended" | "canceled" | "no_plan" | "app_off"; // no_plan: a second business that was never paid for (migration 012). app_off: turned off in /admin
   endedAt: string;
   locksAt: string;
 }

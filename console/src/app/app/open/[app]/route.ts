@@ -22,19 +22,16 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
   if (!claims) return answer({ error: "signed_out" }, 401);
   // The product decides itself whether the person may open its admin panel.
   const to = request.nextUrl.searchParams.get("to");
-  // ReachFlow uses the shared session (SHARED_SESSION in assets/js/reachflow/core.js), so there is nothing to start.
+  // These use the shared session, so there is nothing to start: see SHARED_SESSION in assets/js/reachflow/core.js
+  // and in bazaros/src/lib/supabase/session-cookie.ts.
   if (app === "reachflow") return answer({ url: `/saas/reachflow/${to === "admin" ? "admin" : "dashboard"}/` });
+
+  if (app === "bazaros") return answer({ url: `/saas/bazaros${to === "billing" ? "/app/settings/billing" : to === "admin" ? "/admin" : "/app"}` });
 
   const { data: opened, error } = await shared.functions.invoke("account-open", { method: "POST" });
   if (error || typeof opened?.token_hash !== "string") {
     console.error("account-open failed", app, error?.message);
     return answer({ error: "open_failed" }, 502);
-  }
-
-  if (app === "bazaros") {
-    const next = to === "billing" ? "/app/settings/billing" : to === "admin" ? "/admin" : "/app";
-    const query = new URLSearchParams({ token_hash: opened.token_hash, type: "email", next });
-    return answer({ url: `/saas/bazaros/auth/callback?${query}` });
   }
 
   const { url, anonKey } = supabaseEnv();

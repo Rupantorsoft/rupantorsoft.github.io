@@ -23,6 +23,16 @@ export function AuthForm({ mode, next, error }: { mode: Mode; next?: string; err
     if (state.go) location.replace(state.go);
   }, [state.go]);
 
+  // Whoever gets here is signed out: BazarOS must not open the last person's counter from its offline copy.
+  // Sales waiting to sync are kept elsewhere and stay.
+  useEffect(() => {
+    if (mode !== "login") return;
+    navigator.serviceWorker
+      ?.getRegistration("/saas/bazaros/")
+      .then((registration) => registration?.active?.postMessage({ type: "clear-pages" }))
+      .catch(() => {});
+  }, [mode]);
+
   if (state.sent) {
     return (
       <div role="status" className="flex flex-col items-center gap-3 py-4 text-center">

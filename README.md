@@ -117,7 +117,8 @@ login token. Never copy one session's refresh token into several products: Supab
 and ends the session.
 
 ReachFlow uses the shared login through `assets/js/session.js`. Its own login page only leads to `/auth/login`. To go
-back to it, set `SHARED_SESSION = false` in `assets/js/reachflow/core.js`.
+back to it, set `SHARED_SESSION = false` in `assets/js/reachflow/core.js`. BazarOS uses it too; its switch is
+`NEXT_PUBLIC_SHARED_SESSION=off` (see `bazaros/DEPLOY.md`).
 
 Set up once:
 

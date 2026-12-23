@@ -21,7 +21,7 @@ export async function GET(request: NextRequest) {
   const tokenHash = params.get("token_hash");
   const type = params.get("type") as EmailOtpType | null;
 
-  const supabase = await getSupabaseServerClient();
+  const supabase = await getSupabaseServerClient({ own: true });
   let ok = false;
   if (code) {
     ok = !(await supabase.auth.exchangeCodeForSession(code)).error;
