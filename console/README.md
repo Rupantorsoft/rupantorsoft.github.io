@@ -46,11 +46,17 @@ Next.js app with its own Vercel project.
 | `/admin/users` | Every account, and who may open a product's own admin | Super admins |
 | `/admin/entitlements` | Turns an app on or off for an organization | Super admins |
 | `/admin/audit` | The shared log together with those of the CMS, BazarOS and Post Pilot | Super admins |
+| `/admin/bazaros`, `/admin/bazaros/{id}`, `/admin/bazaros/payments` | Shops, plans and subscription payments | BazarOS admins |
+| `/admin/reachflow`, `/admin/reachflow/services` | Pricing rules, wallets, top-ups and the catalog | ReachFlow admins |
+| `/admin/postpilot` | Accounts, AI token limits and suspensions | Post Pilot admins |
 | `/admin/cms/` | The website CMS: a static page of the website (`../admin/cms/`), not of this app, so use `<a>` | CMS members |
 
 - A super admin is an active `super_admin` in the CMS. The `public.admin_*` functions check that on every call, and log
   every change in `iam.audit_logs`. The login token is never trusted for this.
 - Product admins stay in the products' own lists until stage 7. `/admin/users` changes those lists.
+- The product pages call the products' own admin functions: `bazaros_admin_*`, the `reachflow-admin` and
+  `reachflow-sync-status` Edge Functions, and `postpilot_admin_*`. Those check the product's admin list, so a super
+  admin needs to be on it too. Checking or disconnecting a Facebook Page needs Post Pilot's keys and stays there.
 - An app that is off disappears from `/app`. The product itself only follows once it uses the shared session (stage 6).
 
 ## Work on it
@@ -74,5 +80,8 @@ npm run e2e                     # login, console and admin against a stand-in fo
    `iam.access_token_hook`. Log in once and check that `/app` lists your apps. To undo, turn it off.
 6. Run `../supabase/migrations/20261225000000_iam_console.sql`, then `20261225000100_iam_console_update_where.sql`, in the
    SQL editor. The first one's header says how to undo both.
-7. Run `../supabase/migrations/20261226000000_iam_admin.sql`, then `20261226000100_iam_admin_grant_fix.sql`. Until then `/admin` only leads CMS members to the CMS. The
+7. Run `../supabase/migrations/20261226000000_iam_admin.sql`, then `20261226000100_iam_admin_grant_fix.sql`. Until then `/admin`
+   only leads CMS members to the CMS. The
    first one's header says how to undo it.
+8. Run `../supabase/migrations/20261227000000_postpilot_admin_tools.sql`. Until then `/admin/postpilot` says so and points to
+   Post Pilot's own admin. Its header says how to undo it.

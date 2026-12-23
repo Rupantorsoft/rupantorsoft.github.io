@@ -24,10 +24,25 @@ let team = newTeam();
 const ORG = "00000000-0000-4000-8000-0000000000b1";
 const newOrg = () => ({ id: ORG, name: "Test Traders", plan: "growth", owner_email: "boss@example.com", created_at: "2026-01-01T00:00:00Z", members: 2, apps: { bazaros: true, reachflow: true } as Record<string, boolean> });
 let org = newOrg();
-const newStaff = (): Record<string, Record<string, string>> => ({ "boss@example.com": { cms: "super_admin", bazaros: "admin" }, "rfadmin@example.com": { reachflow: "admin" }, "editor@example.com": { cms: "editor" } });
+const newStaff = (): Record<string, Record<string, string>> => ({ "boss@example.com": { cms: "super_admin", bazaros: "admin", postpilot: "admin" }, "rfadmin@example.com": { reachflow: "admin" }, "editor@example.com": { cms: "editor" } });
 let staff = newStaff();
 const CASHIER = "00000000-0000-4000-8000-0000000000c2";
 let log: object[] = [];
+/** What the product tools change. */
+const newTools = () => ({
+  sub: { plan: "growth", status: "trialing", ends_at: "2099-01-01T00:00:00Z" as string | null },
+  payments: [] as Record<string, unknown>[],
+  changes: [] as object[],
+  settings: { usd_to_bdt: 120, markup_pct: 40, min_margin_pct: 15, margin_policy: "reprice", low_balance_usd: 20 },
+  services: [
+    { id: "00000000-0000-4000-8000-0000000000d1", provider_service_id: 71, provider_name: "FB likes", display_name: "পেজ লাইক", platform: "facebook", category_label: "লাইক", service_type: "Default", provider_rate_usd: 0.5, sell_rate_bdt: 84, min_qty: 100, max_qty: 10000, supports_dripfeed: true, supports_refill: false, is_active: true, paused_for_margin: false, sort_order: 0, margin_pct: 40 },
+    { id: "00000000-0000-4000-8000-0000000000d2", provider_service_id: 72, provider_name: "TT views", display_name: "TikTok ভিউ", platform: "tiktok", category_label: "ভিউ", service_type: "Default", provider_rate_usd: 0.1, sell_rate_bdt: 13, min_qty: 100, max_qty: 10000, supports_dripfeed: false, supports_refill: false, is_active: false, paused_for_margin: true, sort_order: 0, margin_pct: 8 },
+  ] as Record<string, unknown>[],
+  patches: [] as object[],
+  wallet: 0,
+  account: { id: CASHIER, email: "cashier@example.com", name: "Cashier", last_sign_in_at: null, tokens: 1200, token_limit: null as number | null, pages: 2, broken: 1, suspended: false, is_admin: false },
+});
+let tools = newTools();
 /** Single-use, as account-open's tokens are. */
 const loginTokens = new Map<string, string>();
 
@@ -104,10 +119,13 @@ createServer(async (request, response) => {
   const boss = email === "boss@example.com";
   const raise = (message: string) => send(400, { code: "P0001", message });
   switch (url.pathname) {
+    case "/test/patches":
+      return send(200, tools.patches);
     case "/test/reset":
       team = newTeam();
       org = newOrg();
       staff = newStaff();
+      tools = newTools();
       log = [];
       return send(200, {});
     case "/rest/v1/rpc/admin_me":
@@ -142,6 +160,71 @@ createServer(async (request, response) => {
     case "/rest/v1/rpc/bazaros_remove_member":
       team = team.filter((m) => m.id !== body.p_id);
       return send(200, null);
+  }
+
+  // The products' admin functions check their own admin lists.
+  const path = url.pathname.replace(/^\/(rest\/v1\/rpc|functions\/v1)\//, "");
+  const admin = staff[email ?? ""] ?? {};
+  if (path === "reachflow-admin" || path === "reachflow-sync-status" || path === "reachflow_admin_users") {
+    const refuse = (status: number, code: string, message: string) => send(status, { error: { code, message } });
+    if (!admin.reachflow) return refuse(403, "forbidden", "Admins only.");
+    if (path === "reachflow_admin_users") {
+      return send(200, [{ id: CASHIER, email: "cashier@example.com", full_name: "Cashier", is_admin: false, balance_bdt: tools.wallet, order_count: 3, spent_bdt: 90, total_count: 1 }]);
+    }
+    if (path === "reachflow-sync-status") return send(200, { checked: 4, updated: 1, refunds: 0, refunded_bdt: 0, errors: 0 });
+    switch (body.action) {
+      case "overview":
+        return send(200, { settings: tools.settings, services: tools.services, balance: { balance_usd: 12.5, threshold_usd: tools.settings.low_balance_usd, low_balance: 12.5 < tools.settings.low_balance_usd } });
+      case "update-settings":
+        for (const [key, value] of Object.entries(body.settings)) Object.assign(tools.settings, { [key]: key === "margin_policy" ? value : Number(value) });
+        return send(200, { settings: tools.settings });
+      case "update-service":
+        tools.patches.push(body.patch);
+        tools.services = tools.services.map((s) => (s.id === body.id ? { ...s, ...body.patch, sell_rate_bdt: Number(body.patch.sell_rate_bdt ?? s.sell_rate_bdt) } : s));
+        return send(200, {});
+      case "credit-wallet":
+        if (body.email !== "cashier@example.com") return refuse(404, "not_found", "No account with that email.");
+        tools.wallet += body.amount_bdt;
+        return send(200, { credited_bdt: body.amount_bdt, reference: "x" });
+      default:
+        return refuse(400, "bad_request", "Unknown action.");
+    }
+  }
+  if (path === "get_billing_plans") {
+    return send(200, [["free", 0, 0], ["starter", 499, 4990], ["growth", 999, 9990], ["pro", 1999, 19990]].map(([plan, monthly_price, yearly_price]) => ({ plan, monthly_price, yearly_price })));
+  }
+  if (path.startsWith("bazaros_admin_")) {
+    if (!admin.bazaros) return send(403, { code: "42501", message: "not_authorized: platform admins only" });
+    const shop = { id: SHOP, name: "Test Shop", phone: "01700000000", owner_email: "boss@example.com", created_at: "2026-01-01T00:00:00Z", ...tools.sub, state: tools.sub.status };
+    switch (path) {
+      case "bazaros_admin_overview":
+        return send(200, { businesses: 1, new_this_month: 0, trialing: 1, active: 0, expired: 0, ending_soon: 0, revenue_this_month: 0, revenue_total: 0, payments_this_month: 0 });
+      case "bazaros_admin_businesses":
+        return send(200, body.p_state && body.p_state !== shop.state ? [] : [{ ...shop, total_count: 1 }]);
+      case "bazaros_admin_payments":
+        return send(200, tools.payments.map((p) => ({ ...p, business_id: SHOP, business_name: "Test Shop", total_count: tools.payments.length })));
+      case "bazaros_admin_business":
+        if (body.p_business_id !== SHOP) return raise("not_found: business");
+        return send(200, { ...shop, address: null, last_activity_at: null, usage: { sales: 5, invoices: 0, products: 9, contacts: 2 }, payments: tools.payments, changes: tools.changes,
+          members: [{ email: "boss@example.com", name: "Boss", role: "owner", is_active: true }] });
+      case "bazaros_admin_record_payment":
+        if (tools.payments.some((p) => p.provider_trx_id === body.p_reference && p.id !== body.p_client_ref)) return raise("invalid_input: this reference is already used by another payment");
+        tools.payments.unshift({ id: body.p_client_ref, created_at: "2026-12-23T10:00:00Z", plan: body.p_plan, period: body.p_period, provider: "manual", amount: Number(body.p_amount), status: "paid", provider_trx_id: body.p_reference });
+        tools.sub = { plan: body.p_plan, status: "active", ends_at: "2099-02-01T00:00:00Z" };
+        return send(200, {});
+      case "bazaros_admin_set_subscription":
+        tools.sub = { plan: body.p_plan, status: body.p_status, ends_at: body.p_until && `${body.p_until}T17:59:59Z` };
+        tools.changes.unshift({ id: tools.changes.length, created_at: "2026-12-23T10:00:00Z", action: "subscription.admin_changed", new_data: tools.sub, reason: body.p_reason, actor_email: email });
+        return send(200, null);
+    }
+  }
+  if (path.startsWith("postpilot_admin_")) {
+    if (!admin.postpilot) return send(403, { code: "42501", message: "not_authorized: Post Pilot admins only" });
+    if (path === "postpilot_admin_set_token_limit") tools.account.token_limit = body.p_limit;
+    if (path === "postpilot_admin_set_suspended") tools.account.suspended = body.p_on;
+    if (path !== "postpilot_admin_accounts") return send(200, null);
+    const rows = body.p_filter === "suspended" && !tools.account.suspended ? [] : [tools.account];
+    return send(200, { accounts: 1, suspended: Number(tools.account.suspended), pages: 2, broken_pages: 1, tokens: 1200, total: rows.length, rows });
   }
 
   if (!url.pathname.startsWith("/rest/v1/rpc/admin_")) return send(404, {});

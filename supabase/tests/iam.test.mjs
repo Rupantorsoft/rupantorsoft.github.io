@@ -23,6 +23,7 @@ const CONSOLE = '20261225000000_iam_console.sql';
 const CONSOLE_FIX = '20261225000100_iam_console_update_where.sql';
 const ADMIN = '20261226000000_iam_admin.sql';
 const ADMIN_FIX = '20261226000100_iam_admin_grant_fix.sql';
+const PP_ADMIN = '20261227000000_postpilot_admin_tools.sql';
 
 const PEOPLE = ['boss', 'owner', 'coowner', 'cashier', 'gone', 'poster', 'approver', 'wallet', 'idle', 'bzadmin', 'rfadmin', 'ppadmin', 'editor', 'reader'];
 const id = Object.fromEntries(PEOPLE.map((p, i) => [p, `00000000-0000-4000-8000-${String(i + 1).padStart(12, '0')}`]));
@@ -222,7 +223,7 @@ test('login token: organization, role and apps, and still a token when the hook 
 /** Supabase's API refuses an UPDATE or DELETE without WHERE, also inside functions. PGlite doesn't, so read them. */
 async function noBareWrites(db) {
   const functions = await rows(db, `select p.proname, p.prosrc from pg_proc p join pg_namespace n on n.oid = p.pronamespace
-    where n.nspname = 'iam' or (n.nspname = 'public' and p.proname ~ '^(console|admin)_')`);
+    where n.nspname = 'iam' or (n.nspname = 'public' and p.proname ~ '^(console|admin|postpilot_admin)_')`);
   assert.ok(functions.length > 5);
   for (const { proname, prosrc } of functions) {
     const statements = prosrc.replace(/--.*$/gm, '').split(';').map((s) => s.trim());
@@ -366,4 +367,62 @@ test('admin: only super admins get in, and every change is applied and logged', 
   // Losing the CMS role closes the admin at once, before any sync or new token.
   await db.query(`update cms.members set role = 'editor' where user_id = $1`, [id.boss]);
   await assert.rejects(as('boss', 'admin_overview()'), /not_authorized/);
+});
+
+test('Post Pilot admin: only its admins get in, limits and suspensions are applied and logged', async () => {
+  const db = await products();
+  // The parts of Post Pilot's schema these functions use.
+  await db.exec(`
+    create table public.profiles (id uuid primary key references auth.users (id) on delete cascade, full_name text,
+      ai_monthly_token_limit integer check (ai_monthly_token_limit is null or ai_monthly_token_limit >= 0));
+    insert into public.profiles (id) select id from auth.users;
+    alter table public.social_accounts add column token_status text not null default 'active';
+    alter table public.ai_usage_events add column user_id uuid, add column total_tokens integer not null default 0,
+      add column created_at timestamptz not null default now();
+    create table public.postpilot_suspensions (user_id uuid primary key, created_by uuid, created_at timestamptz not null default now());
+    create table public.audit_log (id bigint generated always as identity primary key, workspace_id uuid, actor_id uuid,
+      action text not null, target_id text, details jsonb not null default '{}', created_at timestamptz not null default now());`);
+  await db.query(`insert into public.social_accounts values ($1, 'active'), ($1, 'expired')`, [WS]);
+  await db.query(`insert into public.ai_usage_events values ($1, $2, 300, now()), ($1, $2, 40, now()), ($1, $2, 5000, now() - interval '40 days')`, [WS, id.poster]);
+  await migrate(db);
+  for (const file of [CONSOLE, CONSOLE_FIX, ADMIN, ADMIN_FIX, PP_ADMIN]) await db.exec(read('supabase/migrations', file));
+  await noBareWrites(db);
+  const as = async (who, call, params = []) => {
+    await db.exec(`set role authenticated; select set_config('request.jwt.claim.sub', '${id[who] ?? ''}', false);`);
+    try {
+      return (await rows(db, `select public.${call} as r`, params))[0].r;
+    } finally {
+      await db.exec('reset role');
+    }
+  };
+  const CALLS = ['postpilot_admin_accounts()', `postpilot_admin_set_token_limit('${id.poster}', 5)`, `postpilot_admin_set_suspended('${id.poster}', true)`];
+  // Not even the super admin, until they are on Post Pilot's own list.
+  for (const who of ['nobody', 'poster', 'boss', 'rfadmin']) {
+    for (const call of CALLS) await assert.rejects(as(who, call), /not_authorized/, `${who} ${call}`);
+  }
+  await db.exec('set role anon');
+  for (const call of CALLS) await assert.rejects(db.query(`select public.${call}`), /permission denied/);
+  await db.exec('reset role');
+
+  const all = await as('ppadmin', 'postpilot_admin_accounts()');
+  assert.deepEqual([all.accounts, all.total, all.suspended, all.pages, all.broken_pages, all.tokens], [PEOPLE.length, PEOPLE.length, 0, 2, 1, 340]);
+  const find = async (q, filter = null) => (await as('ppadmin', 'postpilot_admin_accounts($1, $2)', [q, filter])).rows;
+  const [poster] = await find('POSTER@');
+  assert.deepEqual([poster.name, poster.pages, poster.broken, poster.tokens, poster.token_limit, poster.suspended], ['poster', 2, 1, 340, null, false]);
+  assert.deepEqual((await find('', 'broken')).map((a) => a.id), [id.poster]);
+
+  await as('ppadmin', 'postpilot_admin_set_token_limit($1, 0)', [id.poster]);
+  assert.equal((await find('poster'))[0].token_limit, 0);
+  await as('ppadmin', 'postpilot_admin_set_token_limit($1, null)', [id.poster]);
+  assert.equal((await find('poster'))[0].token_limit, null);
+  await assert.rejects(as('ppadmin', 'postpilot_admin_set_token_limit($1, -1)', [id.poster]), /invalid_input/);
+  await assert.rejects(as('ppadmin', 'postpilot_admin_set_token_limit($1, 1)', [WS]), /not_found/);
+
+  for (let i = 0; i < 2; i++) await as('ppadmin', 'postpilot_admin_set_suspended($1, true)', [id.poster]);
+  assert.deepEqual((await find('', 'suspended')).map((a) => a.id), [id.poster]);
+  await as('ppadmin', 'postpilot_admin_set_suspended($1, false)', [id.poster]);
+  assert.deepEqual(await find('', 'suspended'), []);
+  await assert.rejects(as('ppadmin', 'postpilot_admin_set_suspended($1, true)', [id.ppadmin]), /admin_protected/);
+  assert.deepEqual((await rows(db, `select action, actor_id = $1 as mine, target_id = $2 as theirs from public.audit_log order by id`, [id.ppadmin, id.poster])),
+    ['admin.token_limit', 'admin.token_limit', 'admin.suspend', 'admin.restore'].map((action) => ({ action, mine: true, theirs: true })));
 });

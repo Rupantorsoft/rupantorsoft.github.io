@@ -40,7 +40,7 @@ const SCREENS = [
   { path: 'settings', label: () => t('Settings', 'সেটিংস'), icon: 'sliders-horizontal', needs: ['settings', 'update'], view: settings },
 ];
 
-/** The rest of the admin, for super admins. The same list as in console/src/app/admin/nav.tsx. */
+/** The rest of the admin, for super admins. The same list as in console/src/app/admin/nav.tsx, without the products: those depend on lists the CMS does not read. */
 const ADMIN_LINKS = [
   { href: '/admin', label: () => t('Overview', 'ওভারভিউ'), icon: 'gauge' },
   { href: '/admin/organizations', label: () => t('Organizations', 'অর্গানাইজেশন'), icon: 'building-2' },
