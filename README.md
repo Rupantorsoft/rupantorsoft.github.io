@@ -8,8 +8,8 @@ Source for [rupantorsoft.com](https://rupantorsoft.com), deployed by Vercel from
 ```
 index.html                          Agency homepage (dark theme)
 404.html                            Not-found page (Vercel serves it for any unknown URL)
-login/index.html                    /login — Rupantorsoft login, signup and password reset
-dashboard/index.html                /dashboard — pick a product and open it signed in
+login/index.html                    /login — old login page, now only for the CMS (/login/?next=/admin/); otherwise vercel.json sends /login to /auth/login
+dashboard/index.html                old product picker; vercel.json redirects it to /app
 admin/index.html                    /admin — CMS: content, users and roles, audit log (see "CMS" below)
 content/index.html                  /content — shows what the CMS publishes, with gated content
 saas/index.html                     /saas — software hub
@@ -42,7 +42,7 @@ scripts/cms-dev/        Local CMS server with sample data and the Role Switcher
 assets/js/reachflow/    ReachFlow browser code (ES modules, JSDoc-typed, checked by tsc)
 supabase/               ReachFlow backend: migrations, Edge Functions, tests (see below)
 bazaros/                BazarOS: separate Next.js app for /saas/bazaros (shares the production Supabase project).
-console/                Rupantorsoft console: separate Next.js app for the shared login at /auth (see console/README.md).
+console/                Rupantorsoft console: separate Next.js app for the shared login at /auth and the customer console at /app (see console/README.md).
                         See bazaros/README.md. Served by its own Vercel project through the rewrite in vercel.json
 ```
 
@@ -108,12 +108,15 @@ inner paths from the icon's SVG into a new `<symbol>`.
 
 ## Login and dashboard
 
-`/login` and `/dashboard` use the same Supabase accounts as Post Pilot, ReachFlow and BazarOS. Each product
-keeps its own session, so `/dashboard` asks the `account-open` Edge Function for a single-use login token and
-gives it to the product being opened. Never copy one session's refresh token into several products: Supabase
-treats the second use as theft and ends the session. Logging out of the dashboard leaves the products signed in.
+The shared login (`/auth`) and the customer console (`/app`) are in `console/`; see `console/README.md`. The
+"লগইন / কনসোল" button on every public page leads to `/app`, which asks visitors to log in first.
 
-Going live, before the pages are deployed:
+`/login` stays only because the CMS keeps its own session: `vercel.json` sends every other visit to `/auth/login`,
+and `/dashboard` to `/app`. `/app` opens products with the `account-open` Edge Function, which gives a single-use
+login token. Never copy one session's refresh token into several products: Supabase treats the second use as theft
+and ends the session.
+
+Set up once:
 
 1. Supabase → Authentication → URL Configuration → Redirect URLs: add `https://rupantorsoft.com/login/**`.
 2. `supabase functions deploy account-open` (no new secrets).

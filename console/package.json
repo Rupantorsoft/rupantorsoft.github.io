@@ -2,7 +2,7 @@
   "name": "rupantorsoft-console",
   "version": "0.1.0",
   "private": true,
-  "description": "Rupantorsoft console: the shared login at rupantorsoft.com/auth (later also /app and /admin)",
+  "description": "Rupantorsoft console: the shared login at rupantorsoft.com/auth and the customer console at /app (later also /admin)",
   "engines": {
     "node": ">=20.9.0"
   },

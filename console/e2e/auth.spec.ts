@@ -1,18 +1,11 @@
 import { expect, test, type Page } from "@playwright/test";
+import { login, MOCK } from "./login";
 
-const MOCK = "http://localhost:4599";
-
-async function login(page: Page, email: string, password = "correct-horse", path = "/auth/login") {
-  await page.goto(path);
-  await page.getByLabel("ইমেইল").fill(email);
-  await page.getByLabel("পাসওয়ার্ড", { exact: true }).fill(password);
-  await page.getByRole("button", { name: "লগইন", exact: true }).click();
-}
 const token = (page: Page) => page.evaluate(() => fetch("/auth/token").then(async (r) => ({ status: r.status, body: await r.json() })));
 
 test.afterEach(({ request }) => request.get(`${MOCK}/test/life?seconds=3600`));
 
-test("login sets one HttpOnly session cookie and shows the person's role and apps", async ({ page, context }) => {
+test("login sets one HttpOnly session cookie and opens the console", async ({ page, context }) => {
   await page.goto("/auth");
   await expect(page).toHaveURL("/auth/login");
   await login(page, "boss@example.com", "wrong");
@@ -20,10 +13,7 @@ test("login sets one HttpOnly session cookie and shows the person's role and app
   await expect(page.getByLabel("ইমেইল")).toHaveValue("boss@example.com");
 
   await login(page, "boss@example.com");
-  await expect(page).toHaveURL("/auth");
-  await expect(page.getByText("সুপার অ্যাডমিন")).toBeVisible();
-  await expect(page.getByText("BazarOS", { exact: true })).toBeVisible();
-  await expect(page.getByText("Post Pilot", { exact: true })).toHaveCount(0);
+  await expect(page).toHaveURL("/app");
 
   const cookies = await context.cookies();
   expect(cookies.length).toBeGreaterThan(0);
@@ -36,17 +26,16 @@ test("login sets one HttpOnly session cookie and shows the person's role and app
 
 test("someone whose token hook failed can still log in, with the least access", async ({ page }) => {
   await login(page, "nohook@example.com");
-  await expect(page).toHaveURL("/auth");
+  await expect(page).toHaveURL("/app");
   await expect(page.getByText("nohook@example.com")).toBeVisible();
-  await expect(page.getByText("সুপার অ্যাডমিন")).toHaveCount(0);
-  await expect(page.getByText("BazarOS", { exact: true })).toHaveCount(0);
+  await expect(page.getByRole("heading", { name: "আপনার সফটওয়্যার" })).toHaveCount(0);
 });
 
 test("/auth/token gives page scripts an access token only, on this site only", async ({ page, request }) => {
   await page.goto("/auth/login");
   expect((await token(page)).status).toBe(401);
   await login(page, "boss@example.com");
-  await expect(page).toHaveURL("/auth");
+  await expect(page).toHaveURL("/app");
   const { status, body } = await token(page);
   expect(status).toBe(200);
   expect(Object.keys(body).sort()).toEqual(["access_token", "expires_at"]);
@@ -59,7 +48,7 @@ test("/auth/token gives page scripts an access token only, on this site only", a
 test("an expiring session is renewed, both on a page and for a token", async ({ page, request }) => {
   await request.get(`${MOCK}/test/life?seconds=5`);
   await login(page, "boss@example.com");
-  await expect(page).toHaveURL("/auth");
+  await expect(page).toHaveURL("/app");
   await request.get(`${MOCK}/test/life?seconds=3600`);
   const { body } = await token(page);
   expect(body.expires_at * 1000 - Date.now()).toBeGreaterThan(3_000_000);
@@ -68,7 +57,7 @@ test("an expiring session is renewed, both on a page and for a token", async ({ 
 
 test("logout ends this browser's session only, and only from our own pages", async ({ page, request, context }) => {
   await login(page, "boss@example.com");
-  await expect(page).toHaveURL("/auth");
+  await expect(page).toHaveURL("/app");
   expect((await request.post("/auth/logout", { headers: { origin: "https://evil.example" } })).status()).toBe(403);
   await page.getByRole("button", { name: "লগআউট" }).click();
   await expect(page).toHaveURL("/auth/login");
@@ -80,7 +69,7 @@ test("?next= is followed on this site and refused elsewhere", async ({ page }) =
   await login(page, "boss@example.com", undefined, "/auth/login?next=%2Fauth%2Freset");
   await expect(page).toHaveURL("/auth/reset");
   await page.goto("/auth/login?next=https%3A%2F%2Fevil.example");
-  await expect(page).toHaveURL("/auth");
+  await expect(page).toHaveURL("/app");
 });
 
 test("signup and forgot password send an email and say so", async ({ page }) => {
@@ -114,9 +103,9 @@ test("Google: leaves for the provider and comes back signed in", async ({ page }
   await page.goto("/auth/login");
   await page.getByRole("button", { name: /Google/ }).click();
   await expect(page.getByText("provider")).toBeVisible();
-  expect(sentTo).toBe("http://localhost:3199/auth/callback?next=%2Fauth");
+  expect(sentTo).toBe("http://localhost:3199/auth/callback?next=%2Fapp");
   await page.goto(`${sentTo}&code=good-code`);
-  await expect(page).toHaveURL("/auth");
+  await expect(page).toHaveURL("/app");
   await expect(page.getByText("google@example.com")).toBeVisible();
 });
 
@@ -125,7 +114,7 @@ test("a new password logs out every other device but not this one", async ({ pag
   await expect(page).toHaveURL("/auth/reset");
   await page.getByLabel("নতুন পাসওয়ার্ড").fill("another-good-one");
   await page.getByRole("button", { name: "পাসওয়ার্ড বদলান" }).click();
-  await expect(page).toHaveURL("/auth");
+  await expect(page).toHaveURL("/app");
   await expect(page.getByText("boss@example.com")).toBeVisible();
   expect((await (await request.get(`${MOCK}/test/logouts`)).json()).at(-1)).toBe("others");
 });
