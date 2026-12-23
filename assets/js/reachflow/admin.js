@@ -1,11 +1,12 @@
 // @ts-check
 /**
  * ReachFlow admin (/saas/reachflow/admin/).
- * Everything goes through the reachflow-admin Edge Function, which checks
+ * Everything goes through the reachflow-admin Edge Function, except the user
+ * list (the reachflow_admin_users database function). Both check
  * reachflow_admins on the server. This page only hides itself for others.
  */
 
-import { callFunction, esc, formatBdt, formatNumber, mountShell, PLATFORM_META, PLATFORM_ORDER, requireSession, reveal, ROUTES, setBusy, toast } from './core.js';
+import { callFunction, esc, formatBdt, formatNumber, mountShell, PLATFORM_META, PLATFORM_ORDER, requireSession, reveal, ROUTES, setBusy, supabase, toast } from './core.js';
 
 /**
  * @typedef {import('../../../supabase/functions/_shared/types.ts').AdminOverviewResponse} AdminOverviewResponse
@@ -13,6 +14,9 @@ import { callFunction, esc, formatBdt, formatNumber, mountShell, PLATFORM_META, 
  * @typedef {import('../../../supabase/functions/_shared/types.ts').AdminBalanceResponse} AdminBalanceResponse
  * @typedef {import('../../../supabase/functions/_shared/types.ts').SettingsRow} SettingsRow
  * @typedef {import('../../../supabase/functions/_shared/types.ts').SyncServicesSummary} SyncServicesSummary
+ *
+ * One row of the reachflow_admin_users database function.
+ * @typedef {{ id: string; email: string | null; full_name: string | null; created_at: string; last_sign_in_at: string | null; is_admin: boolean; balance_bdt: number; order_count: number; spent_bdt: number; total_count: number }} AdminUser
  */
 
 const $ = (/** @type {string} */ sel) => /** @type {HTMLElement} */ (document.querySelector(sel));
@@ -34,6 +38,10 @@ const el = {
   status: /** @type {HTMLSelectElement} */ ($('[data-svc-status]')),
   rows: $('[data-svc-rows]'),
   footer: $('[data-svc-footer]'),
+  userSearch: /** @type {HTMLInputElement} */ ($('[data-user-search]')),
+  userRows: $('[data-user-rows]'),
+  userFooter: $('[data-user-footer]'),
+  userMore: /** @type {HTMLButtonElement} */ ($('[data-user-more]')),
 };
 
 /** @type {{ services: AdminService[]; settings: SettingsRow | null }} */
@@ -114,6 +122,76 @@ function renderServices() {
     : `${formatNumber(filtered.length)}টি সার্ভিস`;
 }
 
+/* ---------- users ---------- */
+
+const USERS_PER_PAGE = 50;
+/** @type {AdminUser[]} */
+let users = [];
+let usersRequest = 0;
+
+const formatDate = (/** @type {string} */ iso) =>
+  new Date(iso).toLocaleDateString(/** @type {any} */ (globalThis).rsI18n?.lang === 'en' ? 'en-US' : 'bn-BD', { day: 'numeric', month: 'short', year: 'numeric' });
+
+/** @param {AdminUser} u */
+function userRow(u) {
+  const name = u.full_name?.trim();
+  return `<tr>
+    <td>
+      <span class="flex items-center gap-2"><span class="text-white" data-i18n-skip>${esc(name || u.email || u.id)}</span>${u.is_admin ? '<span class="rf-badge bg-brand-400/10 text-brand-200 ring-brand-400/30">অ্যাডমিন</span>' : ''}</span>
+      ${name ? `<span class="block text-xs text-slate-400" data-i18n-skip>${esc(u.email ?? '')}</span>` : ''}
+    </td>
+    <td class="whitespace-nowrap text-slate-400">${formatDate(u.created_at)}</td>
+    <td class="whitespace-nowrap text-slate-400">${u.last_sign_in_at ? formatDate(u.last_sign_in_at) : '—'}</td>
+    <td class="text-right tabular-nums text-white">${formatBdt(Number(u.balance_bdt))}</td>
+    <td class="text-right tabular-nums text-slate-400">${formatNumber(Number(u.order_count))}</td>
+    <td class="text-right tabular-nums text-slate-400">${formatBdt(Number(u.spent_bdt))}</td>
+  </tr>`;
+}
+
+/**
+ * Loads the first page of users for the current search, or the next page.
+ * @param {boolean} [more]
+ */
+async function loadUsers(more = false) {
+  const request = ++usersRequest;
+  setBusy(el.userMore, true);
+  const { data, error } = await supabase.rpc('reachflow_admin_users', {
+    p_search: el.userSearch.value.trim(),
+    p_limit: USERS_PER_PAGE,
+    p_offset: more ? users.length : 0,
+  });
+  if (request !== usersRequest) return; // a newer search is on its way
+  setBusy(el.userMore, false);
+  if (error) {
+    console.error('[reachflow] users', error);
+    const text = error.code === 'PGRST202'
+      ? 'ব্যবহারকারীর তালিকা এখনো ডাটাবেসে চালু করা হয়নি। Supabase-এ নতুন SQL ফাইলটি চালান।'
+      : 'ব্যবহারকারীর তালিকা আনা যায়নি। পেজটি রিফ্রেশ করে আবার চেষ্টা করুন।';
+    if (more) {
+      toast(text, 'error');
+      return;
+    }
+    users = [];
+    el.userRows.innerHTML = '';
+    el.userMore.classList.add('hidden');
+    el.userFooter.textContent = text;
+    return;
+  }
+  const page = /** @type {AdminUser[]} */ (data ?? []);
+  // Someone may sign up between two pages, which shifts the list by one.
+  const seen = new Set(more ? users.map((u) => u.id) : []);
+  users = [...(more ? users : []), ...page.filter((u) => !seen.has(u.id))];
+  const total = page.length ? Number(page[0].total_count) : users.length;
+  el.userRows.innerHTML = users.map(userRow).join('');
+  const hasMore = page.length > 0 && users.length < total;
+  el.userMore.classList.toggle('hidden', !hasMore);
+  el.userFooter.textContent = !users.length
+    ? 'কোনো ব্যবহারকারী পাওয়া যায়নি।'
+    : hasMore
+    ? `${formatNumber(total)} জনের মধ্যে ${formatNumber(users.length)} জন দেখানো হচ্ছে`
+    : `মোট ${formatNumber(users.length)} জন ব্যবহারকারী`;
+}
+
 async function loadOverview() {
   /** @type {AdminOverviewResponse} */
   const data = await callFunction('reachflow-admin', { action: 'overview' });
@@ -145,6 +223,14 @@ async function updateService(id, patch) {
 }
 
 /* ---------- events ---------- */
+
+/** @type {ReturnType<typeof setTimeout> | undefined} */
+let searchTimer;
+el.userSearch.addEventListener('input', () => {
+  clearTimeout(searchTimer);
+  searchTimer = setTimeout(() => void loadUsers(), 300);
+});
+el.userMore.addEventListener('click', () => void loadUsers(true));
 
 el.platform.innerHTML += PLATFORM_ORDER.map((p) => `<option value="${p}">${PLATFORM_META[p].label}</option>`).join('');
 for (const input of [el.search, el.platform, el.status]) input.addEventListener('input', renderServices);
@@ -264,12 +350,16 @@ el.creditForm.addEventListener('submit', async (event) => {
     });
     toast(`${formatBdt(credited_bdt)} যোগ করা হয়েছে।`, 'success');
     el.creditForm.reset();
+    void loadUsers();
   } catch (error) {
     toast(/** @type {Error} */ (error).message, 'error');
   } finally {
     setBusy(button, false);
   }
 });
+
+// Not part of the overview, so the list still shows when that call fails.
+void loadUsers();
 
 try {
   await loadOverview();

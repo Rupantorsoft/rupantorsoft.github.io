@@ -21,7 +21,9 @@ async function setup() {
   await db.exec(`
     create role anon; create role authenticated; create role service_role;
     create schema auth;
-    create table auth.users (id uuid primary key, email text);
+    create table auth.users (
+      id uuid primary key, email varchar(255), phone text, raw_user_meta_data jsonb,
+      created_at timestamptz default now(), last_sign_in_at timestamptz, deleted_at timestamptz);
     create function auth.uid() returns uuid language sql stable
       as $$ select nullif(current_setting('request.jwt.claim.sub', true), '')::uuid $$;
     grant usage on schema auth to anon, authenticated, service_role;
@@ -33,7 +35,7 @@ async function setup() {
     await db.exec(readFileSync(join(MIGRATIONS, file), 'utf8'));
   }
   await db.exec(`grant all on all tables in schema public to service_role;`);
-  await db.exec(`insert into auth.users values ('${U1}', 'one@example.com'), ('${U2}', 'two@example.com');`);
+  await db.exec(`insert into auth.users (id, email) values ('${U1}', 'one@example.com'), ('${U2}', 'two@example.com');`);
   await db.query(`insert into reachflow_services
       (provider_service_id, provider_name, display_name, platform, category_label, provider_rate_usd, sell_rate_bdt, min_qty, max_qty, is_active)
     values (101, 'Upstream IG likes', 'Instagram Likes', 'instagram', 'Likes', 0.5, 100, 10, 10000, true),
@@ -77,6 +79,32 @@ test('admin helper finds users by email (case-insensitive)', async () => {
   const { db } = await setup();
   assert.equal(await one(db, `select reachflow_find_user_id(' ONE@example.com ')`), U1);
   assert.equal(await one(db, `select reachflow_find_user_id('nobody@example.com')`), null);
+});
+
+test('admin user list: every account, searchable, admins only', async () => {
+  const { db, serviceId } = await setup();
+  await db.query(`update auth.users set raw_user_meta_data = '{"full_name":"Rafi Ahmed"}', created_at = now() - interval '1 day' where id = $1`, [U1]);
+  await db.query(`select reachflow_credit_wallet($1, 500, 'topup', gen_random_uuid())`, [U1]);
+  const orderId = await one(db, `select reachflow_create_order($1, $2, 'https://instagram.com/p/x', 1000, 1000, null, null, null, 100)`, [U1, serviceId]);
+  await db.query(`select reachflow_refund_order($1, 30, 'partial_refund')`, [orderId]);
+  await db.query(`insert into reachflow_admins (user_id) values ($1)`, [U2]);
+
+  await asUser(db, U2);
+  const list = async (...args) =>
+    (await db.query(`select email, full_name, is_admin, balance_bdt::float8 as balance, order_count::int as orders, spent_bdt::float8 as spent, total_count::int as total
+       from reachflow_admin_users($1, $2, $3)`, args)).rows;
+  const u1 = { email: 'one@example.com', full_name: 'Rafi Ahmed', is_admin: false, balance: 430, orders: 1, spent: 70 };
+  const u2 = { email: 'two@example.com', full_name: null, is_admin: true, balance: 0, orders: 0, spent: 0 };
+  assert.deepEqual(await list(null, 50, 0), [{ ...u2, total: 2 }, { ...u1, total: 2 }], 'newest first, with or without a wallet');
+  assert.deepEqual(await list(null, 1, 1), [{ ...u1, total: 2 }]);
+  assert.deepEqual(await list(' RAFI ', 50, 0), [{ ...u1, total: 1 }]);
+  assert.deepEqual(await list('TWO@', 50, 0), [{ ...u2, total: 1 }]);
+  assert.deepEqual(await list('%', 50, 0), [], 'wildcards are plain text');
+
+  await asUser(db, U1);
+  await assert.rejects(list(null, 50, 0), /Admins only/);
+  await db.exec(`reset role; set role anon;`);
+  await assert.rejects(list(null, 50, 0), /permission denied/);
 });
 
 test('RLS: users see only their own rows and only the public columns', async () => {
