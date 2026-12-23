@@ -56,4 +56,5 @@ npm run e2e                     # login and console against a stand-in for Supab
    shows: someone else may own a similar one.
 5. Supabase, Authentication, Hooks: turn on "Customize Access Token (JWT) Claims" with the Postgres function
    `iam.access_token_hook`. Log in once and check that `/app` lists your apps. To undo, turn it off.
-6. Run `../supabase/migrations/20261225000000_iam_console.sql` in the SQL editor. Its header says how to undo it.
+6. Run `../supabase/migrations/20261225000000_iam_console.sql`, then `20261225000100_iam_console_update_where.sql`, in the
+   SQL editor. The first one's header says how to undo both.

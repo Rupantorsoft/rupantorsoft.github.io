@@ -20,6 +20,7 @@ const files = (...dir) => readdirSync(join(ROOT, ...dir)).filter((f) => f.endsWi
 const IAM = '20261224000000_iam_schema.sql';
 const HOOK = '20261224000100_iam_access_token_hook.sql';
 const CONSOLE = '20261225000000_iam_console.sql';
+const CONSOLE_FIX = '20261225000100_iam_console_update_where.sql';
 
 const PEOPLE = ['boss', 'owner', 'coowner', 'cashier', 'gone', 'poster', 'approver', 'wallet', 'idle', 'bzadmin', 'rfadmin', 'ppadmin', 'editor', 'reader'];
 const id = Object.fromEntries(PEOPLE.map((p, i) => [p, `00000000-0000-4000-8000-${String(i + 1).padStart(12, '0')}`]));
@@ -220,6 +221,17 @@ test('console: each person sees their own organization and apps, only owners see
   const db = await products();
   await migrate(db);
   await db.exec(read('supabase/migrations', CONSOLE));
+  await db.exec(read('supabase/migrations', CONSOLE_FIX));
+
+  // Supabase's API refuses these; PGlite doesn't, so read the functions the API reaches.
+  const { rows: bodies } = await db.query(`select proname, prosrc from pg_proc where oid in ('public.console_overview()'::regprocedure, 'iam.sync()'::regprocedure)`);
+  assert.equal(bodies.length, 2);
+  for (const { proname, prosrc } of bodies) {
+    const statements = prosrc.replace(/--.*$/gm, '').split(';').map((s) => s.trim());
+    const unsafe = statements.filter((s) => /(^|\b(begin|then|else)\s+)(update|delete from)\b/i.test(s) && !/\bwhere\b/i.test(s));
+    assert.deepEqual(unsafe, [], `${proname} has an UPDATE or DELETE without WHERE`);
+  }
+
   const overview = async (who) => {
     await db.exec(`set role authenticated; select set_config('request.jwt.claim.sub', '${id[who] ?? ''}', false);`);
     try {
