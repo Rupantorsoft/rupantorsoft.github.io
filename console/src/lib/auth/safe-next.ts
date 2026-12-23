@@ -1,5 +1,5 @@
 /** Where people land after logging in when they weren't on their way anywhere. */
-export const HOME = "/auth";
+export const HOME = "/app";
 
 /** A ?next= target on this site, or HOME. Never another site, and never back into the login pages. */
 export function safeNext(raw: string | null | undefined): string {

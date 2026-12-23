@@ -1,6 +1,6 @@
 name: Console
 
-# Checks the console app (shared login) and its sign-in flow in a browser.
+# Checks the console app (shared login, customer console) and its main flows in a browser.
 on:
   pull_request:
     paths: ['console/**', '.github/workflows/console.yml']

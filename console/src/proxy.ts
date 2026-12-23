@@ -1,7 +1,7 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 import { readClaims } from "@/lib/auth/claims";
-import { safeNext } from "@/lib/auth/safe-next";
+import { HOME, safeNext } from "@/lib/auth/safe-next";
 import { publicUrl, SESSION_COOKIE, supabaseEnv } from "@/lib/config";
 
 /** Renews the session cookie when needed, and sends people to or past the login page. */
@@ -26,9 +26,10 @@ export async function proxy(request: NextRequest) {
 
   const { pathname, searchParams, search } = request.nextUrl;
   let target: URL | null = null;
-  if (!session && pathname === "/auth") {
+  // /app/open answers scripts, so it says "signed out" itself.
+  if (!session && (pathname === "/app" || pathname.startsWith("/app/")) && !pathname.startsWith("/app/open/")) {
     target = publicUrl("/auth/login");
-    if (search) target.searchParams.set("next", pathname + search);
+    if (pathname + search !== HOME) target.searchParams.set("next", pathname + search);
   } else if (session && (pathname === "/auth/login" || pathname === "/auth/signup")) {
     target = publicUrl(safeNext(searchParams.get("next")));
   }
@@ -39,4 +40,4 @@ export async function proxy(request: NextRequest) {
 }
 
 // callback, logout and token handle the cookie themselves.
-export const config = { matcher: ["/auth", "/auth/login", "/auth/signup", "/auth/forgot", "/auth/reset"] };
+export const config = { matcher: ["/app/:path*", "/auth/login", "/auth/signup", "/auth/forgot", "/auth/reset"] };

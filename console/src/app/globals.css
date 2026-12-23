@@ -55,6 +55,24 @@
   .field {
     @apply flex flex-col gap-2 text-sm font-medium text-slate-200;
   }
+  .panel {
+    @apply rounded-3xl border border-white/[0.08] bg-ink-900/75;
+  }
+  .nav-link {
+    @apply shrink-0 rounded-full px-4 py-2 text-sm font-semibold text-slate-400 transition hover:text-white aria-[current=page]:bg-white/[0.07] aria-[current=page]:text-white;
+  }
+  .btn-small {
+    @apply cursor-pointer rounded-full border border-white/10 px-3.5 py-2 text-sm font-semibold transition hover:border-brand-400/50 disabled:cursor-wait disabled:opacity-60;
+  }
+  .select {
+    @apply rounded-xl border border-white/10 bg-ink-950 px-3 py-2 text-base font-normal text-white focus:border-brand-400/60;
+  }
+  .field .select {
+    @apply py-3;
+  }
+  .notice-error {
+    @apply rounded-xl bg-rose-400/10 px-4 py-3 text-sm text-rose-200 ring-1 ring-inset ring-rose-400/25;
+  }
   .field input {
     @apply rounded-xl border border-white/10 bg-ink-950/60 px-4 py-3 text-base font-normal text-white placeholder:text-slate-600 focus:border-brand-400/60;
   }

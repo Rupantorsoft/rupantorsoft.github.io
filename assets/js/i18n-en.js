@@ -50,6 +50,7 @@
     'ফ্রি পরামর্শ নিন': 'Get a free consultation',
     'ফ্রি শুরু করুন': 'Start free',
     'লগইন': 'Log in',
+    'লগইন / কনসোল': 'Login / Console',
     'হোম': 'Home',
     'প্রাইভেসি পলিসি': 'Privacy Policy',
     'ডেটা মুছে ফেলা': 'Data deletion',

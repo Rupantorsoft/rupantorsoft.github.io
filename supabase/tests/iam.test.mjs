@@ -19,6 +19,7 @@ const read = (...path) => readFileSync(join(ROOT, ...path), 'utf8');
 const files = (...dir) => readdirSync(join(ROOT, ...dir)).filter((f) => f.endsWith('.sql')).sort();
 const IAM = '20261224000000_iam_schema.sql';
 const HOOK = '20261224000100_iam_access_token_hook.sql';
+const CONSOLE = '20261225000000_iam_console.sql';
 
 const PEOPLE = ['boss', 'owner', 'coowner', 'cashier', 'gone', 'poster', 'approver', 'wallet', 'idle', 'bzadmin', 'rfadmin', 'ppadmin', 'editor', 'reader'];
 const id = Object.fromEntries(PEOPLE.map((p, i) => [p, `00000000-0000-4000-8000-${String(i + 1).padStart(12, '0')}`]));
@@ -213,4 +214,50 @@ test('login token: organization, role and apps, and still a token when the hook 
 
   await db.exec('set role authenticated');
   await assert.rejects(db.query(`select iam.access_token_hook('{}')`), /permission denied/);
+});
+
+test('console: each person sees their own organization and apps, only owners see the people', async () => {
+  const db = await products();
+  await migrate(db);
+  await db.exec(read('supabase/migrations', CONSOLE));
+  const overview = async (who) => {
+    await db.exec(`set role authenticated; select set_config('request.jwt.claim.sub', '${id[who] ?? ''}', false);`);
+    try {
+      return (await rows(db, 'select public.console_overview() as o'))[0].o;
+    } finally {
+      await db.exec('reset role');
+    }
+  };
+  const owner = await overview('owner');
+  assert.deepEqual(owner.org, { name: 'Rahim Store', role: 'owner' });
+  assert.deepEqual(owner.apps, ['bazaros', 'reachflow']);
+  assert.deepEqual(owner.people.map((p) => [p.email.split('@')[0], p.org_role, p.apps]).sort(),
+    [['cashier', 'member', { bazaros: 'manager' }], ['coowner', 'member', { bazaros: 'owner' }], ['owner', 'owner', { bazaros: 'owner', reachflow: 'owner' }]]);
+  assert.deepEqual((await overview('cashier')).people, [], 'a member does not see the others');
+  assert.deepEqual(await overview('idle'), { org: null, apps: [], apps_off: [], people: [] });
+
+  // A new customer appears after the next sync, which runs at most once a minute.
+  await db.query(`insert into public.posts values ($1)`, [EMPTY_WS]);
+  assert.equal((await overview('idle')).org, null);
+  await db.exec(`update iam.sync_runs set last_run = now() - interval '2 minutes'`);
+  assert.deepEqual((await overview('idle')).apps, ['postpilot']);
+
+  // Apps of every organization count, and one that was turned off is named as such.
+  await db.query(`insert into public.business_members (business_id, user_id, role) values ($1, $2, 'cashier')`, [SHOP1, id.wallet]);
+  await db.exec(`update iam.sync_runs set last_run = '-infinity'`);
+  const wallet = await overview('wallet');
+  assert.deepEqual([wallet.org.name, wallet.apps], ['wallet', ['bazaros', 'reachflow']]);
+  await db.query(`update iam.app_entitlements set is_active = false where app_slug = 'reachflow'`);
+  assert.deepEqual([(await overview('wallet')).apps, (await overview('wallet')).apps_off], [['bazaros'], ['reachflow']]);
+
+  // A failing sync does not stop the page.
+  await db.exec(`create or replace function iam.sync() returns jsonb language plpgsql as $f$ begin raise exception 'broken'; end $f$;
+    update iam.sync_runs set last_run = '-infinity'`);
+  assert.deepEqual((await overview('owner')).apps, ['bazaros']);
+
+  await assert.rejects(overview('nobody'), /not_authorized/);
+  await db.exec('set role anon');
+  await assert.rejects(db.query('select public.console_overview()'), /permission denied/);
+  await db.exec('reset role; set role authenticated');
+  await assert.rejects(db.query('select * from iam.sync_runs'), /permission denied/);
 });

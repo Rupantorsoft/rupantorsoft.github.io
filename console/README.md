@@ -1,7 +1,7 @@
 # Rupantorsoft console
 
-The shared login of rupantorsoft.com, a Next.js app with its own Vercel project. It owns `/auth` now. The customer
-console (`/app`) and the internal admin (`/admin`) will be added here.
+The shared login (`/auth`) and the customer console (`/app`) of rupantorsoft.com, a Next.js app with its own Vercel
+project. The internal admin (`/admin`) will be added here.
 
 ## How the shared session works
 
@@ -21,7 +21,21 @@ console (`/app`) and the internal admin (`/admin`) will be added here.
 | `/auth/callback` | Return from Google and from email links |
 | `POST /auth/logout` | Logs out this browser |
 | `GET /auth/token` | Access token for our own page scripts |
-| `/auth` | Who is signed in |
+| `/auth` | Goes to `/app` |
+
+## The customer console
+
+| Address | What it does |
+|---|---|
+| `/app` | The organization's apps, and the ones it can start. The App Switcher is at the top left of every page |
+| `/app/settings/team` | Everyone's roles. A BazarOS shop's owner adds people, changes roles and removes them here |
+| `/app/settings/billing` | Each owned shop's plan, and the person's ReachFlow wallet. Paying happens in the product |
+| `POST /app/open/{app}` | Starts that product's own session, until the product uses the shared one |
+
+- Everything runs as the signed-in person: the console has no service key, and the database decides what they see.
+- `public.console_overview()` gives the organization, its apps and its people. It copies new shops and members from
+  the products first, at most once a minute. While it is missing or failing, `/app` shows the apps in the login token.
+- Shop roles and plans stay BazarOS's: the team page calls the same `bazaros_*` functions as BazarOS does.
 
 ## Work on it
 
@@ -29,7 +43,7 @@ console (`/app`) and the internal admin (`/admin`) will be added here.
 npm install
 npm run dev                     # uses the live accounts; see .env.example to point it at a local Supabase
 npm run check                   # types, lint, unit tests, build
-npm run e2e                     # the login flow against a stand-in for Supabase Auth; build first
+npm run e2e                     # login and console against a stand-in for Supabase; build first
 ```
 
 ## Going live
@@ -37,8 +51,9 @@ npm run e2e                     # the login flow against a stand-in for Supabase
 1. Run `../supabase/migrations/20261224000100_iam_access_token_hook.sql` in the Supabase SQL editor.
 2. Supabase, Authentication, URL Configuration: add `https://rupantorsoft.com/auth/**` to the redirect URLs.
 3. Vercel: new project from this repository, Root Directory `console`. No variables are needed.
-4. The root `vercel.json` forwards `/auth`, `/auth/:path*` and `/_next/:path*` to that project's production address,
+4. The root `vercel.json` forwards `/auth`, `/app`, everything under them and `/_next/:path*` to that project's production address,
    `rupantorsoft-console.vercel.app`. If the project is renamed, change it there too. Use the exact address Vercel
    shows: someone else may own a similar one.
 5. Supabase, Authentication, Hooks: turn on "Customize Access Token (JWT) Claims" with the Postgres function
-   `iam.access_token_hook`. Log in once and check that `/auth` lists your apps. To undo, turn it off.
+   `iam.access_token_hook`. Log in once and check that `/app` lists your apps. To undo, turn it off.
+6. Run `../supabase/migrations/20261225000000_iam_console.sql` in the SQL editor. Its header says how to undo it.
