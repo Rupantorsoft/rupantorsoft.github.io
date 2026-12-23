@@ -422,6 +422,12 @@ const en = {
     created: "Product added.",
     entrySaved: "Stock updated.",
     noHistory: "No stock movements yet.",
+    remove: "Remove",
+    removeTitle: "Remove this item from stock?",
+    removeHelp: "It will no longer show in the stock list, at the counter or on new invoices. Past bills, invoices and accounts stay as they are. You can restore it any time from “Removed items”.",
+    removeHasStock: "{qty} of this item is still in stock. Once removed, it no longer counts in the stock value.",
+    removedItems: "Removed items ({count})",
+    restore: "Restore",
   },
   contacts: {
     customers: "Customers",

@@ -21,3 +21,24 @@ export async function getAccounts(businessId: string): Promise<AccountOption[]> 
 export function businessToday(timezone = "Asia/Dhaka"): string {
   return new Intl.DateTimeFormat("en-CA", { timeZone: timezone, year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
 }
+
+/** Items removed from stock (`is_active = false`). `v_product_stock` still returns them, so its readers filter them out. */
+export async function removedVariantIds(
+  supabase: Awaited<ReturnType<typeof getSupabaseServerClient>>,
+  businessId: string,
+): Promise<Set<string>> {
+  const PAGE = 1000; // PostgREST max_rows
+  const ids = new Set<string>();
+  for (let from = 0; ; from += PAGE) {
+    const { data, error } = await supabase
+      .from("product_variants")
+      .select("id")
+      .eq("business_id", businessId)
+      .eq("is_active", false)
+      .order("id")
+      .range(from, from + PAGE - 1);
+    if (error) throw new Error(error.message);
+    for (const v of data) ids.add(v.id);
+    if (data.length < PAGE) return ids;
+  }
+}

@@ -7,7 +7,7 @@ import { PageHeader } from "@/features/shared/page-header";
 import { getI18n } from "@/i18n/server";
 import { poishaToInput, toPoisha } from "@/lib/money";
 import { canAccount } from "@/lib/permissions";
-import { businessToday } from "@/lib/queries";
+import { businessToday, removedVariantIds } from "@/lib/queries";
 import { requireSection } from "@/features/workspace/guard";
 import { getSupabaseServerClient } from "@/lib/supabase/server";
 
@@ -21,16 +21,17 @@ export default async function NewInvoicePage({ searchParams }: { searchParams: P
   if (!canAccount(workspace.role)) redirect("/app/invoices");
   const supabase = await getSupabaseServerClient();
   const biz = workspace.businessId;
-  const [customers, variants] = await Promise.all([
+  const [customers, variants, removedIds] = await Promise.all([
     supabase.from("contacts").select("id, name, name_bn").eq("business_id", biz).eq("contact_type", "customer").eq("is_active", true).order("name"),
     workspace.businessType === "retail"
       ? supabase.from("v_product_stock").select("variant_id, product_name, product_name_bn, variant_name, sale_price").eq("business_id", biz).order("product_name").limit(3000)
       : Promise.resolve({ data: [] as { variant_id: string; product_name: string; product_name_bn: string | null; variant_name: string; sale_price: number }[] }),
+    workspace.businessType === "retail" ? removedVariantIds(supabase, biz) : new Set<string>(),
   ]);
   const seen = new Set<string>();
   const products: ProductOption[] = [];
   for (const v of variants.data ?? []) {
-    if (seen.has(v.variant_id)) continue;
+    if (seen.has(v.variant_id) || removedIds.has(v.variant_id)) continue;
     seen.add(v.variant_id);
     const name = lang === "bn" && v.product_name_bn ? v.product_name_bn : v.product_name;
     products.push({ variantId: v.variant_id, label: v.variant_name !== "Default" ? `${name} - ${v.variant_name}` : name, price: poishaToInput(toPoisha(v.sale_price)) });
