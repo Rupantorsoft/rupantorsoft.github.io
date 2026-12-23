@@ -119,6 +119,31 @@ export async function enqueueCustomer(
 }
 
 /**
+ * A removed customer is back at the counter with the same phone number: use them again (also offline), and queue the
+ * restore ahead of the sale. A new row would be refused, because the phone number is still theirs.
+ */
+export async function enqueueCustomerRestore(db: PosDb, removed: Customer, now = Date.now()): Promise<Customer> {
+  const customer: Customer = { ...removed, removed: false };
+  await db.transaction("rw", db.customers, db.outbox, async () => {
+    await db.customers.put(customer);
+    // put: the customer may have been created on this device, which leaves an entry with the same id.
+    await db.outbox.put({
+      id: customer.id,
+      businessId: customer.businessId,
+      kind: "contact",
+      args: { id: customer.id, business_id: customer.businessId, contact_type: "customer", name: customer.name, phone: customer.phone, is_active: true },
+      status: "pending",
+      attempts: 0,
+      nextAttemptAt: now,
+      lastError: null,
+      createdAt: now,
+      syncedAt: null,
+    });
+  });
+  return customer;
+}
+
+/**
  * Business errors (bad input, permissions, constraint violations) will fail the same way on every retry:
  * park them for a manager. Everything else (network, timeouts, 5xx, rate limits) is retried.
  */

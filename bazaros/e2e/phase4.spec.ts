@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { APP, chooseEnglish, login } from "./helpers";
+import { admin, APP, chooseEnglish, login } from "./helpers";
 
 // Runs against the demo seed (Rahim General Store). Every check compares before/after, so the order of
 // tests and earlier runs don't matter.
@@ -147,6 +147,93 @@ test.describe("phase 4", () => {
     await edit.getByRole("button", { name: "Save" }).click();
     await expect(edit).toBeHidden();
     await expect(photo).toBeHidden();
+  });
+
+  test("contacts: edit, remove, restore, and bring a removed customer back at the counter", async ({ page, request }) => {
+    await signIn(page);
+    await page.goto(`${APP}/app/contacts`);
+    const digits = String(Date.now()).slice(-8);
+    const phone = `017${digits}`;
+    const name = `E2E Customer ${digits}`;
+    const rows = page.getByTestId("contact-rows");
+    const row = rows.locator("tr", { hasText: name });
+
+    await page.getByRole("button", { name: "New contact" }).click();
+    const add = page.getByRole("dialog");
+    await add.getByLabel("Name", { exact: true }).fill(name);
+    await add.getByLabel("Phone").fill(phone);
+    await add.getByLabel("Address").fill("Mirpur 10");
+    await add.getByRole("button", { name: "Save" }).click();
+    await expect(add).toBeHidden();
+
+    // Edit: the form starts from what is saved, and another customer's number is refused by name
+    await row.getByRole("button", { name: /^Edit/ }).click();
+    const edit = page.getByTestId("edit-contact-dialog");
+    await expect(edit.getByLabel("Phone")).toHaveValue(phone);
+    await expect(edit.getByLabel("Address")).toHaveValue("Mirpur 10");
+    await edit.getByLabel("Phone").fill("01711000001");
+    await edit.getByRole("button", { name: "Save" }).click();
+    await expect(edit.getByRole("alert")).toContainText("Jamal Uddin already has this phone number");
+    await edit.getByLabel("Phone").fill(phone);
+    await edit.getByLabel("Name", { exact: true }).fill(`${name} Edited`);
+    await edit.getByLabel(/^Credit limit/).fill("2500");
+    await edit.getByRole("button", { name: "Save" }).click();
+    await expect(edit).toBeHidden();
+    await expect(row).toContainText(`${name} Edited`);
+    const db = admin(request);
+    if (db) {
+      const saved = await db.get<unknown[]>(`contacts?phone=eq.${phone}&select=name,address,credit_limit,is_active`);
+      expect(saved).toEqual([{ name: `${name} Edited`, address: "Mirpur 10", credit_limit: 2500, is_active: true }]);
+    }
+
+    // Remove one who owes money: warned, and the total drops by exactly that due
+    const total = async () => taka(await page.getByTestId("total-receivable").textContent());
+    const before = await total();
+    const jamal = rows.locator("tr", { hasText: "Jamal Uddin" });
+    const due = taka(await jamal.locator("td").nth(2).textContent());
+    expect(due).toBeGreaterThan(0);
+    const remove = page.getByTestId("remove-contact-dialog");
+    await jamal.getByRole("button", { name: /^Remove/ }).click();
+    await expect(remove).toContainText("still owes");
+    await remove.getByRole("button", { name: "Remove" }).click();
+    await expect(jamal).toBeHidden();
+    await expect.poll(total).toBeCloseTo(before - due, 2);
+    await page.getByLabel(/^Removed contacts/).check();
+    await jamal.getByRole("button", { name: /^Restore/ }).click();
+    await expect.poll(total).toBeCloseTo(before, 2);
+
+    // Remove the new one: the same number can't be added again here, and says why
+    await page.reload();
+    await row.getByRole("button", { name: /^Remove/ }).click();
+    await expect(remove).not.toContainText("still owes");
+    await remove.getByRole("button", { name: "Remove" }).click();
+    await expect(row).toBeHidden();
+    await page.getByRole("button", { name: "New contact" }).click();
+    await add.getByLabel("Name", { exact: true }).fill("Someone else");
+    await add.getByLabel("Phone").fill(phone);
+    await add.getByRole("button", { name: "Save" }).click();
+    await expect(add.getByRole("alert")).toContainText("Restore them");
+
+    // At the counter they aren't offered, but adding the number brings the same customer back
+    await page.goto(`${APP}/app/pos`);
+    await expect(page.getByTestId("product-grid").getByRole("button").first()).toBeVisible();
+    await page.getByTestId("pos-customer").click();
+    const picker = page.getByRole("dialog");
+    await picker.getByRole("textbox").fill(phone);
+    await expect(picker.getByText(name)).toBeHidden();
+    await picker.getByRole("button", { name: "New customer" }).click();
+    await picker.getByLabel("Name", { exact: true }).fill("Back again");
+    await picker.getByRole("button", { name: "Add", exact: true }).click();
+    await expect(page.getByTestId("pos-customer")).toHaveText(`${name} Edited`);
+    await page.getByTestId("pos-search").fill("8901000000028");
+    await page.getByTestId("pos-search").press("Enter");
+    await page.keyboard.press("F9");
+    await page.getByRole("radiogroup").first().getByRole("radio", { name: "Due (baki)" }).click();
+    await page.getByRole("button", { name: "Complete sale" }).click();
+    await expect(page.getByTestId("sale-status")).toHaveAttribute("data-status", "synced", { timeout: 15_000 });
+    await page.goto(`${APP}/app/contacts`);
+    await expect(row).toHaveCount(1);
+    await expect(row).toContainText("175.00");
   });
 
   test("expenses: record, see it leave the drawer, void it", async ({ page }) => {

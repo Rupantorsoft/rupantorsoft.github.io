@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { toMilli, toPoisha } from "@/lib/money";
 import { addItem, buildSaleArgs, newCart, total, type CreatePosSaleArgs } from "./cart";
 import { PosDb } from "./db";
-import { backoffMs, enqueueCustomer, enqueueSale, formatReceiptNo, isPermanent, retryNow, syncOutbox, type SyncApi } from "./outbox";
+import { backoffMs, enqueueCustomer, enqueueCustomerRestore, enqueueSale, formatReceiptNo, isPermanent, retryNow, syncOutbox, type SyncApi } from "./outbox";
 import { buildReceipt } from "./receipt-data";
 import type { CatalogItem, PosContext } from "./types";
 
@@ -166,6 +166,20 @@ describe("sync", () => {
     const server = fakeServer();
     expect(await syncOutbox(db, BIZ, server.api, () => 10)).toEqual({ synced: 2, failed: 0, remaining: 0, planEnded: false });
     expect(server.contacts.has(customer.id)).toBe(true);
+  });
+
+  it("a removed customer added again with the same phone is restored, not created twice", async () => {
+    const created = await enqueueCustomer(db, { businessId: BIZ, name: "Jamal", phone: "01711000009" }, 1);
+    const server = fakeServer();
+    await syncOutbox(db, BIZ, server.api, () => 5);
+    const removed = { ...created, removed: true };
+    await db.customers.put(removed);
+
+    const back = await enqueueCustomerRestore(db, removed, 10);
+    expect(back).toMatchObject({ id: created.id, name: "Jamal", removed: false });
+    expect(await db.customers.get(created.id)).toMatchObject({ removed: false });
+    expect(await db.outbox.get(created.id)).toMatchObject({ kind: "contact", status: "pending", args: { id: created.id, is_active: true } });
+    expect(await syncOutbox(db, BIZ, server.api, () => 20)).toMatchObject({ synced: 1, failed: 0, remaining: 0 });
   });
 });
 

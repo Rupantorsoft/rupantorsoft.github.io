@@ -48,10 +48,9 @@ export async function downloadCatalog(supabase: Client, db: PosDb, ctx: PosConte
     fetchAll((from, to) =>
       supabase
         .from("contacts")
-        .select("id, name, name_bn, phone")
+        .select("id, name, name_bn, phone, is_active")
         .eq("business_id", ctx.businessId)
         .eq("contact_type", "customer")
-        .eq("is_active", true)
         .order("name")
         .range(from, to),
     ),
@@ -82,18 +81,19 @@ export async function downloadCatalog(supabase: Client, db: PosDb, ctx: PosConte
     name: c.name,
     nameBn: c.name_bn,
     phone: c.phone,
+    removed: !c.is_active,
     search: searchText(c.name, c.name_bn, c.phone),
   }));
 
   await db.transaction("rw", db.items, db.customers, db.outbox, db.meta, async () => {
     await db.items.where("businessId").equals(ctx.businessId).delete();
     await db.items.bulkPut(items);
-    // Keep customers created on this device that the server doesn't have yet.
+    // Keep customers created or restored on this device that the server doesn't know about yet.
     const unsent = new Set(
       (await db.outbox.where({ businessId: ctx.businessId, status: "pending" }).toArray()).filter((e) => e.kind === "contact").map((e) => e.id),
     );
     await db.customers.where("businessId").equals(ctx.businessId).filter((c) => !unsent.has(c.id)).delete();
-    await db.customers.bulkPut(customers);
+    await db.customers.bulkPut(customers.filter((c) => !unsent.has(c.id)));
     await db.meta.put({ key: `catalogAt:${ctx.businessId}`, value: Date.now() });
   });
   return { items: items.length, customers: customers.length };

@@ -4,6 +4,8 @@ import { PageHeader, StatCard } from "@/features/shared/page-header";
 import { SegmentedLinks } from "@/features/shared/segmented-links";
 import { getI18n } from "@/i18n/server";
 import { formatBDT, sumPoisha, toPoisha } from "@/lib/money";
+import { canManage } from "@/lib/permissions";
+import { contactDetails, type ContactDetails } from "@/lib/queries";
 import { requireSection } from "@/features/workspace/guard";
 import { getSupabaseServerClient } from "@/lib/supabase/server";
 
@@ -18,29 +20,44 @@ export default async function ContactsPage({ searchParams }: { searchParams: Pro
   const supabase = await getSupabaseServerClient();
   const biz = workspace.businessId;
 
+  const toRow = (c: ContactDetails, amount: number): ContactRow => ({
+    id: c.id,
+    name: c.name,
+    nameBn: c.name_bn,
+    phone: c.phone,
+    email: c.email,
+    address: c.address,
+    company: c.company,
+    creditLimit: c.credit_limit,
+    removed: !c.is_active,
+    amount,
+  });
+
   let rows: ContactRow[];
   if (type === "customer") {
-    const { data, error } = await supabase
-      .from("v_contact_dues")
-      .select("contact_id, name, name_bn, phone, outstanding")
-      .eq("business_id", biz)
-      .order("outstanding", { ascending: false })
-      .order("name")
-      .limit(5000);
-    if (error) throw new Error(error.message);
-    const companies = await supabase.from("contacts").select("id, company").eq("business_id", biz).eq("contact_type", "customer");
-    const company = new Map((companies.data ?? []).map((c) => [c.id, c.company]));
-    rows = (data ?? []).map((r) => ({ id: r.contact_id, name: r.name, nameBn: r.name_bn, phone: r.phone, company: company.get(r.contact_id) ?? null, amount: r.outstanding ?? 0 }));
+    const [contacts, dues] = await Promise.all([
+      contactDetails(supabase, biz, "customer"),
+      supabase
+        .from("v_contact_dues")
+        .select("contact_id, outstanding")
+        .eq("business_id", biz)
+        .order("outstanding", { ascending: false })
+        .limit(5000),
+    ]);
+    if (dues.error) throw new Error(dues.error.message);
+    const due = new Map(dues.data.map((d) => [d.contact_id, d.outstanding ?? 0]));
+    // Biggest due first; the sort is stable, so equal dues stay in name order.
+    rows = contacts.map((c) => toRow(c, due.get(c.id) ?? 0)).sort((x, y) => y.amount - x.amount);
   } else {
     const [contacts, payments] = await Promise.all([
-      supabase.from("contacts").select("id, name, name_bn, phone, company").eq("business_id", biz).eq("contact_type", "supplier").order("name"),
+      contactDetails(supabase, biz, "supplier"),
       supabase.from("cash_ledger").select("contact_id, amount").eq("business_id", biz).eq("entry_type", "supplier_payment").limit(10000),
     ]);
     const paid = new Map<string, number>();
     for (const p of payments.data ?? []) if (p.contact_id) paid.set(p.contact_id, (paid.get(p.contact_id) ?? 0) + toPoisha(-p.amount));
-    rows = (contacts.data ?? []).map((c) => ({ id: c.id, name: c.name, nameBn: c.name_bn, phone: c.phone, company: c.company, amount: (paid.get(c.id) ?? 0) / 100 }));
+    rows = contacts.map((c) => toRow(c, (paid.get(c.id) ?? 0) / 100));
   }
-  const receivable = sumPoisha(rows.filter((r) => r.amount > 0).map((r) => toPoisha(r.amount)));
+  const receivable = sumPoisha(rows.filter((r) => !r.removed && r.amount > 0).map((r) => toPoisha(r.amount)));
 
   return (
     <div className="mx-auto max-w-6xl">
@@ -57,7 +74,7 @@ export default async function ContactsPage({ searchParams }: { searchParams: Pro
           <StatCard label={t.contacts.totalDue} value={formatBDT(receivable, { lang })} tone={receivable > 0 ? "warn" : "good"} testId="total-receivable" />
         </div>
       ) : null}
-      <ContactsView type={type} rows={rows} />
+      <ContactsView key={type} type={type} rows={rows} canEdit={canManage(workspace.role)} />
     </div>
   );
 }
