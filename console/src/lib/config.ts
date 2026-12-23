@@ -1,8 +1,14 @@
 import "server-only";
 
+// Public values, the same as in the website's own scripts (assets/js/account/core.js). The variables
+// replace them in local development and tests. Never put a secret or service_role key here.
+const SUPABASE_URL = "https://byekvckxvsqsxpsiefzl.supabase.co";
+const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_VwRu4JqHhKPxVYHYRCfQpA_146IWT-e";
+const DEFAULT_SITE = process.env.NODE_ENV === "production" ? "https://rupantorsoft.com" : "http://localhost:3000";
+
 /** Public origin, such as https://rupantorsoft.com. Behind the rewrite the request's own host is Vercel's. */
 export function siteOrigin(): string {
-  return new URL(process.env.SITE_URL ?? "http://localhost:3000").origin;
+  return new URL(process.env.SITE_URL || DEFAULT_SITE).origin;
 }
 
 export function publicUrl(path: string): URL {
@@ -17,10 +23,7 @@ export function callbackUrl(next: string): string {
 }
 
 export function supabaseEnv(): { url: string; anonKey: string } {
-  const url = process.env.SUPABASE_URL;
-  const anonKey = process.env.SUPABASE_ANON_KEY;
-  if (!url || !anonKey) throw new Error("Set SUPABASE_URL and SUPABASE_ANON_KEY (see .env.example)");
-  return { url, anonKey };
+  return { url: process.env.SUPABASE_URL || SUPABASE_URL, anonKey: process.env.SUPABASE_ANON_KEY || SUPABASE_PUBLISHABLE_KEY };
 }
 
 /**

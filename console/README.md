@@ -26,9 +26,8 @@ console (`/app`) and the internal admin (`/admin`) will be added here.
 ## Work on it
 
 ```bash
-cp .env.example .env.local      # SITE_URL=http://localhost:3000 and the Supabase URL and anon key
 npm install
-npm run dev
+npm run dev                     # uses the live accounts; see .env.example to point it at a local Supabase
 npm run check                   # types, lint, unit tests, build
 npm run e2e                     # the login flow against a stand-in for Supabase Auth; build first
 ```
@@ -37,7 +36,7 @@ npm run e2e                     # the login flow against a stand-in for Supabase
 
 1. Run `../supabase/migrations/20261224000100_iam_access_token_hook.sql` in the Supabase SQL editor.
 2. Supabase, Authentication, URL Configuration: add `https://rupantorsoft.com/auth/**` to the redirect URLs.
-3. Vercel: new project from this repository, Root Directory `console`, with the variables in `.env.example`.
+3. Vercel: new project from this repository, Root Directory `console`. No variables are needed.
 4. Add rewrites for `/auth`, `/auth/:path*` and `/_next/:path*` to the root `vercel.json`, pointing to that project's
    production address. Use the exact address Vercel shows: someone else may own a similar one.
 5. Supabase, Authentication, Hooks: turn on "Customize Access Token (JWT) Claims" with the Postgres function

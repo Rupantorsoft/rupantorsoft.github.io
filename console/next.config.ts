@@ -7,7 +7,7 @@ import type { NextConfig } from "next";
  */
 // Behind the rewrite the browser's Origin (rupantorsoft.com) differs from this deployment's host, and
 // Next.js would reject Server Actions as CSRF. Trust exactly the public host.
-const publicHost = new URL(process.env.SITE_URL ?? "https://rupantorsoft.com").host;
+const publicHost = new URL(process.env.SITE_URL || "https://rupantorsoft.com").host;
 
 const nextConfig: NextConfig = {
   reactStrictMode: true,
