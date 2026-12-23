@@ -54,7 +54,9 @@ export function AuthForm({ mode, next, initialError }: { mode: "login" | "signup
         />
         {mode === "signup" ? (
           <p id="password-hint" className="text-xs text-slate-500">{t.auth.passwordHint}</p>
-        ) : null}
+        ) : (
+          <Link href="/forgot-password" className="w-fit text-sm text-brand-300 hover:underline">{t.auth.forgot}</Link>
+        )}
       </div>
 
       {state.error ? (

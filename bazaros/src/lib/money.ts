@@ -100,6 +100,11 @@ export interface FormatOptions {
   decimals?: "always" | "auto";
 }
 
+/** "০১৭১১" → "01711". People type and scan both kinds of digits; compare and store ASCII. */
+export function asciiDigits(text: string): string {
+  return text.replace(/[০-৯]/g, (d) => String("০১২৩৪৫৬৭৮৯".indexOf(d)));
+}
+
 /** formatBDT(toPoisha("123456.5")) → "৳1,23,456.50"; with lang "bn" → "৳১,২৩,৪৫৬.৫০". */
 export function formatBDT(amount: Poisha, opts: FormatOptions = {}): string {
   const { lang = "en", symbol = true, decimals = "always" } = opts;

@@ -5,6 +5,8 @@ import { updateSession } from "@/lib/supabase/proxy";
 import { SHARED_SESSION } from "@/lib/supabase/session-cookie";
 
 const isProtected = (path: string) => path === "/app" || path.startsWith("/app/") || path === "/onboarding" || path === "/admin" || path.startsWith("/admin/");
+/** With the shared login, passwords are changed there. */
+const isPasswordPage = (path: string) => path === "/forgot-password" || path === "/reset-password";
 const isAuthPage = (path: string) => path === "/login" || path === "/signup";
 
 /** Redirect that keeps any refreshed session cookie. */
@@ -44,6 +46,9 @@ export async function proxy(request: NextRequest) {
   }
   if (isAuthPage(path) && SHARED_SESSION) {
     return redirectTo(loginUrl(request, request.nextUrl.searchParams.get("next") ?? "/app", path === "/signup" ? "signup" : "login"), response);
+  }
+  if (isPasswordPage(path) && SHARED_SESSION) {
+    return redirectTo(new URL("/auth/forgot", publicOrigin(request.nextUrl.origin)), response);
   }
   return response;
 }

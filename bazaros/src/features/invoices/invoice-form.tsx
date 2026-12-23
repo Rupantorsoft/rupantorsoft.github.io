@@ -42,6 +42,7 @@ export function InvoiceForm({
   const [lines, setLines] = useState<Line[]>([{ key: 1, description: "", quantity: "1", unit_price: "", variant_id: "" }]);
   const [discount, setDiscount] = useState("");
   const [vat, setVat] = useState("");
+  const [issueDate, setIssueDate] = useState(today);
   const [clientRef] = useState(() => crypto.randomUUID());
   const update = (key: number, patch: Partial<Line>) => setLines((ls) => ls.map((l) => (l.key === key ? { ...l, ...patch } : l)));
 
@@ -58,7 +59,12 @@ export function InvoiceForm({
   const productById = useMemo(() => new Map(products.map((p) => [p.variantId, p])), [products]);
 
   return (
-    <form action={formAction} className="flex flex-col gap-6">
+    <form
+      action={formAction}
+      // React resets a form after its action, also after an error. Keep the customer, dates and notes.
+      onReset={(e) => e.preventDefault()}
+      className="flex flex-col gap-6"
+    >
       <input type="hidden" name="client_ref" value={clientRef} />
       <input type="hidden" name="lines" value={JSON.stringify(lines.map((l) => ({ description: l.description, quantity: l.quantity, unit_price: l.unit_price, variant_id: l.variant_id || null })))} />
 
@@ -77,10 +83,10 @@ export function InvoiceForm({
           </div>
         </Field>
         <Field label={t.invoices.issueDate} htmlFor="inv-issue">
-          <Input id="inv-issue" name="issue_date" type="date" defaultValue={today} required />
+          <Input id="inv-issue" name="issue_date" type="date" value={issueDate} onChange={(e) => setIssueDate(e.target.value)} required />
         </Field>
         <Field label={t.invoices.dueDate} htmlFor="inv-due" optional>
-          <Input id="inv-due" name="due_date" type="date" min={today} />
+          <Input id="inv-due" name="due_date" type="date" min={issueDate} />
         </Field>
       </div>
 

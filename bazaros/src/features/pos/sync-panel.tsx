@@ -9,8 +9,18 @@ import { formatTime } from "@/i18n/date";
 import { fill, localDigits } from "@/i18n/format";
 import { formatBDT } from "@/lib/money";
 import { cn } from "@/lib/utils";
+import { rpcErrorMessage } from "@/lib/rpc-error";
+import type { Dictionary } from "@/i18n/dictionaries/en";
 import type { OutboxEntry } from "./db";
+import { isSignedOut } from "./outbox";
 import type { ReceiptData } from "./receipt-data";
+
+/** Why a bill hasn't reached the server, in the user's language (the stored error is technical English). */
+export function syncErrorMessage(t: Dictionary, message: string): string {
+  if (isSignedOut({ message })) return t.pos.sync.signedOut;
+  if (/failed to fetch|networkerror|load failed/i.test(message)) return t.pos.sync.noConnection;
+  return rpcErrorMessage(t, { message });
+}
 
 /** The always-visible sync indicator in the POS toolbar. */
 export function SyncBadge({
@@ -127,7 +137,7 @@ export function SyncPanel({
                 {e.lastError && e.status !== "synced" ? (
                   <p className="flex w-full items-start gap-1.5 text-xs text-rose-300">
                     <TriangleAlert aria-hidden className="mt-0.5 size-3.5 shrink-0" />
-                    {e.lastError}
+                    {syncErrorMessage(t, e.lastError)}
                   </p>
                 ) : null}
               </li>
