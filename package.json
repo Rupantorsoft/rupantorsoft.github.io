@@ -9,9 +9,10 @@
     "cms:dev": "node scripts/cms-dev/server.mjs",
     "typecheck": "tsc -p tsconfig.json && cd supabase/functions && deno check **/*.ts",
     "lint": "deno lint supabase/functions assets/js/reachflow assets/js/account assets/js/cms scripts/cms-dev",
-    "test": "npm run test:functions && npm run test:db && npm run test:cms",
+    "test": "npm run test:functions && npm run test:db && npm run test:iam && npm run test:cms",
     "test:functions": "cd supabase/functions && deno test --allow-env _shared/",
     "test:db": "node --test supabase/tests/migrations.test.mjs",
+    "test:iam": "node --test supabase/tests/iam.test.mjs",
     "test:cms": "node --test supabase/tests/cms.test.mjs supabase/tests/cms-markdown.test.mjs",
     "check": "npm run typecheck && npm run lint && npm run test && npm run build"
   },
