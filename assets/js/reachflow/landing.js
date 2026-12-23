@@ -13,15 +13,9 @@ import { categoryLabel, esc, fetchServices, formatBdt, getSession, PLATFORM_META
 const tabs = /** @type {HTMLElement} */ (document.querySelector('[data-price-tabs]'));
 const grid = /** @type {HTMLElement} */ (document.querySelector('[data-price-grid]'));
 
-/* Signed in? Point the calls to action at the app. */
+/* Signed in? Show the button that opens the app. */
 getSession().then((session) => {
-  if (!session) return;
-  // The navbar stays exactly like the Post Pilot navbar; only the page buttons change.
-  document.querySelectorAll('main [data-app-cta], body > div [data-app-cta]').forEach((a) => {
-    a.setAttribute('href', ROUTES.dashboard);
-    const label = [...a.childNodes].find((n) => n.nodeType === Node.TEXT_NODE && n.textContent?.trim());
-    if (label) label.textContent = 'ReachFlow খুলুন ';
-  });
+  if (session) document.querySelector('[data-app-cta]')?.classList.remove('hidden');
 }).catch(() => {});
 
 /** @type {PublicService[]} */
