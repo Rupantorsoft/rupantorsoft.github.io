@@ -194,3 +194,11 @@ saves nothing; products without a photo work as before.
 
 Photos are shrunk in the browser (usually under 150 KB), and count towards the Supabase plan's storage limit.
 No new environment variables.
+
+## 10. Several businesses per owner
+
+In the Supabase SQL editor, run `supabase/migrations/012_multiple_businesses.sql` once, inside `begin; … commit;`, right AFTER the
+app is deployed (the older app doesn't know the "no plan yet" state). From then on only an owner's first business gets the
+14-day trial, and each later one stays locked until its plan is paid, whether or not the plan lock (§7) is on. Owners need a way
+to pay: a gateway (§4), or you recording the payment in the admin panel. Until it is run, a second business also gets a trial,
+and renaming a business isn't recorded in its audit log. Existing businesses are not changed. No new environment variables.

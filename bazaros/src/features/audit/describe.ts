@@ -105,6 +105,11 @@ export function auditDetail(action: string, oldData: Json, newData: Json, t: Dic
       }
       break;
     }
+    case "business.renamed": {
+      const side = (j: Record<string, unknown>) => [str(j.name), str(j.name_bn)].filter(Boolean).join(" / ");
+      parts.push([side(o), side(n)].filter(Boolean).join(" → "));
+      break;
+    }
     case "subscription.paid":
       if (typeof n.plan === "string" && n.plan in t.plans) parts.push(t.plans[n.plan as keyof Dict["plans"]].name);
       push(d.total, { amount: money(n.amount, lang) });

@@ -55,6 +55,11 @@ describe("auditDetail", () => {
     expect(auditDetail("register.variance", null, { expected_cash: "not a number" }, en, "en")).toBe("");
     expect(auditDetail("business.mode_changed", { business_type: "retail" }, { business_type: "service" }, en, "en")).toBe("Retail shop → Service business");
   });
+
+  it("shows the old and new business name", () => {
+    expect(auditDetail("business.renamed", { name: "Old", name_bn: null }, { name: "New", name_bn: "নতুন" }, en, "en")).toBe("Old → New / নতুন");
+    expect(auditLabel("business.renamed", en)).toBe("Business name changed");
+  });
 });
 
 it("has a label for every filter group", () => {

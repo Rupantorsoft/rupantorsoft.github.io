@@ -9,7 +9,7 @@ import { useI18n } from "@/i18n/client";
 import { cn } from "@/lib/utils";
 import { createWorkspaceAction, type OnboardingState } from "./actions";
 
-export function OnboardingForm() {
+export function OnboardingForm({ submitLabel }: { submitLabel: string }) {
   const { t, lang } = useI18n();
   const [state, formAction, pending] = useActionState<OnboardingState, FormData>(createWorkspaceAction, {});
   const [type, setType] = useState(state.values?.type === "service" ? "service" : "retail");
@@ -93,7 +93,7 @@ export function OnboardingForm() {
 
       <Button type="submit" size="lg" disabled={pending} className="sm:w-fit">
         {pending ? <Loader2 aria-hidden className="animate-spin" /> : null}
-        {pending ? t.onboarding.creating : t.onboarding.create}
+        {pending ? t.onboarding.creating : submitLabel}
       </Button>
     </form>
   );

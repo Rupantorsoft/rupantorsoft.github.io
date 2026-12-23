@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { ArrowLeft } from "lucide-react";
 import { redirect } from "next/navigation";
 import { BazarosMark, RupantorsoftLogo } from "@/components/brand";
 import { SITE_LINKS } from "@/components/site-links";
@@ -7,7 +8,8 @@ import { LanguageToggle } from "@/components/language-toggle";
 import { OnboardingForm } from "@/features/onboarding/onboarding-form";
 import { acceptInvites } from "@/features/team/accept";
 import { getI18n } from "@/i18n/server";
-import { getUser } from "@/lib/session";
+import { fill } from "@/i18n/format";
+import { currentWorkspace, getUser } from "@/lib/session";
 
 export async function generateMetadata(): Promise<Metadata> {
   const { t } = await getI18n();
@@ -15,10 +17,13 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function OnboardingPage() {
-  const [{ t }, user] = await Promise.all([getI18n(), getUser()]);
+  const [{ t, lang }, user] = await Promise.all([getI18n(), getUser()]);
   if (!user) redirect("/login?next=/onboarding");
   // Staff who were added to a shop go straight to it instead of making one of their own.
-  if ((await acceptInvites()) > 0) redirect("/app");
+  // Someone who already has a business came here to add another one.
+  const current = (await currentWorkspace())?.workspace;
+  if (!current && (await acceptInvites()) > 0) redirect("/app");
+  const currentName = current ? (lang === "bn" && current.nameBn ? current.nameBn : current.name) : "";
 
   return (
     <div className="relative min-h-dvh overflow-hidden">
@@ -35,10 +40,19 @@ export default async function OnboardingPage() {
         </div>
       </header>
       <main className="relative mx-auto max-w-3xl px-5 pb-20 pt-12">
-        <h1 className="text-3xl font-bold tracking-tight text-white md:text-4xl">{t.onboarding.title}</h1>
-        <p className="mb-10 mt-2 text-lg text-slate-400">{t.onboarding.body}</p>
+        {current ? (
+          <Link href="/app" className="mb-6 inline-flex items-center gap-1.5 text-sm text-slate-400 hover:text-white">
+            <ArrowLeft aria-hidden className="size-4" />
+            {fill(t.onboarding.backTo, { name: currentName })}
+          </Link>
+        ) : null}
+        <h1 className="text-3xl font-bold tracking-tight text-white md:text-4xl">{current ? t.onboarding.addTitle : t.onboarding.title}</h1>
+        <div className="mb-10 mt-2 text-lg text-slate-400">
+          <p>{current ? fill(t.onboarding.addBody, { name: currentName }) : t.onboarding.body}</p>
+          {current ? <p className="mt-2 text-base">{t.onboarding.addPlan}</p> : null}
+        </div>
         <div className="auth-card">
-          <OnboardingForm />
+          <OnboardingForm submitLabel={current ? t.onboarding.addCreate : t.onboarding.create} />
         </div>
       </main>
     </div>
