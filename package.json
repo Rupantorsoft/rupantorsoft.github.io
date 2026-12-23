@@ -7,7 +7,7 @@
     "build": "tailwindcss -i ./src/styles.css -o ./assets/css/styles.css --minify",
     "dev": "tailwindcss -i ./src/styles.css -o ./assets/css/styles.css --watch",
     "typecheck": "tsc -p tsconfig.json && cd supabase/functions && deno check **/*.ts",
-    "lint": "deno lint supabase/functions assets/js/reachflow",
+    "lint": "deno lint supabase/functions assets/js/reachflow assets/js/account",
     "test": "npm run test:functions && npm run test:db",
     "test:functions": "cd supabase/functions && deno test --allow-env _shared/",
     "test:db": "node --test supabase/tests/migrations.test.mjs",

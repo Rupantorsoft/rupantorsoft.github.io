@@ -8,6 +8,8 @@ Source for [rupantorsoft.com](https://rupantorsoft.com), deployed by Vercel from
 ```
 index.html                          Agency homepage (dark theme)
 404.html                            Not-found page (Vercel serves it for any unknown URL)
+login/index.html                    /login — Rupantorsoft login, signup and password reset
+dashboard/index.html                /dashboard — pick a product and open it signed in
 saas/index.html                     /saas — software hub
 saas/postpilot/index.html           /saas/postpilot — Post Pilot product page
 saas/postpilot/signup/index.html    /saas/postpilot/signup — live Supabase signup
@@ -32,6 +34,7 @@ src/styles.css          Stylesheet source (Tailwind + custom components)
 tailwind.config.js      Brand colours and fonts
 rupantorsoft_logo.png   Full-size logo (used for social sharing previews)
 saas/reachflow/         /saas/reachflow — ReachFlow landing, login, dashboard, orders, wallet, admin
+assets/js/account/      Login and dashboard code (ES modules, JSDoc-typed, checked by tsc)
 assets/js/reachflow/    ReachFlow browser code (ES modules, JSDoc-typed, checked by tsc)
 supabase/               ReachFlow backend: migrations, Edge Functions, tests (see below)
 bazaros/                BazarOS: separate Next.js app for /saas/bazaros (shares the production Supabase project).
@@ -97,6 +100,18 @@ Icons are SVG `<symbol>`s in `assets/img/icons.svg`, used as
 `<svg class="icon h-5 w-5"><use href="/assets/img/icons.svg#i-name"/></svg>`. Interface icons come
 from [Lucide](https://lucide.dev) 1.60.0 (ISC licence). To add one, copy the
 inner paths from the icon's SVG into a new `<symbol>`.
+
+## Login and dashboard
+
+`/login` and `/dashboard` use the same Supabase accounts as Post Pilot, ReachFlow and BazarOS. Each product
+keeps its own session, so `/dashboard` asks the `account-open` Edge Function for a single-use login token and
+gives it to the product being opened. Never copy one session's refresh token into several products: Supabase
+treats the second use as theft and ends the session. Logging out of the dashboard leaves the products signed in.
+
+Going live, before the pages are deployed:
+
+1. Supabase → Authentication → URL Configuration → Redirect URLs: add `https://rupantorsoft.com/login/**`.
+2. `supabase functions deploy account-open` (no new secrets).
 
 ## ReachFlow backend (Supabase)
 

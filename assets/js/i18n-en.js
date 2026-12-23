@@ -864,6 +864,41 @@
     'ওয়াচ টাইম': 'Watch time',
     'অন্যান্য': 'Other',
     'টি': 'items',
+
+    /* ------------------------------------------------------------ */
+    /* Rupantorsoft login and dashboard (/login, /dashboard)         */
+    /* ------------------------------------------------------------ */
+    'ড্যাশবোর্ড': 'Dashboard',
+    'লগইন — Rupantorsoft': 'Log in — Rupantorsoft',
+    'অ্যাকাউন্ট খুলুন — Rupantorsoft': 'Create an account — Rupantorsoft',
+    'নতুন পাসওয়ার্ড — Rupantorsoft': 'New password — Rupantorsoft',
+    'ড্যাশবোর্ড — Rupantorsoft': 'Dashboard — Rupantorsoft',
+    'একটি Rupantorsoft অ্যাকাউন্ট দিয়ে Post Pilot, ReachFlow আর BazarOS ব্যবহার করুন।': 'Use Post Pilot, ReachFlow and BazarOS with one Rupantorsoft account.',
+    'আপনার Rupantorsoft অ্যাকাউন্ট আর সফটওয়্যার।': 'Your Rupantorsoft account and software.',
+    'হোমে ফিরে যান': 'Back to home',
+    'এক অ্যাকাউন্টে': 'One account for',
+    'আমাদের সব সফটওয়্যার': 'all our software',
+    'একবার লগইন করুন, তারপর যে সফটওয়্যার দরকার সেটি খুলুন।': 'Log in once, then open the software you need.',
+    'লগইন করে আপনার সফটওয়্যার বেছে নিন।': 'Log in and choose your software.',
+    'একটি অ্যাকাউন্টেই আমাদের সব সফটওয়্যার।': 'One account for all our software.',
+    'আপনার নাম লিখুন।': 'Enter your name.',
+    'নতুন পাসওয়ার্ড দিন': 'Choose a new password',
+    'এখন থেকে এই পাসওয়ার্ড দিয়ে লগইন করবেন।': 'You will log in with this password from now on.',
+    'পাসওয়ার্ড সেভ করুন': 'Save password',
+    'নতুন পাসওয়ার্ডটি আগেরটির থেকে আলাদা হতে হবে।': 'The new password must be different from the old one.',
+    'এই মুহূর্তে ইমেইল পাঠানো যাচ্ছে না। Google দিয়ে চেষ্টা করুন।': 'We can’t send email right now. Try Google instead.',
+    'আগে উপরের ঘরে আপনার ইমেইল লিখুন, তারপর আবার চাপুন।': 'Enter your email above first, then press it again.',
+    'পাসওয়ার্ড বদলানোর লিংকটি আর কাজ করছে না। “পাসওয়ার্ড ভুলে গেছেন?” চেপে নতুন লিংক নিন।': 'This password reset link no longer works. Press “Forgot password?” to get a new one.',
+    'লগইন সম্পূর্ণ হয়নি। আবার চেষ্টা করুন।': 'Login was not completed. Please try again.',
+    'ইমেইল কনফার্ম হয়ে থাকলে এখন লগইন করুন।': 'If your email is confirmed, log in now.',
+    'স্বাগতম': 'Welcome',
+    'কোন সফটওয়্যার ব্যবহার করবেন?': 'Which software do you want to use?',
+    'ওপেন করুন': 'Open',
+    'Post Pilot ওপেন করুন': 'Open Post Pilot',
+    'ReachFlow ওপেন করুন': 'Open ReachFlow',
+    'BazarOS ওপেন করুন': 'Open BazarOS',
+    'এখন খোলা যায়নি। আবার চেষ্টা করুন, অথবা': 'It could not be opened. Try again, or',
+    'সরাসরি লগইন করুন': 'log in there directly',
   };
 
   const unit = (part, u) => part(u).toLowerCase();
@@ -902,6 +937,10 @@
 
     /* ReachFlow landing (live prices) */
     [/^(.+) · রিফিল আছে$/, '$1 · Refill available'],
+
+    /* Rupantorsoft login */
+    [/^(\S+@\S+) ঠিকানায় অ্যাকাউন্ট থাকলে পাসওয়ার্ড বদলানোর লিংক পাঠানো হয়েছে। এই ব্রাউজারেই লিংকটি খুলুন।$/,
+      'If $1 has an account, we sent it a password reset link. Open it in this browser.'],
 
     /* ReachFlow sign-up */
     [/^প্রায় হয়ে গেছে! (.+) ঠিকানায় একটি কনফার্মেশন লিংক পাঠানো হয়েছে। সাইন আপ শেষ করতে এই ডিভাইসেই লিংকটি খুলুন।$/,

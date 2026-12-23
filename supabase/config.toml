@@ -1,4 +1,4 @@
-# Supabase CLI settings for the ReachFlow Edge Functions.
+# Supabase CLI settings for the website and ReachFlow Edge Functions.
 # Link the project first: supabase link --project-ref byekvckxvsqsxpsiefzl
 
 project_id = "rupantorsoft"
@@ -15,4 +15,7 @@ verify_jwt = false
 verify_jwt = false
 
 [functions.reachflow-admin]
+verify_jwt = false
+
+[functions.account-open]
 verify_jwt = false

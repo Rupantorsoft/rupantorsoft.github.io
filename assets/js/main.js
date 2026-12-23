@@ -3,6 +3,7 @@
  * - Sticky header background on scroll
  * - Mobile navigation toggle
  * - "আমাদের সফটওয়্যার" navbar dropdown (hover on desktop, tap on touch)
+ * - "লগইন" navbar button becomes "ড্যাশবোর্ড" when signed in
  * - Scroll-reveal animations
  * - Contact form submission via Formspree
  * - Copyright year in Bengali digits
@@ -107,6 +108,21 @@
     });
   }
 
+  function initAccountLink() {
+    let signedIn = false;
+    try {
+      // Saved by assets/js/account/core.js; /dashboard/ checks that it is still valid.
+      signedIn = Boolean(localStorage.getItem('rupantorsoft-auth'));
+    } catch {
+      /* storage blocked: keep the login link */
+    }
+    if (!signedIn) return;
+    document.querySelectorAll('[data-account-link]').forEach((link) => {
+      link.href = '/dashboard/';
+      link.textContent = 'ড্যাশবোর্ড';
+    });
+  }
+
   function initReveal() {
     const items = document.querySelectorAll('.reveal');
     if (!('IntersectionObserver' in window)) {
@@ -176,6 +192,7 @@
   initHeader();
   initMobileMenu();
   initDropdowns();
+  initAccountLink();
   initReveal();
   initContactForm();
   initYear();

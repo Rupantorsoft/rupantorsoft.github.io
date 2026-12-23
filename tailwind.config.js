@@ -3,6 +3,8 @@ module.exports = {
   content: [
     './index.html',
     './404.html',
+    './login/**/*.html',
+    './dashboard/**/*.html',
     './saas/**/*.html',
     './privacy/**/*.html',
     './data-deletion/**/*.html',
