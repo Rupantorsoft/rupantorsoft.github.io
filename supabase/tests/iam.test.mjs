@@ -26,6 +26,7 @@ const ADMIN_FIX = '20261226000100_iam_admin_grant_fix.sql';
 const PP_ADMIN = '20261227000000_postpilot_admin_tools.sql';
 const CLOSED = '20261228000000_app_closed.sql';
 const BZ_OFF = '20261229000000_bazaros_app_off.sql';
+const PP_OFF = '20261230000000_postpilot_app_off.sql';
 
 const PEOPLE = ['boss', 'owner', 'coowner', 'cashier', 'gone', 'poster', 'approver', 'wallet', 'idle', 'bzadmin', 'rfadmin', 'ppadmin', 'editor', 'reader'];
 const id = Object.fromEntries(PEOPLE.map((p, i) => [p, `00000000-0000-4000-8000-${String(i + 1).padStart(12, '0')}`]));
@@ -503,4 +504,29 @@ test('BazarOS off for an organization locks its shops, and on unlocks them', asy
   await db.exec(`update app_private.plan_lock set enabled_at = now() - interval '60 days';
     update public.subscriptions set current_period_end = now() - interval '50 days' where business_id = '${SHOP2}'`);
   assert.deepEqual((await access('owner')).filter((r) => r.locked), [{ business_id: SHOP2, locked: true, reason: 'plan_ended' }]);
+});
+
+test('Post Pilot off for an organization closes its workspaces, and on opens them', async () => {
+  const db = await products();
+  // From Post Pilot's own migrations.
+  await db.exec(`create table if not exists public.postpilot_suspensions (user_id uuid primary key references auth.users (id) on delete cascade);`);
+  await migrate(db);
+  await db.exec(read('supabase/migrations', PP_OFF));
+  const may = async (who, ws = WS) => {
+    await db.exec(`select set_config('request.jwt.claim.sub', '${id[who]}', false);`);
+    const [row] = await rows(db, `select public.is_workspace_member('${ws}') as member, public.has_workspace_role('${ws}', '{owner,editor}') as edits`);
+    return row;
+  };
+  const set = (on) => db.query(`update iam.app_entitlements set is_active = $1 where app_slug = 'postpilot'`, [on]);
+  const [owner] = await rows(db, `select u.email from public.workspaces w join auth.users u on u.id = w.owner_id where w.id = '${WS}'`);
+  const who = owner.email.split('@')[0];
+
+  assert.deepEqual(await may(who), { member: true, edits: true }, 'nothing is closed by the migration');
+  assert.deepEqual(await may('wallet'), { member: false, edits: false }, 'and nothing is opened');
+  await set(false);
+  assert.deepEqual(await may(who), { member: false, edits: false });
+  await set(true);
+  assert.deepEqual(await may(who), { member: true, edits: true });
+  await db.query('insert into public.postpilot_suspensions (user_id) values ($1)', [id[who]]);
+  assert.deepEqual(await may(who), { member: false, edits: false }, 'suspending works as before');
 });

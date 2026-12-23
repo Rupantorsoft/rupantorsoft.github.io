@@ -10,6 +10,10 @@
  * user's first workspace.
  */
 
+import { leaveForSharedLogin } from './postpilot-login.js';
+
+await leaveForSharedLogin('signup'); // the rest of this page is for Post Pilot's own login
+
 const SUPABASE_URL = 'https://byekvckxvsqsxpsiefzl.supabase.co';
 const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_VwRu4JqHhKPxVYHYRCfQpA_146IWT-e';
 const APP_LOGIN_URL = '/saas/postpilot/login/';

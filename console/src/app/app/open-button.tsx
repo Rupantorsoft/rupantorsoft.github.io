@@ -6,7 +6,7 @@ import { useEffect, useState } from "react";
 import type { AppSlug } from "@/lib/auth/claims";
 import { APP_INFO } from "@/lib/console/apps";
 
-/** Signs the person in to a product and goes there. */
+/** Opens a product, which uses the same login. */
 export function OpenButton({ app, to, className, label, children }: { app: AppSlug; to?: "billing" | "admin"; className: string; label?: string; children: React.ReactNode }) {
   const router = useRouter();
   const [state, setState] = useState<"idle" | "busy" | "failed">("idle");

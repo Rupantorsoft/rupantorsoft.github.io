@@ -50,8 +50,6 @@ const newTools = () => ({
   account: { id: CASHIER, email: "cashier@example.com", name: "Cashier", last_sign_in_at: null, tokens: 1200, token_limit: null as number | null, pages: 2, broken: 1, suspended: false, is_admin: false },
 });
 let tools = newTools();
-/** Single-use, as account-open's tokens are. */
-const loginTokens = new Map<string, string>();
 
 const userOf = (email: string) => ({ id: `id-${email}`, aud: "authenticated", role: "authenticated", email, app_metadata: {}, user_metadata: {}, created_at: "2026-01-01T00:00:00Z" });
 
@@ -128,18 +126,6 @@ createServer(async (request, response) => {
       loggedOut.push(url.searchParams.get("scope") ?? "global");
       response.writeHead(204);
       return response.end();
-    case "/auth/v1/verify": {
-      const email = loginTokens.get(body.token_hash);
-      loginTokens.delete(body.token_hash);
-      return email ? send(200, session(email)) : fail(403, "otp_expired");
-    }
-    case "/functions/v1/account-open": {
-      const email = emailFrom(request.headers.authorization);
-      if (!email || email === "nohook@example.com") return fail(403, "forbidden");
-      const token_hash = randomUUID();
-      loginTokens.set(token_hash, email);
-      return send(200, { token_hash });
-    }
   }
 
   // The database, as the signed-in person.

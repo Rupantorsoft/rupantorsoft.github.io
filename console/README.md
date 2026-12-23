@@ -67,7 +67,7 @@ Next.js app with its own Vercel project.
 |---|---|---|
 | ReachFlow | Yes, through `../assets/js/session.js` | `SHARED_SESSION = false` in `../assets/js/reachflow/core.js` |
 | BazarOS | Yes, in its own `src/proxy.ts` and `src/lib/supabase/` | `NEXT_PUBLIC_SHARED_SESSION=off` in its Vercel project, then redeploy |
-| Post Pilot | Not yet | |
+| Post Pilot | Yes, in its own repository (`src/proxy.ts`, `src/lib/supabase/`) | `NEXT_PUBLIC_SHARED_SESSION=off` in its Vercel project, redeploy, and `SHARED_SESSION` in `assets/js/postpilot-login.js` |
 
 Several tabs or products can renew the session at the same moment: Supabase accepts a used refresh token for 10 more
 seconds and gives the same new one. `e2e/reachflow.spec.ts` checks that nobody is logged out by it. Keep "Refresh token
@@ -103,3 +103,5 @@ npm run e2e                     # login, console and admin against a stand-in fo
    header says how to undo it.
 10. Run `../supabase/migrations/20261229000000_bazaros_app_off.sql`. Until then turning BazarOS off only hides it in `/app`.
     Its header says how to undo it.
+11. Run `../supabase/migrations/20261230000000_postpilot_app_off.sql`, after Post Pilot itself uses the shared login. Until
+    then turning Post Pilot off only hides it in `/app`. Its header says how to undo it.

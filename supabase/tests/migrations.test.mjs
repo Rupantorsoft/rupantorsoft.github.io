@@ -32,6 +32,8 @@ async function setup() {
   for (const file of readdirSync(MIGRATIONS).filter((f) => f.endsWith('.sql')).sort()) {
     // pg_cron / pg_net / vault only exist on Supabase.
     if (file.includes('_cron')) continue;
+    // These replace functions that live in BazarOS's and Post Pilot's own migrations; iam.test.mjs covers them.
+    if (file.endsWith('_app_off.sql')) continue;
     await db.exec(readFileSync(join(MIGRATIONS, file), 'utf8'));
   }
   await db.exec(`grant all on all tables in schema public to service_role;`);
