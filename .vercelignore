@@ -1,3 +1,4 @@
 # Vercel applies this file to EVERY project built from this repository, including BazarOS (Root Directory
 # bazaros/), so bazaros/ must NOT be listed here or the BazarOS build gets no files.
 # The website never serves bazaros/ as files: vercel.json redirects /bazaros/* to the app at /saas/bazaros.
+# The same goes for console/ (its own Vercel project, Root Directory console/).

@@ -18,6 +18,7 @@ const ROOT = join(import.meta.dirname, '..', '..');
 const read = (...path) => readFileSync(join(ROOT, ...path), 'utf8');
 const files = (...dir) => readdirSync(join(ROOT, ...dir)).filter((f) => f.endsWith('.sql')).sort();
 const IAM = '20261224000000_iam_schema.sql';
+const HOOK = '20261224000100_iam_access_token_hook.sql';
 
 const PEOPLE = ['boss', 'owner', 'coowner', 'cashier', 'gone', 'poster', 'approver', 'wallet', 'idle', 'bzadmin', 'rfadmin', 'ppadmin', 'editor', 'reader'];
 const id = Object.fromEntries(PEOPLE.map((p, i) => [p, `00000000-0000-4000-8000-${String(i + 1).padStart(12, '0')}`]));
@@ -177,4 +178,39 @@ test('the report runs before the migration and lists the same people', async () 
   assert.deepEqual(section('4'), ['owner', 'poster', 'wallet']);
   await migrate(db);
   assert.equal((await rows(db, `select 1 from iam.organizations`)).length, 3);
+});
+
+test('login token: organization, role and apps, and still a token when the hook fails', async () => {
+  const db = await products();
+  await db.exec('create role supabase_auth_admin nologin noinherit; grant supabase_auth_admin to current_user;');
+  await migrate(db);
+  await db.exec(read('supabase/migrations', HOOK));
+  const token = async (who) => {
+    const event = { user_id: id[who] ?? who, authentication_method: 'password', claims: { sub: id[who] ?? who, role: 'authenticated', email: 'x@example.com' } };
+    await db.exec('set role supabase_auth_admin');
+    try {
+      return (await rows(db, 'select iam.access_token_hook($1) as e', [event]))[0].e.claims;
+    } finally {
+      await db.exec('reset role');
+    }
+  };
+  const org = (await rows(db, `select id from iam.organizations where name = 'Rahim Store'`))[0].id;
+  assert.deepEqual(await token('owner'), { sub: id.owner, role: 'authenticated', email: 'x@example.com', org_id: org,
+    global_role: 'user', app_entitlements: { bazaros: 'owner', reachflow: 'owner' } });
+  assert.deepEqual((await token('cashier')).app_entitlements, { bazaros: 'manager' });
+  assert.equal((await token('boss')).global_role, 'super_admin');
+  assert.equal((await token('rfadmin')).global_role, 'staff');
+  const nobody = await token('99999999-0000-4000-8000-000000000000');
+  assert.deepEqual([nobody.org_id, nobody.global_role, nobody.app_entitlements], [null, 'user', {}], 'an account made after the last sync');
+
+  await db.query(`update iam.app_entitlements set is_active = false where app_slug = 'bazaros'`);
+  assert.deepEqual((await token('owner')).app_entitlements, { reachflow: 'owner' });
+
+  const plain = { role: 'authenticated', email: 'x@example.com' };
+  assert.deepEqual(await token('not-a-uuid'), { sub: 'not-a-uuid', ...plain });
+  await db.exec('alter table iam.staff_roles rename to staff_roles_gone');
+  assert.deepEqual(await token('owner'), { sub: id.owner, ...plain });
+
+  await db.exec('set role authenticated');
+  await assert.rejects(db.query(`select iam.access_token_hook('{}')`), /permission denied/);
 });

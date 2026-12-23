@@ -3,7 +3,9 @@
   "redirects": [
     { "source": "/saas/postpilot/dashboard{/}?", "destination": "/postpilot/dashboard", "permanent": false },
     { "source": "/bazaros", "destination": "/saas/bazaros", "permanent": false },
-    { "source": "/bazaros/:path*", "destination": "/saas/bazaros", "permanent": false }
+    { "source": "/bazaros/:path*", "destination": "/saas/bazaros", "permanent": false },
+    { "source": "/console", "destination": "/login/", "permanent": false },
+    { "source": "/console/:path*", "destination": "/login/", "permanent": false }
   ],
   "rewrites": [
     { "source": "/postpilot", "destination": "https://postpilot-nine-rho.vercel.app/postpilot" },
