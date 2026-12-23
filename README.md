@@ -156,6 +156,21 @@ Going live:
 3. Open `/admin/`. Invite others under Users and send them the link; no email goes out automatically, and an
    invitation only works for an account whose email is confirmed.
 
+## Shared identity (`iam`)
+
+Organizations, app access and staff roles for every product, in the `iam` schema (not exposed by the Supabase API).
+Until a product uses the shared login, its own tables stay the source of truth and `iam.sync()` copies from them.
+
+The production database has no migration history, so run files by hand in the SQL editor, never `supabase db push`:
+
+1. Back up the database.
+2. Run `supabase/reports/iam_access_report.sql` (read-only) and look over who becomes super admin, staff and customer.
+3. Run `supabase/migrations/20261224000000_iam_schema.sql`. It returns the counts, or stops and changes nothing if a
+   shop owner, member or admin would lose access.
+
+`select iam.sync();` brings it up to date at any time. The super admin is the active CMS super admin (see "Going live" above).
+How to undo it is at the top of the migration. Tests: `npm run test:iam`.
+
 ## ReachFlow backend (Supabase)
 
 ReachFlow (`/saas/reachflow`) is a static front end on this site plus a
