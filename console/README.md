@@ -30,7 +30,7 @@ Next.js app with its own Vercel project.
 | `/app` | The organization's apps, and the ones it can start. The App Switcher is at the top left of every page |
 | `/app/settings/team` | Everyone's roles. A BazarOS shop's owner adds people, changes roles and removes them here |
 | `/app/settings/billing` | Each owned shop's plan, and the person's ReachFlow wallet. Paying happens in the product |
-| `POST /app/open/{app}` | Starts that product's own session, until the product uses the shared one |
+| `POST /app/open/{app}` | The address that opens a product. Starts that product's own session first, until it uses the shared one |
 
 - Everything runs as the signed-in person: the console has no service key, and the database decides what they see.
 - `public.console_overview()` gives the organization, its apps and its people. It copies new shops and members from
@@ -57,7 +57,19 @@ Next.js app with its own Vercel project.
 - The product pages call the products' own admin functions: `bazaros_admin_*`, the `reachflow-admin` and
   `reachflow-sync-status` Edge Functions, and `postpilot_admin_*`. Those check the product's admin list, so a super
   admin needs to be on it too. Checking or disconnecting a Facebook Page needs Post Pilot's keys and stays there.
-- An app that is off disappears from `/app`. The product itself only follows once it uses the shared session (stage 6).
+- An app that is off disappears from `/app`. The product itself follows once it uses the shared session: it asks
+  `public.app_closed(app)`. ReachFlow does, and the database also refuses its new orders.
+
+## Products on the shared session
+
+| Product | Uses it | Switch back to its own login |
+|---|---|---|
+| ReachFlow | Yes, through `../assets/js/session.js` | `SHARED_SESSION = false` in `../assets/js/reachflow/core.js` |
+| BazarOS, Post Pilot | Not yet | |
+
+Several tabs or products can renew the session at the same moment: Supabase accepts a used refresh token for 10 more
+seconds and gives the same new one. `e2e/reachflow.spec.ts` checks that nobody is logged out by it. Keep "Refresh token
+reuse interval" in Supabase at 10 seconds or more.
 
 ## Work on it
 
@@ -85,3 +97,5 @@ npm run e2e                     # login, console and admin against a stand-in fo
    first one's header says how to undo it.
 8. Run `../supabase/migrations/20261227000000_postpilot_admin_tools.sql`. Until then `/admin/postpilot` says so and points to
    Post Pilot's own admin. Its header says how to undo it.
+9. Run `../supabase/migrations/20261228000000_app_closed.sql`. Until then turning ReachFlow off only hides it in `/app`. Its
+   header says how to undo it.

@@ -24,9 +24,7 @@ export function OpenButton({ app, to, className, label, children }: { app: AppSl
       const response = await fetch(`/app/open/${app}${to ? `?to=${to}` : ""}`, { method: "POST" });
       if (response.status === 401) return router.push("/auth/login");
       if (!response.ok) throw new Error(`open ${app}: ${response.status}`);
-      const { url, reachflow } = await response.json();
-      // ReachFlow is a static site on this origin that keeps its session here (assets/js/reachflow/core.js).
-      if (reachflow) localStorage.setItem("reachflow-auth", JSON.stringify(reachflow));
+      const { url } = await response.json();
       location.assign(url);
     } catch (error) {
       console.error(error);

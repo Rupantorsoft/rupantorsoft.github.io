@@ -626,6 +626,11 @@
     'অ্যাকাউন্ট খোলা সম্পূর্ণ ফ্রি। অর্ডার দেওয়ার সময় ওয়ালেটে টাকা যোগ করলেই হবে।': 'Signing up is completely free. Just add money to your wallet when you order.',
     'কমপক্ষে ৮টি অক্ষর।': 'At least 8 characters.',
     'ReachFlow-এ নতুন?': 'New to ReachFlow?',
+    'লগইন যাচাই করা যায়নি': 'Could not check your login',
+    'ইন্টারনেট কানেকশন দেখে পেজটি রিফ্রেশ করুন।': 'Check your internet connection and refresh the page.',
+    'ReachFlow এখন আপনার জন্য বন্ধ আছে': 'ReachFlow is turned off for you right now',
+    'আপনার ওয়ালেটের টাকা আর চলমান অর্ডার ঠিক আছে। আবার চালু করতে Facebook-এ আমাদের মেসেজ দিন।':
+      'Your wallet money and running orders are safe. Message us on Facebook to turn it back on.',
     'চালিয়ে গেলে আপনি আমাদের': 'By continuing you agree to our',
     'ReachFlow-এ লগইন করে আপনার সোশ্যাল মিডিয়ার লাইক, ফলোয়ার আর ভিউ বাড়ান।': 'Log in to ReachFlow and grow your social media likes, followers and views.',
     'ReachFlow সম্পর্কে': 'About ReachFlow',
