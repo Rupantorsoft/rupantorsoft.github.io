@@ -30,7 +30,7 @@ import { enqueueSale, retryNow } from "./outbox";
 import { PaymentDialog } from "./payment-dialog";
 import { PrintArea, Receipt } from "./receipt";
 import { buildReceipt, type ReceiptData } from "./receipt-data";
-import { SyncBadge, SyncPanel } from "./sync-panel";
+import { SyncBadge, SyncPanel, syncErrorMessage } from "./sync-panel";
 import type { Cart, CartLine, CatalogItem, Customer, Payment, PosContext } from "./types";
 import { unitLabel } from "./units";
 import { useOnline, usePrinterSettings, useSyncEngine } from "./use-pos";
@@ -88,7 +88,9 @@ export function PosScreen({ ctx }: { ctx: PosContext }) {
     },
     [db, biz],
   );
-  const customer = customers.find((c) => c.id === cart.customerId) ?? null;
+  // A customer added here can turn out to exist already (same phone): the bill then shows the existing one.
+  const customerId = outbox.find((e) => e.id === cart.customerId)?.mergedInto ?? cart.customerId;
+  const customer = customers.find((c) => c.id === customerId) ?? null;
 
   // ---- Search / scan ----
   const [query, setQuery] = useState("");
@@ -467,7 +469,7 @@ export function PosScreen({ ctx }: { ctx: PosContext }) {
               {lastSale?.status === "synced" ? (
                 <span className="text-emerald-300">{t.pos.receipt.syncedOk}</span>
               ) : lastSale?.status === "failed" ? (
-                <span className="text-rose-300">{fill(t.pos.receipt.syncFailed, { error: lastSale.lastError ?? "" })}</span>
+                <span className="text-rose-300">{fill(t.pos.receipt.syncFailed, { error: syncErrorMessage(t, lastSale.lastError ?? "") })}</span>
               ) : (
                 <span className="text-amber-100">{engine.planEnded ? t.pos.receipt.savedPlanEnded : online ? t.pos.sync.syncing : t.pos.receipt.savedOffline}</span>
               )}

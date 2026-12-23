@@ -3,6 +3,7 @@ import { ContactsView, type ContactRow } from "@/features/contacts/contacts-view
 import { PageHeader, StatCard } from "@/features/shared/page-header";
 import { SegmentedLinks } from "@/features/shared/segmented-links";
 import { getI18n } from "@/i18n/server";
+import { fetchAll } from "@/lib/fetch-all";
 import { formatBDT, sumPoisha, toPoisha } from "@/lib/money";
 import { requireSection } from "@/features/workspace/guard";
 import { getSupabaseServerClient } from "@/lib/supabase/server";
@@ -20,25 +21,26 @@ export default async function ContactsPage({ searchParams }: { searchParams: Pro
 
   let rows: ContactRow[];
   if (type === "customer") {
-    const { data, error } = await supabase
+    const [dues, contacts] = await Promise.all([fetchAll((from, to) => supabase
       .from("v_contact_dues")
       .select("contact_id, name, name_bn, phone, outstanding")
       .eq("business_id", biz)
       .order("outstanding", { ascending: false })
       .order("name")
-      .limit(5000);
-    if (error) throw new Error(error.message);
-    const companies = await supabase.from("contacts").select("id, company").eq("business_id", biz).eq("contact_type", "customer");
-    const company = new Map((companies.data ?? []).map((c) => [c.id, c.company]));
-    rows = (data ?? []).map((r) => ({ id: r.contact_id, name: r.name, nameBn: r.name_bn, phone: r.phone, company: company.get(r.contact_id) ?? null, amount: r.outstanding ?? 0 }));
+      .order("contact_id")
+      .range(from, to)),
+      fetchAll((from, to) => supabase.from("contacts").select("id, company").eq("business_id", biz).eq("contact_type", "customer").order("id").range(from, to)),
+    ]);
+    const company = new Map(contacts.map((c) => [c.id, c.company]));
+    rows = dues.map((r) => ({ id: r.contact_id, name: r.name, nameBn: r.name_bn, phone: r.phone, company: company.get(r.contact_id) ?? null, amount: r.outstanding ?? 0 }));
   } else {
     const [contacts, payments] = await Promise.all([
-      supabase.from("contacts").select("id, name, name_bn, phone, company").eq("business_id", biz).eq("contact_type", "supplier").order("name"),
-      supabase.from("cash_ledger").select("contact_id, amount").eq("business_id", biz).eq("entry_type", "supplier_payment").limit(10000),
+      fetchAll((from, to) => supabase.from("contacts").select("id, name, name_bn, phone, company").eq("business_id", biz).eq("contact_type", "supplier").order("name").order("id").range(from, to)),
+      fetchAll((from, to) => supabase.from("cash_ledger").select("contact_id, amount").eq("business_id", biz).eq("entry_type", "supplier_payment").order("id").range(from, to)),
     ]);
     const paid = new Map<string, number>();
-    for (const p of payments.data ?? []) if (p.contact_id) paid.set(p.contact_id, (paid.get(p.contact_id) ?? 0) + toPoisha(-p.amount));
-    rows = (contacts.data ?? []).map((c) => ({ id: c.id, name: c.name, nameBn: c.name_bn, phone: c.phone, company: c.company, amount: (paid.get(c.id) ?? 0) / 100 }));
+    for (const p of payments) if (p.contact_id) paid.set(p.contact_id, (paid.get(p.contact_id) ?? 0) + toPoisha(-p.amount));
+    rows = contacts.map((c) => ({ id: c.id, name: c.name, nameBn: c.name_bn, phone: c.phone, company: c.company, amount: (paid.get(c.id) ?? 0) / 100 }));
   }
   const receivable = sumPoisha(rows.filter((r) => r.amount > 0).map((r) => toPoisha(r.amount)));
 

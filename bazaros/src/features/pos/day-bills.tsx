@@ -5,6 +5,8 @@ import { ChevronLeft, ChevronRight } from "lucide-react";
 import { StatCard } from "@/features/shared/page-header";
 import { localDigits } from "@/i18n/format";
 import { getI18n } from "@/i18n/server";
+import { isIsoDate } from "@/lib/dates";
+import { fetchAll } from "@/lib/fetch-all";
 import { formatBDT, sumPoisha, toPoisha } from "@/lib/money";
 import { canManage } from "@/lib/permissions";
 import { businessToday } from "@/lib/queries";
@@ -30,18 +32,18 @@ export async function DayBills({
 }) {
   const { t, lang } = await getI18n();
   const today = businessToday();
-  const date = /^\d{4}-\d{2}-\d{2}$/.test(requestedDate ?? "") && requestedDate! <= today ? requestedDate! : today;
+  const date = isIsoDate(requestedDate) && requestedDate <= today ? requestedDate : today;
   const supabase = await getSupabaseServerClient();
-  const { data, error } = await supabase
+  const sales = await fetchAll((from, to) => supabase
     .from("sales")
     .select("id, receipt_no, sold_at, total, status, void_reason, contact:contacts(name, name_bn), sale_payments(method, amount)")
     .eq("business_id", workspace.businessId)
     .eq("business_date", date)
     .order("sold_at", { ascending: false })
-    .limit(500);
-  if (error) throw new Error(error.message);
+    .order("id")
+    .range(from, to));
 
-  const rows: BillRow[] = (data ?? []).map((s) => ({
+  const rows: BillRow[] = sales.map((s) => ({
     id: s.id,
     receiptNo: s.receipt_no,
     soldAt: s.sold_at,

@@ -1,4 +1,4 @@
-import { lineTotal, sumPoisha, toDecimalString, milliToDecimalString, type Milli, type Poisha } from "@/lib/money";
+import { asciiDigits, lineTotal, sumPoisha, toDecimalString, milliToDecimalString, type Milli, type Poisha } from "@/lib/money";
 import type { Cart, CartLine, CatalogItem, Payment, PaymentMethod, PosAccount } from "./types";
 
 /**
@@ -233,14 +233,14 @@ export function buildSaleArgs(input: {
 
 /** Exact match on barcode or SKU (what a USB scanner types), else null. */
 export function findByCode(items: readonly CatalogItem[], code: string): CatalogItem | null {
-  const c = code.trim().toLowerCase();
+  const c = searchText(code.trim());
   if (!c) return null;
-  return items.find((i) => i.barcode?.toLowerCase() === c) ?? items.find((i) => i.sku.toLowerCase() === c) ?? null;
+  return items.find((i) => searchText(i.barcode) === c) ?? items.find((i) => searchText(i.sku) === c) ?? null;
 }
 
 /** Search by any words in name (en/bn), SKU or barcode. */
 export function searchItems(items: readonly CatalogItem[], query: string, limit = 60): CatalogItem[] {
-  const words = query.trim().toLowerCase().split(/\s+/).filter(Boolean);
+  const words = searchText(query).trim().split(/\s+/).filter(Boolean);
   if (words.length === 0) return items.slice(0, limit);
   const out: CatalogItem[] = [];
   for (const item of items) {
@@ -252,6 +252,7 @@ export function searchItems(items: readonly CatalogItem[], query: string, limit 
   return out;
 }
 
+/** Lower case, with Bangla digits as ASCII: "৫০০" finds "500" and the other way round. */
 export function searchText(...parts: (string | null | undefined)[]): string {
-  return parts.filter(Boolean).join(" ").toLowerCase();
+  return asciiDigits(parts.filter(Boolean).join(" ")).toLowerCase();
 }

@@ -117,7 +117,7 @@ BazarOS migrations into the root `supabase/` folder, or the other way round.
    `crypto.randomUUID()`), created once when the bill is started and stored with it in Dexie. Postgres has
    `UNIQUE (business_id, client_sale_id)`, so retries, double clicks and offline re-syncs return the same
    sale. Other write RPCs take an optional `p_client_ref` UUID for the same guarantee. The offline queue must
-   be empty before a shift (register session) is closed.
+   be empty before a shift (register session) is closed (parked `failed` bills only warn: they may never sync).
 4. **Split payments and partial dues.** `sales` has no `payment_method`. Payments live in `sale_payments`
    (`cash`, `bkash`, `nagad`, `bank`, `due`), so one bill can be Cash + bKash + Due (বাকি). Payments must add
    up exactly to the total. A due needs a customer.
@@ -145,7 +145,11 @@ BazarOS migrations into the root `supabase/` folder, or the other way round.
   and stop the run (order matters: a customer created offline must reach the server before the sale that uses
   it). Business errors (`isPermanent`) are parked as `failed` for a manager and the run continues. Retries are
   safe because sales are idempotent on `client_sale_id` and contacts are inserted with their own id +
-  `ON CONFLICT DO NOTHING`.
+  `ON CONFLICT DO NOTHING`. A signed-out device (`isSignedOut`) and a locked shop (`isPlanEnded`) keep the queue as it is
+  until the next login or renewal. A new customer whose phone the shop already has becomes the existing one
+  (`mergedInto`; unsent sales are pointed at it). Synced entries are dropped after 30 days.
+- Two POS tabs start from the same saved bill and `client_sale_id`: `enqueueSale` treats the same content as a double
+  submit and gives a different bill its own id.
 - The bill on screen (with its `client_sale_id`) is saved in Dexie on every change, so a reload or crash never
   loses it or creates a second sale. Holds are separate Dexie rows.
 - Cart maths (`cart.ts`) must stay identical to the RPC: `round(qty × price, 2) − discount`, integer poisha.
@@ -210,7 +214,7 @@ BazarOS migrations into the root `supabase/` folder, or the other way round.
   `/app` lands on `homeSection(mode, role)`.
   Cashiers get the counter only: POS, contacts (due collection), closing, settings.
   The database matches this: since migration 007, cashiers can't read `expenses` or `cash_ledger` rows outside
-  the cash drawer. Product cost prices are still readable by every member through the API (the POS catalog);
+  the cash drawer, except `due_collection` rows (migration 013), or a due paid by bKash would look unpaid to them. Product cost prices are still readable by every member through the API (the POS catalog);
   hiding them needs a column-level redesign, which is not done.
 - **Audit log** (`/app/audit`, owner/manager/accountant): read-only view of `audit_logs` with group filters,
   paging and export. Labels and one-line details come from `src/features/audit/describe.ts`. A new
@@ -225,7 +229,8 @@ BazarOS migrations into the root `supabase/` folder, or the other way round.
     SSLCommerz VALID is re-checked with the validation API, and failures need a valid `verify_sign`. Only
     then does the service-role client (`src/lib/supabase/admin.ts`, server-only) call
     `complete_subscription_payment()` / `fail_subscription_payment()`, which are idempotent, re-check amount
-    and currency, never downgrade a paid payment, and write the audit log.
+    and currency, never downgrade a paid payment, and write the audit log. A checkout canceled only because a
+    newer one was started (`superseded`) can still be completed if the gateway confirms it was paid (migration 013).
   - The service-role key is used ONLY in `src/lib/billing/` and the `/api/billing` + `/api/webhooks` routes.
   - e2e billing tests run against `e2e/mock-gateway.mjs` (see `playwright.config.ts` for the test-only env).
 - **PWA.** `public/sw.js` (scope `/saas/bazaros/`): cache-first for `/_next/static`, network-first for pages,
@@ -290,6 +295,9 @@ BazarOS migrations into the root `supabase/` folder, or the other way round.
 - TypeScript `strict` + `noUncheckedIndexedAccess`. No `any` in app code.
 - Feature-first: `src/app/(…)/` for routes, `src/features/<module>/` for module components, hooks and
   queries, `src/lib/` for shared code, `src/components/ui/` for shadcn components.
+- **PostgREST returns at most 1000 rows per request, whatever `.limit()` says.** Lists and totals that can grow use
+  `fetchAll` (`src/lib/fetch-all.ts`) with a unique last `.order()`. Never read `.data ?? []` without checking `.error`
+  (`rowsOf` does both): a failed query must show the error page, not ৳0.
 - Secrets never go in the repo. Every variable is listed (blank) in `.env.example`. Never make up a key.
 - Schema changes go in a new numbered migration in `supabase/migrations/`. Never edit an applied migration.
 - `supabase/seed/004_seed_demo.sql` is local demo data: a seed, not a migration, so `supabase db push`
@@ -317,7 +325,7 @@ BazarOS migrations into the root `supabase/` folder, or the other way round.
 ```bash
 npm install
 npm run db:start      # local Supabase (API :55321, DB :55322, Studio :55323); applies migrations + seed
-npm run db:reset      # re-apply migrations 001–012 and seed 004
+npm run db:reset      # re-apply migrations 001–013 and seed 004
 npm run db:verify     # every supabase/tests/verify_*.sql (RLS, ledger, POS, Phase 4–5 RPCs) - rolls back
 npm run db:lint       # Supabase database linter
 npm run db:types      # regenerate src/lib/database.types.ts

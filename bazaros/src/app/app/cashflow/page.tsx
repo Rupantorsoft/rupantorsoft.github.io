@@ -4,6 +4,7 @@ import { FlowChart, type FlowPoint } from "@/features/cashflow/flow-chart";
 import { LiveRefresh } from "@/features/shared/live-refresh";
 import { PageHeader, StatCard } from "@/features/shared/page-header";
 import { getI18n } from "@/i18n/server";
+import { fetchAll, rowsOf } from "@/lib/fetch-all";
 import { formatBDT, sumPoisha, toPoisha, type Poisha } from "@/lib/money";
 import { canAccount, canManage } from "@/lib/permissions";
 import { businessToday, getAccounts } from "@/lib/queries";
@@ -34,7 +35,7 @@ export default async function CashflowPage() {
   const from = addDays(today, -29);
   const monthStart = `${today.slice(0, 7)}-01`;
 
-  const [balances, flows, pl, ledger, cod, accounts] = await Promise.all([
+  const [balances, flows, pl, ledger, cod, recipients, accounts] = await Promise.all([
     supabase.from("v_account_balances").select("account_id, name, name_bn, account_type, balance, is_active").eq("business_id", biz).order("account_type"),
     supabase.from("v_daily_cash_flow").select("flow_date, inflow, outflow").eq("business_id", biz).gte("flow_date", from),
     supabase
@@ -44,14 +45,18 @@ export default async function CashflowPage() {
       .gte("period_date", monthStart),
     supabase.from("cash_ledger").select("id, occurred_at, entry_type, account_id, amount, memo").eq("business_id", biz).order("occurred_at", { ascending: false }).order("id", { ascending: false }).limit(60),
     workspace.businessType === "retail"
-      ? supabase.from("v_cod_receivables").select("cod_shipment_id, receipt_no, courier_name, tracking_code, delivery_zone, status, cod_amount").eq("business_id", biz).order("business_date", { ascending: false })
-      : Promise.resolve({ data: [] as never[] }),
+      ? fetchAll((from, to) => supabase.from("v_cod_receivables").select("cod_shipment_id, receipt_no, courier_name, tracking_code, delivery_zone, status, cod_amount").eq("business_id", biz).order("business_date", { ascending: false }).order("cod_shipment_id").range(from, to))
+      : [],
+    // The recipients of the same open deliveries (the view doesn't return them).
+    workspace.businessType === "retail"
+      ? fetchAll((from, to) => supabase.from("cod_shipments").select("id, recipient_name, recipient_phone").eq("business_id", biz).in("status", ["pending", "dispatched", "delivered"]).order("id").range(from, to))
+      : [],
     getAccounts(biz),
   ]);
 
   // 30 days, oldest first, every day present (a day with no money movement is a real zero).
   const byDay = new Map<string, { inflow: Poisha; outflow: Poisha }>();
-  for (const f of flows.data ?? []) {
+  for (const f of rowsOf(flows)) {
     if (!f.flow_date) continue;
     const cur = byDay.get(f.flow_date) ?? { inflow: 0 as Poisha, outflow: 0 as Poisha };
     byDay.set(f.flow_date, { inflow: (cur.inflow + toPoisha(f.inflow ?? 0)) as Poisha, outflow: (cur.outflow + toPoisha(f.outflow ?? 0)) as Poisha });
@@ -62,19 +67,15 @@ export default async function CashflowPage() {
     return { date, inflow: (v?.inflow ?? 0) / 100, outflow: (v?.outflow ?? 0) / 100 };
   });
 
+  const months = rowsOf(pl);
   const sum = (k: "total_revenue" | "cogs" | "gross_profit" | "operating_expenses" | "inventory_losses" | "courier_fees" | "net_profit") =>
-    sumPoisha((pl.data ?? []).map((r) => toPoisha(r[k] ?? 0)));
+    sumPoisha(months.map((r) => toPoisha(r[k] ?? 0)));
   const money = (p: Poisha) => formatBDT(p, { lang, decimals: "auto" });
   const accName = new Map(accounts.map((a) => [a.id, lang === "bn" && a.nameBn ? a.nameBn : a.name]));
-  const ledgerRows: LedgerRow[] = (ledger.data ?? []).map((l) => ({ id: l.id, occurredAt: l.occurred_at, type: l.entry_type, account: accName.get(l.account_id) ?? "", amount: l.amount, memo: l.memo }));
+  const ledgerRows: LedgerRow[] = rowsOf(ledger).map((l) => ({ id: l.id, occurredAt: l.occurred_at, type: l.entry_type, account: accName.get(l.account_id) ?? "", amount: l.amount, memo: l.memo }));
 
-  // COD rows need recipient details from cod_shipments.
-  const codIds = (cod.data ?? []).map((c) => c.cod_shipment_id);
-  const recipients = codIds.length
-    ? (await supabase.from("cod_shipments").select("id, recipient_name, recipient_phone").in("id", codIds)).data ?? []
-    : [];
   const rec = new Map(recipients.map((r) => [r.id, r]));
-  const codRows: CodRow[] = (cod.data ?? []).map((c) => ({
+  const codRows: CodRow[] = cod.map((c) => ({
     id: c.cod_shipment_id,
     receiptNo: c.receipt_no,
     courier: c.courier_name,
@@ -85,7 +86,7 @@ export default async function CashflowPage() {
     recipient: rec.get(c.cod_shipment_id)?.recipient_name ?? null,
     phone: rec.get(c.cod_shipment_id)?.recipient_phone ?? null,
   }));
-  const activeBalances = (balances.data ?? []).filter((b) => b.is_active);
+  const activeBalances = rowsOf(balances).filter((b) => b.is_active);
   const totalBalance = sumPoisha(activeBalances.map((b) => toPoisha(b.balance ?? 0)));
 
   return (

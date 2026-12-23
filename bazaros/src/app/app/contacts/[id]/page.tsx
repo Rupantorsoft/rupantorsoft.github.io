@@ -8,6 +8,7 @@ import { MoneyDialog } from "@/features/shared/money-dialog";
 import { EmptyRow, PageHeader, StatCard, Table, Td, Th } from "@/features/shared/page-header";
 import { formatDateTime } from "@/i18n/date";
 import { getI18n } from "@/i18n/server";
+import { fetchAll, rowsOf } from "@/lib/fetch-all";
 import { localizeMemo } from "@/lib/ledger-memo";
 import { formatBDT, toBanglaDigits, toPoisha, type Poisha } from "@/lib/money";
 import { getAccounts } from "@/lib/queries";
@@ -25,12 +26,13 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function ContactPage({ params }: Props) {
   const [{ id }, { t, lang }, { workspace }] = await Promise.all([params, getI18n(), requireSection("contacts")]);
   const supabase = await getSupabaseServerClient();
-  const { data: contact } = await supabase
+  const { data: contact, error } = await supabase
     .from("contacts")
     .select("id, contact_type, name, name_bn, phone, address, company, credit_limit")
     .eq("id", id)
     .eq("business_id", workspace.businessId)
     .maybeSingle();
+  if (error && error.code !== "22P02") throw new Error(error.message); // 22P02: the address has no valid id
   if (!contact) notFound();
 
   const accounts = await getAccounts(workspace.businessId);
@@ -45,13 +47,13 @@ export default async function ContactPage({ params }: Props) {
   );
 
   if (contact.contact_type === "supplier") {
-    const { data: payments } = await supabase
+    const payments = rowsOf(await supabase
       .from("cash_ledger")
       .select("id, amount, occurred_at, memo, account_id")
       .eq("contact_id", id)
       .eq("entry_type", "supplier_payment")
       .order("occurred_at", { ascending: false })
-      .limit(200);
+      .limit(200));
     const accountName = new Map(accounts.map((a) => [a.id, lang === "bn" && a.nameBn ? a.nameBn : a.name]));
     return (
       <div className="mx-auto max-w-4xl">
@@ -80,10 +82,10 @@ export default async function ContactPage({ params }: Props) {
             </tr>
           </thead>
           <tbody>
-            {(payments ?? []).length === 0 ? (
+            {payments.length === 0 ? (
               <EmptyRow colSpan={4}>{t.ui.noData}</EmptyRow>
             ) : (
-              (payments ?? []).map((p) => (
+              payments.map((p) => (
                 <tr key={p.id}>
                   <Td className="text-slate-400">{formatDateTime(p.occurred_at, lang)}</Td>
                   <Td>{accountName.get(p.account_id) ?? "—"}</Td>
@@ -99,15 +101,18 @@ export default async function ContactPage({ params }: Props) {
   }
 
   // Customer: the বাকি খাতা with a running balance (oldest first).
-  const { data: lines, error } = await supabase
+  const lines = await fetchAll((from, to) => supabase
     .from("v_customer_statement")
     .select("occurred_at, kind, reference, invoice_id, debit, credit, memo")
     .eq("contact_id", id)
     .order("occurred_at", { ascending: true })
-    .limit(2000);
-  if (error) throw new Error(error.message);
+    .order("kind")
+    .order("reference")
+    .order("debit")
+    .order("credit")
+    .range(from, to));
   // Same timestamp (e.g. a sale and a payment at the counter): the charge comes before the payment.
-  const ordered = (lines ?? []).slice().sort((x, y) => (x.occurred_at ?? "").localeCompare(y.occurred_at ?? "") || (y.debit ?? 0) - (x.debit ?? 0));
+  const ordered = lines.sort((x, y) => (x.occurred_at ?? "").localeCompare(y.occurred_at ?? "") || (y.debit ?? 0) - (x.debit ?? 0));
   const { rows: statement, balance: outstanding } = withRunningBalance(ordered);
   const kindLabel = (k: string | null) => (k === "sale" || k === "invoice" || k === "collection" ? t.contacts.kinds[k] : k ?? "");
 

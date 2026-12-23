@@ -202,3 +202,13 @@ app is deployed (the older app doesn't know the "no plan yet" state). From then 
 14-day trial, and each later one stays locked until its plan is paid, whether or not the plan lock (§7) is on. Owners need a way
 to pay: a gateway (§4), or you recording the payment in the admin panel. Until it is run, a second business also gets a trial,
 and renaming a business isn't recorded in its audit log. Existing businesses are not changed. No new environment variables.
+
+## 11. Cashier dues and late payments
+
+In the Supabase SQL editor, run `supabase/migrations/013_cashier_dues_and_late_payments.sql` once, inside `begin; … commit;`,
+before or after deploying the app. Until then cashiers still see dues without the bKash / Nagad / bank collections, and a
+payment made on an older SSLCommerz page after starting a second checkout is not counted. No rows are changed. No new
+environment variables.
+
+"Forgot password?" sends Supabase's **Reset password** email through the same mailer as sign-up (see §8: the built-in one
+sends only 2 an hour, so set up custom SMTP).

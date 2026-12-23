@@ -13,6 +13,7 @@ import { EmptyRow, Table, Td, Th } from "@/features/shared/page-header";
 import { useI18n } from "@/i18n/client";
 import { localizeMemo } from "@/lib/ledger-memo";
 import { formatDateTime } from "@/i18n/date";
+import { sheetDateTime } from "@/lib/dates";
 import { formatBDT, poishaToInput, toBanglaDigits, toPoisha } from "@/lib/money";
 import { cn } from "@/lib/utils";
 import { codStatusAction, manualEntryAction, settleCodAction, transferAction } from "./actions";
@@ -117,7 +118,7 @@ export function LedgerTable({ rows }: { rows: LedgerRow[] }) {
         <ExportMenu
           filename="cash-ledger"
           headers={[t.ui.date, t.cashflow.entryType, t.ui.account, t.cashflow.memo, t.ui.amount]}
-          rows={rows.map((r) => [r.occurredAt, t.labels.entryTypes[r.type], r.account, localizeMemo(r.memo, t), r.amount])}
+          rows={rows.map((r) => [sheetDateTime(r.occurredAt), t.labels.entryTypes[r.type], r.account, localizeMemo(r.memo, t), r.amount])}
         />
       </div>
       <Table>

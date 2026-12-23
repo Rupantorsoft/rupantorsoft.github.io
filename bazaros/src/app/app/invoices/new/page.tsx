@@ -5,6 +5,7 @@ import { ArrowLeft } from "lucide-react";
 import { InvoiceForm, type ProductOption } from "@/features/invoices/invoice-form";
 import { PageHeader } from "@/features/shared/page-header";
 import { getI18n } from "@/i18n/server";
+import { fetchAll } from "@/lib/fetch-all";
 import { poishaToInput, toPoisha } from "@/lib/money";
 import { canAccount } from "@/lib/permissions";
 import { businessToday, removedVariantIds } from "@/lib/queries";
@@ -22,15 +23,15 @@ export default async function NewInvoicePage({ searchParams }: { searchParams: P
   const supabase = await getSupabaseServerClient();
   const biz = workspace.businessId;
   const [customers, variants, removedIds] = await Promise.all([
-    supabase.from("contacts").select("id, name, name_bn").eq("business_id", biz).eq("contact_type", "customer").eq("is_active", true).order("name"),
+    fetchAll((from, to) => supabase.from("contacts").select("id, name, name_bn").eq("business_id", biz).eq("contact_type", "customer").eq("is_active", true).order("name").order("id").range(from, to)),
     workspace.businessType === "retail"
-      ? supabase.from("v_product_stock").select("variant_id, product_name, product_name_bn, variant_name, sale_price").eq("business_id", biz).order("product_name").limit(3000)
-      : Promise.resolve({ data: [] as { variant_id: string; product_name: string; product_name_bn: string | null; variant_name: string; sale_price: number }[] }),
+      ? fetchAll((from, to) => supabase.from("v_product_stock").select("variant_id, product_name, product_name_bn, variant_name, sale_price").eq("business_id", biz).order("product_name").order("variant_id").order("branch_id").range(from, to))
+      : [],
     workspace.businessType === "retail" ? removedVariantIds(supabase, biz) : new Set<string>(),
   ]);
   const seen = new Set<string>();
   const products: ProductOption[] = [];
-  for (const v of variants.data ?? []) {
+  for (const v of variants) {
     if (seen.has(v.variant_id) || removedIds.has(v.variant_id)) continue;
     seen.add(v.variant_id);
     const name = lang === "bn" && v.product_name_bn ? v.product_name_bn : v.product_name;
@@ -45,7 +46,7 @@ export default async function NewInvoicePage({ searchParams }: { searchParams: P
       </Link>
       <PageHeader title={t.invoices.new} />
       <InvoiceForm
-        customers={(customers.data ?? []).map((c) => ({ id: c.id, name: lang === "bn" && c.name_bn ? c.name_bn : c.name }))}
+        customers={customers.map((c) => ({ id: c.id, name: lang === "bn" && c.name_bn ? c.name_bn : c.name }))}
         products={products}
         today={businessToday()}
         defaultCustomer={params.customer}

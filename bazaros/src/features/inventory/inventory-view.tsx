@@ -8,6 +8,7 @@ import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/compone
 import { Input } from "@/components/ui/input";
 import { Select } from "@/components/ui/select";
 import { unitLabel } from "@/features/pos/units";
+import { searchText } from "@/features/pos/cart";
 import { ExportMenu } from "@/features/shared/export-menu";
 import { Field, FormDialog } from "@/features/shared/form-dialog";
 import { ProductPhoto } from "@/features/shared/product-photo";
@@ -69,11 +70,11 @@ export function InventoryView({
   // Restoring the last removed item brings the normal list back.
   const removedView = showRemoved && removedCount > 0;
   const shown = useMemo(() => {
-    const words = query.trim().toLowerCase().split(/\s+/).filter(Boolean);
+    const words = searchText(query).trim().split(/\s+/).filter(Boolean);
     return rows.filter((r) => {
       if (r.removed !== removedView) return false;
       if (lowOnly && !r.isLow) return false;
-      const hay = `${r.productName} ${r.productNameBn ?? ""} ${r.variantName} ${r.sku} ${r.barcode ?? ""}`.toLowerCase();
+      const hay = searchText(r.productName, r.productNameBn, r.variantName, r.sku, r.barcode);
       return words.every((w) => hay.includes(w));
     });
   }, [rows, query, lowOnly, removedView]);
