@@ -5,7 +5,7 @@ import { localDigits } from "@/i18n/format";
 import { getI18n } from "@/i18n/server";
 import { formatBDT, lineTotal, sumPoisha, toMilli, toPoisha } from "@/lib/money";
 import { canManage } from "@/lib/permissions";
-import { removedVariantIds } from "@/lib/queries";
+import { productPhotos, removedVariantIds } from "@/lib/queries";
 import { requireSection } from "@/features/workspace/guard";
 import { getSupabaseServerClient } from "@/lib/supabase/server";
 
@@ -20,7 +20,7 @@ export default async function InventoryPage() {
   const biz = workspace.businessId;
 
   const { data: branch } = await supabase.from("branches").select("id").eq("business_id", biz).eq("is_default", true).single();
-  const [stock, categories, suppliers, removedIds] = await Promise.all([
+  const [stock, categories, suppliers, removedIds, photos] = await Promise.all([
     supabase
       .from("v_product_stock")
       .select("variant_id, branch_id, product_name, product_name_bn, variant_name, sku, barcode, unit, track_stock, cost_price, sale_price, low_stock_threshold, on_hand, is_low_stock")
@@ -31,6 +31,7 @@ export default async function InventoryPage() {
     supabase.from("categories").select("id, name, name_bn").eq("business_id", biz).order("sort_order").order("name"),
     supabase.from("contacts").select("id, name").eq("business_id", biz).eq("contact_type", "supplier").eq("is_active", true).order("name"),
     removedVariantIds(supabase, biz),
+    productPhotos(supabase, biz),
   ]);
   if (stock.error) throw new Error(stock.error.message);
 
@@ -48,6 +49,7 @@ export default async function InventoryPage() {
     lowThreshold: r.low_stock_threshold,
     onHand: r.on_hand ?? 0,
     isLow: Boolean(r.is_low_stock),
+    photo: photos.get(r.variant_id) ?? null,
     removed: removedIds.has(r.variant_id),
   }));
   const active = rows.filter((r) => !r.removed);

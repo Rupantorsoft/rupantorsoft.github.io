@@ -19,6 +19,7 @@ import {
 } from "@/lib/money";
 import { withBasePath } from "@/lib/config";
 import { cn } from "@/lib/utils";
+import { ProductPhoto } from "@/features/shared/product-photo";
 import {
   addItem, buildSaleArgs, defaultStep, findByCode, lineAmount, newCart, removeLine, searchItems, setBillDiscount,
   setQty, setUnitPrice, subtotal, total,
@@ -285,6 +286,7 @@ export function PosScreen({ ctx }: { ctx: PosContext }) {
                         stock !== null && stock <= 0 && "opacity-60",
                       )}
                     >
+                      <ProductPhoto path={item.photo} className="aspect-[4/3] w-full rounded-xl bg-white/5 object-cover" />
                       <span className="font-semibold leading-snug text-white">
                         {itemName(item)}
                         {item.variantName !== "Default" ? <span className="text-slate-400"> · {lang === "bn" && item.variantNameBn ? item.variantNameBn : item.variantName}</span> : null}

@@ -42,3 +42,24 @@ export async function removedVariantIds(
     if (data.length < PAGE) return ids;
   }
 }
+
+/** Photo path by variant id, for the products that have one (`v_product_stock` doesn't return it). */
+export async function productPhotos(
+  supabase: Awaited<ReturnType<typeof getSupabaseServerClient>>,
+  businessId: string,
+): Promise<Map<string, string>> {
+  const PAGE = 1000; // PostgREST max_rows
+  const photos = new Map<string, string>();
+  for (let from = 0; ; from += PAGE) {
+    const { data, error } = await supabase
+      .from("product_variants")
+      .select("id, product:products!inner(image_url)")
+      .eq("business_id", businessId)
+      .not("product.image_url", "is", null)
+      .order("id")
+      .range(from, from + PAGE - 1);
+    if (error) throw new Error(error.message);
+    for (const v of data) if (v.product.image_url) photos.set(v.id, v.product.image_url);
+    if (data.length < PAGE) return photos;
+  }
+}

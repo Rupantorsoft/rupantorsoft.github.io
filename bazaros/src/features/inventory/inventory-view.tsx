@@ -1,7 +1,7 @@
 "use client";
 
 import { useActionState, useEffect, useMemo, useState } from "react";
-import { History, PackagePlus, Pencil, Plus, RotateCcw, Search, Trash2, TriangleAlert } from "lucide-react";
+import { History, Package, PackagePlus, Pencil, Plus, RotateCcw, Search, Trash2, TriangleAlert } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
@@ -10,6 +10,7 @@ import { Select } from "@/components/ui/select";
 import { unitLabel } from "@/features/pos/units";
 import { ExportMenu } from "@/features/shared/export-menu";
 import { Field, FormDialog } from "@/features/shared/form-dialog";
+import { ProductPhoto } from "@/features/shared/product-photo";
 import { EmptyRow, Table, Td, Th } from "@/features/shared/page-header";
 import { useI18n } from "@/i18n/client";
 import { formatDateTime } from "@/i18n/date";
@@ -18,6 +19,7 @@ import { initialActionState } from "@/lib/action-state";
 import { formatBDT, formatQty, lineTotal, poishaToInput, toDecimalString, toMilli, toPoisha } from "@/lib/money";
 import { getSupabaseBrowserClient } from "@/lib/supabase/client";
 import { cn } from "@/lib/utils";
+import { PhotoField } from "./photo-field";
 import { createProductAction, removeVariantAction, restoreVariantAction, stockEntryAction, updateVariantAction } from "./actions";
 
 export interface StockRow {
@@ -34,6 +36,8 @@ export interface StockRow {
   lowThreshold: number;
   onHand: number;
   isLow: boolean;
+  /** The product's photo (path in the photo bucket), shared by its variants. */
+  photo: string | null;
   /** Taken off the stock list and the POS; its bills and history stay. */
   removed: boolean;
 }
@@ -117,8 +121,15 @@ export function InventoryView({
             shown.map((r) => (
               <tr key={r.variantId} className="hover:bg-white/[0.02]">
                 <Td>
-                  <span className="font-semibold text-white">{name(r)}</span>
-                  {r.barcode ? <span className="block text-xs text-slate-500">{r.barcode}</span> : null}
+                  <div className="flex items-center gap-3">
+                    <span className="grid size-11 shrink-0 place-items-center overflow-hidden rounded-xl border border-white/10 bg-white/[0.03]">
+                      <ProductPhoto path={r.photo} className="size-full object-cover" fallback={<Package aria-hidden className="size-5 text-slate-600" />} />
+                    </span>
+                    <span>
+                      <span className="font-semibold text-white">{name(r)}</span>
+                      {r.barcode ? <span className="block text-xs text-slate-500">{r.barcode}</span> : null}
+                    </span>
+                  </div>
                 </Td>
                 <Td className="text-slate-400">{r.sku}</Td>
                 <Td align="right">
@@ -206,6 +217,7 @@ function AddProductDialog({ categories }: { categories: { id: string; name: stri
         name="variants"
         value={JSON.stringify(variants.map((v, i) => ({ name: v.name, name_bn: v.name_bn, barcode: v.barcode, cost_price: v.cost_price, sale_price: v.sale_price, opening_stock: v.opening_stock, low_stock_threshold: v.low_stock_threshold, sku: v.sku || suggestSku(productName, i + 1, clientRef) })))}
       />
+      <PhotoField id="p-photo" />
       <div className="grid gap-4 sm:grid-cols-2">
         <Field label={t.inventory.productName} htmlFor="p-name">
           <Input id="p-name" name="name" required maxLength={160} value={productName} onChange={(e) => setProductName(e.target.value)} />
@@ -337,6 +349,7 @@ function EditVariantDialog({ row, label }: { row: StockRow; label: string }) {
   const { t } = useI18n();
   return (
     <FormDialog
+      testId="edit-item-dialog"
       title={t.inventory.editPrices}
       description={label}
       submitLabel={t.ui.save}
@@ -348,6 +361,7 @@ function EditVariantDialog({ row, label }: { row: StockRow; label: string }) {
       )}
     >
       <input type="hidden" name="variant_id" value={row.variantId} />
+      <PhotoField id="ev-photo" current={row.photo} hint={row.variantName !== "Default" ? t.inventory.photoShared : undefined} />
       <div className="grid gap-4 sm:grid-cols-2">
         <Field label={`${t.inventory.salePrice} ৳`} htmlFor="ev-sale">
           <Input id="ev-sale" name="sale_price" required inputMode="decimal" defaultValue={poishaToInput(toPoisha(row.salePrice))} />

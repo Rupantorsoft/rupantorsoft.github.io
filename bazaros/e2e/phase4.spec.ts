@@ -76,6 +76,79 @@ test.describe("phase 4", () => {
     await expect(page.getByRole("button", { name: `Remove: ${product} · Small` })).toBeVisible();
   });
 
+  test("inventory: product photo on a new product, at the counter, changed and removed", async ({ page, request }) => {
+    await signIn(page);
+    await page.goto(`${APP}/app/inventory`);
+    // A phone-sized picture, made in the browser
+    const picture = async (color: string) => ({
+      name: "photo.png",
+      mimeType: "image/png",
+      buffer: Buffer.from(
+        await page.evaluate((fill) => {
+          const c = document.createElement("canvas");
+          c.width = 2400;
+          c.height = 1800;
+          const ctx = c.getContext("2d")!;
+          ctx.fillStyle = fill;
+          ctx.fillRect(0, 0, c.width, c.height);
+          return c.toDataURL("image/png").split(",")[1]!;
+        }, color),
+        "base64",
+      ),
+    });
+    const sku = `PH-${Date.now().toString(36).toUpperCase()}`;
+    const product = `E2E Photo Saree ${sku.slice(3)}`;
+    const row = page.getByRole("row", { name: new RegExp(sku) });
+    const photo = row.getByTestId("product-photo");
+    const loaded = () => photo.evaluate((img: HTMLImageElement) => [img.naturalWidth, img.naturalHeight]);
+
+    await page.getByRole("button", { name: "New product" }).click();
+    const dlg = page.getByTestId("add-product-dialog");
+    await dlg.getByLabel("Product name (English)").fill(product);
+    await dlg.getByLabel("SKU").fill(sku);
+    await dlg.getByLabel("Sale price").fill("900");
+    await dlg.getByLabel("Opening stock").fill("3");
+    await dlg.getByLabel("Product photo").setInputFiles({ name: "notes.jpg", mimeType: "image/jpeg", buffer: Buffer.from("not a picture") });
+    await expect(dlg.getByRole("alert")).toContainText("can't be opened");
+    await dlg.getByLabel("Product photo").setInputFiles(await picture("#b91c1c"));
+    await expect(dlg.getByTestId("photo-preview")).toBeVisible();
+    await expect(dlg.getByRole("alert")).toBeHidden();
+    await dlg.getByRole("button", { name: "Save" }).click();
+    await expect(dlg).toBeHidden();
+    await expect.poll(loaded).toEqual([800, 600]);
+    const first = (await photo.getAttribute("src"))!;
+
+    // At the counter
+    await page.goto(`${APP}/app/pos`);
+    await page.getByTestId("pos-search").fill(sku);
+    await expect(page.getByTestId("product-grid").getByTestId("product-photo")).toHaveAttribute("src", first);
+
+    // Changed: a new address, and the old file is gone
+    await page.goto(`${APP}/app/inventory`);
+    await row.getByRole("button", { name: /^Edit price and photo/ }).click();
+    const edit = page.getByTestId("edit-item-dialog");
+    await edit.getByLabel("Product photo").setInputFiles(await picture("#1d4ed8"));
+    await expect(edit.getByTestId("photo-preview")).toBeVisible();
+    await edit.getByRole("button", { name: "Save" }).click();
+    await expect(edit).toBeHidden();
+    await expect(photo).not.toHaveAttribute("src", first);
+    await expect.poll(loaded).toEqual([800, 600]);
+    expect((await request.get(first, { headers: { "Cache-Control": "no-cache" } })).ok()).toBe(false);
+
+    // Saving other fields keeps the photo; removing takes it off
+    await row.getByRole("button", { name: /^Edit price and photo/ }).click();
+    await edit.getByLabel("Sale price").fill("950");
+    await edit.getByRole("button", { name: "Save" }).click();
+    await expect(edit).toBeHidden();
+    await expect(row).toContainText("950");
+    await expect(photo).toBeVisible();
+    await row.getByRole("button", { name: /^Edit price and photo/ }).click();
+    await edit.getByRole("button", { name: "Remove photo" }).click();
+    await edit.getByRole("button", { name: "Save" }).click();
+    await expect(edit).toBeHidden();
+    await expect(photo).toBeHidden();
+  });
+
   test("expenses: record, see it leave the drawer, void it", async ({ page }) => {
     await signIn(page);
     const before = await balance(page, "cash_drawer");

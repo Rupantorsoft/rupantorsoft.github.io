@@ -21,6 +21,8 @@ export interface CatalogItem {
   /** Stock on hand at the branch when the catalog was last downloaded (null = not tracked). */
   onHand: Milli | null;
   categoryId: string | null;
+  /** The product's photo (path in the photo bucket). Missing in catalogs downloaded before photos existed. */
+  photo?: string | null;
   /** Lower-case text for search: names, sku, barcode. */
   search: string;
 }

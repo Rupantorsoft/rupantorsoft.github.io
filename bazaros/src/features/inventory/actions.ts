@@ -1,10 +1,12 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { fill } from "@/i18n/format";
 import { getI18n } from "@/i18n/server";
 import { formString, type ActionState } from "@/lib/action-state";
 import { parseAmountInput, parseQtyInput, toDecimalString, milliToDecimalString, type Milli } from "@/lib/money";
 import { rpcErrorMessage } from "@/lib/rpc-error";
+import { PRODUCT_PHOTO_BUCKET, PRODUCT_PHOTO_TYPES } from "@/lib/product-photos";
 import { requireSection } from "@/features/workspace/guard";
 import { getSupabaseServerClient } from "@/lib/supabase/server";
 import type { Database, Json } from "@/lib/database.types";
@@ -23,6 +25,26 @@ interface VariantInput {
   sale_price: string;
   opening_stock: string;
   low_stock_threshold: string;
+}
+
+type Supabase = Awaited<ReturnType<typeof getSupabaseServerClient>>;
+
+/** Stores the form's photo, if it has one, under a new name (never over an old one). Storage policies check the role. */
+async function uploadPhoto(supabase: Supabase, businessId: string, form: FormData): Promise<{ path: string | null; error?: string }> {
+  const photo = form.get("photo");
+  if (!(photo instanceof File) || photo.size === 0) return { path: null };
+  const ext = PRODUCT_PHOTO_TYPES[photo.type];
+  if (!ext) return { path: null, error: `type ${photo.type}` };
+  const path = `${businessId}/${crypto.randomUUID()}.${ext}`;
+  const { error } = await supabase.storage
+    .from(PRODUCT_PHOTO_BUCKET)
+    .upload(path, photo, { contentType: photo.type, cacheControl: "31536000" });
+  return error ? { path: null, error: error.message } : { path };
+}
+
+/** Best effort: a file left behind is only wasted space. */
+async function deletePhoto(supabase: Supabase, path: string | null) {
+  if (path) await supabase.storage.from(PRODUCT_PHOTO_BUCKET).remove([path]);
 }
 
 export async function createProductAction(_prev: ActionState, form: FormData): Promise<ActionState> {
@@ -72,6 +94,9 @@ export async function createProductAction(_prev: ActionState, form: FormData): P
     }
   }
 
+  const photo = await uploadPhoto(supabase, workspace.businessId, form);
+  if (photo.error) return { error: fill(t.inventory.photoFailed, { detail: photo.error }) };
+
   const { data, error } = await supabase.rpc("create_product", {
     p_business_id: workspace.businessId,
     p_name: formString(form, "name"),
@@ -82,9 +107,21 @@ export async function createProductAction(_prev: ActionState, form: FormData): P
     p_variants: payload as unknown as Json,
     p_client_ref: formString(form, "client_ref") || undefined,
   });
-  if (error) return { error: rpcErrorMessage(t, error) };
+  if (error) {
+    await deletePhoto(supabase, photo.path);
+    return { error: rpcErrorMessage(t, error) };
+  }
+  const productId = (data as { product_id?: string } | null)?.product_id;
+  if (photo.path && productId) {
+    const saved = await supabase.from("products").update({ image_url: photo.path }).eq("id", productId).eq("business_id", workspace.businessId);
+    if (saved.error) {
+      // The product exists. Saving again is safe: client_ref returns the same product, and the photo is tried again.
+      await deletePhoto(supabase, photo.path);
+      return { error: fill(t.inventory.photoFailed, { detail: saved.error.message }) };
+    }
+  }
   revalidatePath("/app/inventory");
-  return { ok: true, at: Date.now(), id: (data as { product_id?: string } | null)?.product_id };
+  return { ok: true, at: Date.now(), id: productId };
 }
 
 export async function stockEntryAction(_prev: ActionState, form: FormData): Promise<ActionState> {
@@ -117,7 +154,7 @@ export async function stockEntryAction(_prev: ActionState, form: FormData): Prom
   return { ok: true, at: Date.now() };
 }
 
-/** Price / barcode / alert level edits: plain updates (owners and managers, enforced by RLS). */
+/** Price / barcode / alert level / photo edits: plain updates (owners and managers, enforced by RLS). */
 export async function updateVariantAction(_prev: ActionState, form: FormData): Promise<ActionState> {
   const [{ t }, { workspace }] = await Promise.all([getI18n(), requireSection("inventory")]);
   const sale = parseAmountInput(formString(form, "sale_price"));
@@ -126,6 +163,9 @@ export async function updateVariantAction(_prev: ActionState, form: FormData): P
   if (sale === null || cost === null || low === null) return { error: rpcErrorMessage(t, { message: "invalid_input: price" }) };
 
   const supabase = await getSupabaseServerClient();
+  const photo = await uploadPhoto(supabase, workspace.businessId, form);
+  if (photo.error) return { error: fill(t.inventory.photoFailed, { detail: photo.error }) };
+
   const { data, error } = await supabase
     .from("product_variants")
     .update({
@@ -136,9 +176,25 @@ export async function updateVariantAction(_prev: ActionState, form: FormData): P
     })
     .eq("id", formString(form, "variant_id"))
     .eq("business_id", workspace.businessId)
-    .select("id");
-  if (error) return { error: rpcErrorMessage(t, error.code === "23505" ? { message: "invalid_input: barcode already used" } : error) };
-  if (!data?.length) return { error: t.errors.not_authorized }; // RLS: not owner/manager
+    .select("product_id");
+  const productId = data?.[0]?.product_id;
+  if (error || !productId) {
+    await deletePhoto(supabase, photo.path);
+    if (!error) return { error: t.errors.not_authorized }; // RLS: not owner/manager
+    return { error: rpcErrorMessage(t, error.code === "23505" ? { message: "invalid_input: barcode already used" } : error) };
+  }
+
+  // The photo belongs to the product, so it changes for all its variants.
+  if (photo.path || form.get("photo_remove") === "1") {
+    const product = () => supabase.from("products");
+    const before = await product().select("image_url").eq("id", productId).eq("business_id", workspace.businessId).single();
+    const saved = before.error ? before : await product().update({ image_url: photo.path }).eq("id", productId).eq("business_id", workspace.businessId);
+    if (saved.error) {
+      await deletePhoto(supabase, photo.path);
+      return { error: fill(t.inventory.photoFailed, { detail: saved.error.message }) };
+    }
+    await deletePhoto(supabase, before.data?.image_url ?? null);
+  }
   revalidatePath("/app/inventory");
   return { ok: true, at: Date.now() };
 }
