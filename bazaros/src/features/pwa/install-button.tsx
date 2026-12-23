@@ -10,7 +10,7 @@ interface BeforeInstallPromptEvent extends Event {
   userChoice: Promise<{ outcome: "accepted" | "dismissed" }>;
 }
 
-/** "Install app" button: shown only when the browser offers installation (Chrome/Edge/Android). */
+/** "Install app" button: shown only when the browser offers installation (Chrome/Edge/Android). Icon only where the app bar is tight. */
 export function InstallButton({ className }: { className?: string }) {
   const { t } = useI18n();
   const [prompt, setPrompt] = useState<BeforeInstallPromptEvent | null>(null);
@@ -41,10 +41,12 @@ export function InstallButton({ className }: { className?: string }) {
         await prompt.userChoice.catch(() => undefined);
         setPrompt(null);
       }}
+      aria-label={t.pwa.install}
+      title={t.pwa.install}
       data-testid="install-app"
     >
       <Download aria-hidden />
-      <span className="hidden sm:inline">{t.pwa.install}</span>
+      <span className="hidden lg:inline xl:hidden">{t.pwa.install}</span>
     </Button>
   );
 }
