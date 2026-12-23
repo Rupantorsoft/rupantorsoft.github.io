@@ -5,6 +5,7 @@ import { buttonVariants } from "@/components/ui/button";
 import { InstallButton } from "@/features/pwa/install-button";
 import { ServiceWorkerRegistrar } from "@/features/pwa/service-worker";
 import { AccountMenu } from "@/features/workspace/account-menu";
+import { OtherTabGuard } from "@/features/workspace/other-tab-guard";
 import { AppNav } from "@/features/workspace/app-nav";
 import { PlanNoticeBar } from "@/features/workspace/plan-notice";
 import { canOpenSection, navSectionsFor, primaryAction } from "@/features/workspace/sections";
@@ -30,6 +31,7 @@ export default async function WorkspaceLayout({ children }: { children: React.Re
   return (
     <div className="relative flex min-h-dvh flex-col">
       <ServiceWorkerRegistrar />
+      <OtherTabGuard key={workspace.businessId} businessId={workspace.businessId} name={label(workspace)} />
       <div aria-hidden className="pointer-events-none fixed inset-0 -z-10 overflow-hidden">
         <div className="bg-glow absolute -top-40 left-1/3 h-96 w-[36rem] opacity-40" />
         <div className="bg-grid absolute inset-0 opacity-40" />
@@ -75,6 +77,7 @@ export default async function WorkspaceLayout({ children }: { children: React.Re
               </Link>
             ) : null}
             <AccountMenu
+              key={workspace.businessId} // switching business closes the menu
               email={user.email ?? ""}
               workspace={{ businessId: workspace.businessId, name: label(workspace) }}
               modeLabel={t.app.mode[mode]}
@@ -85,6 +88,7 @@ export default async function WorkspaceLayout({ children }: { children: React.Re
                 billing: role === "owner",
                 audit: !locked && canOpenSection("audit", mode, role),
                 admin: platformAdmin,
+                addBusiness: !locked && role === "owner",
               }}
             />
           </div>

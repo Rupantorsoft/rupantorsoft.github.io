@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { ArrowLeft, CheckCircle2, CircleAlert, CreditCard, Smartphone } from "lucide-react";
+import { SITE_LINKS } from "@/components/site-links";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { EmptyRow, PageHeader, Table, Td, Th } from "@/features/shared/page-header";
@@ -26,7 +27,7 @@ const PAYABLE = ["starter", "growth", "pro"] as const;
 
 /** Plan & billing (owner only). Payment goes through POST /api/billing/checkout → bKash / SSLCommerz. */
 export default async function BillingPage({ searchParams }: { searchParams: Promise<{ billing?: string }> }) {
-  const [{ t, lang }, { workspace }, params] = await Promise.all([getI18n(), requireSection("settings", { allowLocked: true }), searchParams]);
+  const [{ t, lang }, { workspace, planNotice }, params] = await Promise.all([getI18n(), requireSection("settings", { allowLocked: true }), searchParams]);
   if (workspace.role !== "owner") redirect("/app/settings");
   const outcome = (OUTCOMES as readonly string[]).includes(params.billing ?? "") ? (params.billing as Outcome) : null;
   const supabase = await getSupabaseServerClient();
@@ -47,6 +48,8 @@ export default async function BillingPage({ searchParams }: { searchParams: Prom
   const s = sub.data;
   const until = s?.status === "trialing" ? s.trial_ends_at : s?.current_period_end;
   const expired = (s?.status === "active" || s?.status === "trialing") && until && new Date(until) < new Date();
+  const noPlan = planNotice?.reason === "no_plan";
+  const [helpBefore, helpAfter] = t.planLock.help.split("{link}");
   const money = (v: number | string) => formatBDT(toPoisha(String(v)), { lang });
 
   return (
@@ -77,13 +80,20 @@ export default async function BillingPage({ searchParams }: { searchParams: Prom
       <section className="glass-card p-6" aria-labelledby="current-plan">
         <p className="text-sm text-slate-400" id="current-plan">{t.billing.current}</p>
         <div className="mt-1 flex flex-wrap items-center gap-3">
-          <p className="font-display text-2xl font-bold text-white" data-testid="current-plan">{s ? t.plans[s.plan].name : t.plans.free.name}</p>
-          {s ? (
+          <p className="font-display text-2xl font-bold text-white" data-testid="current-plan">{noPlan ? t.billing.noPlan : s ? t.plans[s.plan].name : t.plans.free.name}</p>
+          {s && !noPlan ? (
             <Badge variant={expired ? "danger" : s.status === "active" ? "success" : s.status === "trialing" ? "default" : "warning"} data-testid="plan-status">
               {expired ? t.billing.status.expired : t.billing.status[s.status]}
             </Badge>
           ) : null}
         </div>
+        {noPlan ? (
+          <p className="mt-2 text-sm text-slate-400" data-testid="billing-no-plan">
+            {t.planLock.reason.no_plan} {t.planLock.noPlanNext} {helpBefore}
+            <a href={SITE_LINKS.facebook} target="_blank" rel="noreferrer" className="text-brand-300 underline underline-offset-4 hover:text-brand-200">{t.planLock.contact}</a>
+            {helpAfter}
+          </p>
+        ) : null}
         {until ? (
           <p className="mt-2 text-sm text-slate-400">
             {fill(s?.status === "trialing" ? t.billing.trialUntil : t.billing.paidUntil, { date: formatDateTime(until, lang) })}

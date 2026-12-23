@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
-import { CreditCard, LayoutGrid, LogOut, Settings, ShieldCheck, Store, UserCog } from "lucide-react";
+import { CreditCard, LayoutGrid, LogOut, Plus, Settings, ShieldCheck, Store, UserCog } from "lucide-react";
 import { signOutAction } from "@/features/auth/actions";
 import { useI18n } from "@/i18n/client";
 import { switchWorkspaceAction } from "./actions";
@@ -29,7 +29,7 @@ export function AccountMenu({
   modeLabel: string;
   roleLabel: string;
   others: MenuWorkspace[];
-  links: { settings: boolean; billing: boolean; audit: boolean; admin: boolean };
+  links: { settings: boolean; billing: boolean; audit: boolean; admin: boolean; addBusiness: boolean };
 }) {
   const { t } = useI18n();
   const [open, setOpen] = useState(false);
@@ -88,7 +88,7 @@ export function AccountMenu({
         role="menu"
         aria-label={t.app.accountMenu}
         hidden={!open}
-        className="absolute right-0 top-full z-50 mt-2 w-72 overflow-hidden rounded-2xl border border-white/10 bg-ink-800/95 p-1.5 shadow-[0_24px_48px_-12px_rgba(0,0,0,0.8)] backdrop-blur-xl"
+        className="absolute right-0 top-full z-50 mt-2 max-h-[calc(100dvh-5rem)] w-72 overflow-y-auto rounded-2xl border border-white/10 bg-ink-800/95 p-1.5 shadow-[0_24px_48px_-12px_rgba(0,0,0,0.8)] backdrop-blur-xl"
       >
         <div className="flex items-center gap-3 px-3 py-3">
           <span aria-hidden className="flex size-10 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-brand-400 to-violet-500 font-display text-sm font-bold text-white">
@@ -116,6 +116,15 @@ export function AccountMenu({
                 </button>
               </form>
             ))}
+          </>
+        ) : null}
+        {links.addBusiness ? (
+          <>
+            {others.length === 0 ? <div className="my-1 h-px bg-white/[0.06]" /> : null}
+            <Link href="/onboarding" role="menuitem" className={ITEM} onClick={close}>
+              <Plus aria-hidden className="size-4 text-slate-500" />
+              {t.app.addBusiness}
+            </Link>
           </>
         ) : null}
         <div className="my-1 h-px bg-white/[0.06]" />

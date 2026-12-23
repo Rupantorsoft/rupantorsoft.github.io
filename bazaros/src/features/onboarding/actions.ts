@@ -30,7 +30,7 @@ export async function createWorkspaceAction(_prev: OnboardingState, form: FormDa
   if (values.phone && !/^\+?[0-9]{6,15}$/.test(values.phone)) return { error: "phone", values };
 
   // One transaction in Postgres: business, owner membership, main branch, default accounts,
-  // expense categories and the trial subscription.
+  // expense categories and the subscription: a trial for the first business, no plan yet for the others.
   const supabase = await getSupabaseServerClient();
   const { data, error } = await supabase.rpc("create_business_workspace", {
     p_name: values.name,
@@ -39,7 +39,8 @@ export async function createWorkspaceAction(_prev: OnboardingState, form: FormDa
     p_phone: values.phone || undefined,
     p_default_locale: locale,
   });
-  const businessId = (data as { business_id?: string } | null)?.business_id;
+  const created = data as { business_id?: string; trial?: boolean } | null;
+  const businessId = created?.business_id;
   if (error || !businessId) {
     console.error("create_business_workspace failed", error?.code, error?.message);
     return { error: "failed", values };
@@ -52,5 +53,5 @@ export async function createWorkspaceAction(_prev: OnboardingState, form: FormDa
     httpOnly: true,
     secure: process.env.NODE_ENV === "production",
   });
-  redirect("/app");
+  redirect(created?.trial === false ? "/app/settings/billing" : "/app");
 }

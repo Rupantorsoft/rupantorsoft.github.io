@@ -274,6 +274,17 @@ BazarOS migrations into the root `supabase/` folder, or the other way round.
   with that CONFIRMED email. Email confirmation must stay on in Supabase Auth, or anyone could claim an invite.
 - The `?` help lists screens from `sections.ts`; what a role can't do is in `t.team.notes`. Update it when a role changes.
 
+## 4g. Business name and several businesses per login
+
+- Owners rename a business in Settings (`renameBusinessAction`, a plain RLS-guarded update of `name`/`name_bn`). Receipts and
+  invoices read the name live, so old documents print with the new one. The trigger in migration 012 audits it (`business.renamed`).
+- One login can own several businesses. `/onboarding` doubles as "Add another business" for someone who already has one; the
+  link is in the account menu and Settings, for owners of an unlocked shop. Each business is a separate tenant with its own plan.
+- **One free trial per owner** (`create_business_workspace`, migration 012). Every later business starts with no plan (status
+  `expired`, no dates; lock reason `no_plan`) and is locked until a plan is paid or set by an admin, even while the plan lock (§4e) is off.
+- The active business is one cookie (`bazaros-biz`) shared by all tabs, and Server Actions write to it. `OtherTabGuard` covers a
+  tab that still shows another business, so nothing is saved to the wrong shop. Keep it in the workspace layout.
+
 ## 5. Engineering standards
 
 - TypeScript `strict` + `noUncheckedIndexedAccess`. No `any` in app code.
@@ -306,7 +317,7 @@ BazarOS migrations into the root `supabase/` folder, or the other way round.
 ```bash
 npm install
 npm run db:start      # local Supabase (API :55321, DB :55322, Studio :55323); applies migrations + seed
-npm run db:reset      # re-apply migrations 001–011 and seed 004
+npm run db:reset      # re-apply migrations 001–012 and seed 004
 npm run db:verify     # every supabase/tests/verify_*.sql (RLS, ledger, POS, Phase 4–5 RPCs) - rolls back
 npm run db:lint       # Supabase database linter
 npm run db:types      # regenerate src/lib/database.types.ts

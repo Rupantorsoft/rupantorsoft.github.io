@@ -6,6 +6,8 @@ import { LanguageToggle } from "@/components/language-toggle";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { TeamSection, TeamSkeleton } from "@/features/team/team-section";
+import { BusinessList } from "@/features/workspace/business-list";
+import { BusinessNameForm } from "@/features/workspace/business-name-form";
 import { ModeSwitch } from "@/features/workspace/mode-switch";
 import { fill } from "@/i18n/format";
 import { getI18n } from "@/i18n/server";
@@ -18,20 +20,36 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function SettingsPage() {
-  const [{ t }, { user, workspace }] = await Promise.all([getI18n(), requireSection("settings")]);
+  const [{ t }, { user, workspace, workspaces }] = await Promise.all([getI18n(), requireSection("settings")]);
   return (
     <div className="mx-auto flex max-w-3xl flex-col gap-6">
       <h1 className="text-2xl font-bold tracking-tight text-white">{t.app.sections.settings}</h1>
 
       <Card>
         <CardHeader>
-          <CardTitle>{t.app.settings.businessTitle}</CardTitle>
+          <CardTitle>{t.app.settings.nameTitle}</CardTitle>
           <CardDescription>
-            {workspace.name}
-            {workspace.nameBn ? <span lang="bn"> · {workspace.nameBn}</span> : null}
+            {workspace.role === "owner" ? (
+              t.app.settings.nameBody
+            ) : (
+              <>
+                {workspace.name}
+                {workspace.nameBn ? <span lang="bn"> · {workspace.nameBn}</span> : null}
+              </>
+            )}
           </CardDescription>
         </CardHeader>
+        {workspace.role === "owner" ? (
+          <CardContent>
+            {/* key: switching business starts a fresh form */}
+            <BusinessNameForm key={workspace.businessId} businessId={workspace.businessId} name={workspace.name} nameBn={workspace.nameBn} />
+          </CardContent>
+        ) : null}
       </Card>
+
+      {workspace.role === "owner" || workspaces.length > 1 ? (
+        <BusinessList workspaces={workspaces} activeId={workspace.businessId} canAdd={workspace.role === "owner"} />
+      ) : null}
 
       <Card>
         <CardHeader>
