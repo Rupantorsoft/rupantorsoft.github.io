@@ -41,7 +41,7 @@ Next.js app with its own Vercel project.
 
 | Address | What it does | Who |
 |---|---|---|
-| `/admin` | Overview, or just the menu for staff who are not super admins | All staff |
+| `/admin` | Overview, or just the menu for product admins. People with only the CMS go there | All staff |
 | `/admin/organizations`, `/admin/organizations/{id}` | Every customer: people, shops, plans and apps | Super admins |
 | `/admin/users` | Every account, and who may open a product's own admin | Super admins |
 | `/admin/entitlements` | Turns an app on or off for an organization | Super admins |

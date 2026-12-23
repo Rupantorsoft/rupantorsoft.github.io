@@ -63,7 +63,7 @@ test("staff see only the panels they were given", async ({ page }) => {
   await expect(page).toHaveURL("/saas/reachflow/admin/");
 });
 
-test("someone outside the team gets no further, and a CMS client goes to the CMS", async ({ page, context }) => {
+test("someone outside the team gets no further, and people with only the CMS go there", async ({ page, context }) => {
   // For the first person the database function is missing too, as before its migration.
   for (const email of ["noadmin@example.com", "cashier@example.com"]) {
     await login(page, email, undefined, "/admin/audit");
@@ -72,9 +72,12 @@ test("someone outside the team gets no further, and a CMS client goes to the CMS
     await context.clearCookies();
   }
   await serveCms(page);
-  await login(page, "client@example.com", undefined, "/admin");
-  await expect(page).toHaveURL(/\/admin\/cms\/?$/);
-  await expect(page.getByRole("heading", { name: "CMS" })).toBeVisible();
+  for (const email of ["client@example.com", "editor@example.com"]) {
+    await login(page, email, undefined, "/admin");
+    await expect(page).toHaveURL(/\/admin\/cms\/?$/);
+    await expect(page.getByRole("heading", { name: "CMS" })).toBeVisible();
+    await context.clearCookies();
+  }
 });
 
 test("logging in returns to a page that this app doesn't serve", async ({ page }) => {

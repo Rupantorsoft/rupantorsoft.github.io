@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { CMS_URL } from "@/lib/admin/access";
+import { CMS_URL, isSuperAdmin, productPanels } from "@/lib/admin/access";
 import { getAccess, isCmsMember } from "@/lib/admin/data";
 import { getSession } from "@/lib/auth/session";
 import { AdminNav } from "./nav";
@@ -12,7 +12,8 @@ export const metadata: Metadata = { title: { default: "অ্যাডমিন"
 
 export default async function AdminLayout({ children }: { children: React.ReactNode }) {
   const [session, access] = await Promise.all([getSession(), getAccess()]);
-  const allowed = Object.keys(access).length > 0;
+  const allowed = isSuperAdmin(access) || productPanels(access).length > 0;
+  // An editor, author or client has only the CMS, so skip a menu with one entry.
   if (!allowed && (await isCmsMember())) redirect(CMS_URL);
   return (
     <div className="flex min-h-dvh flex-col">

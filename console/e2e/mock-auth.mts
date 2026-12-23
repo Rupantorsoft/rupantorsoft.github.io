@@ -2,8 +2,8 @@
  * Stand-in for the parts of Supabase the console uses, for tests only. Tokens carry the claims that
  * iam.access_token_hook adds, except for nohook@example.com, whose token is what a failing hook gives.
  * boss@example.com owns a shop where cashier@example.com works; for other people console_overview fails.
- * boss is also the super admin, rfadmin@example.com has only ReachFlow's admin panel, client@example.com is a
- * CMS client, and for noadmin@example.com admin_me fails, as before its migration is run.
+ * boss is also the super admin, rfadmin@example.com has only ReachFlow's admin panel, client@example.com and
+ * editor@example.com only use the CMS, and for noadmin@example.com admin_me fails, as before its migration is run.
  */
 import { createHmac, randomUUID } from "node:crypto";
 import { createServer } from "node:http";
@@ -24,7 +24,7 @@ let team = newTeam();
 const ORG = "00000000-0000-4000-8000-0000000000b1";
 const newOrg = () => ({ id: ORG, name: "Test Traders", plan: "growth", owner_email: "boss@example.com", created_at: "2026-01-01T00:00:00Z", members: 2, apps: { bazaros: true, reachflow: true } as Record<string, boolean> });
 let org = newOrg();
-const newStaff = (): Record<string, Record<string, string>> => ({ "boss@example.com": { cms: "super_admin", bazaros: "admin" }, "rfadmin@example.com": { reachflow: "admin" } });
+const newStaff = (): Record<string, Record<string, string>> => ({ "boss@example.com": { cms: "super_admin", bazaros: "admin" }, "rfadmin@example.com": { reachflow: "admin" }, "editor@example.com": { cms: "editor" } });
 let staff = newStaff();
 const CASHIER = "00000000-0000-4000-8000-0000000000c2";
 let log: object[] = [];
@@ -113,7 +113,7 @@ createServer(async (request, response) => {
     case "/rest/v1/rpc/admin_me":
       return email === "noadmin@example.com" ? send(404, { code: "PGRST202", message: "Could not find the function" }) : send(200, staff[email ?? ""] ?? {});
     case "/rest/v1/rpc/cms_me":
-      return send(200, { member: email === "client@example.com" ? { role: "client" } : null });
+      return send(200, { member: ["client@example.com", "editor@example.com"].includes(email ?? "") ? { role: "x" } : null });
     case "/rest/v1/rpc/bazaros_accept_invites":
       return send(200, 0);
     case "/rest/v1/rpc/console_overview":
