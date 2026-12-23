@@ -293,6 +293,160 @@
   }
 }
 
+/* ===== CMS (/admin, /content): dark by default like the site, light when html[data-theme='light'] ===== */
+@layer components {
+  .cms {
+    --cms-bg: #060b18;
+    --cms-panel: #0a1224;
+    --cms-raised: rgba(255, 255, 255, 0.05);
+    --cms-line: rgba(255, 255, 255, 0.1);
+    --cms-text: #cbd5e1;
+    --cms-strong: #ffffff;
+    --cms-muted: #94a3b8;
+    --cms-accent: #67e3f9;
+    --cms-ok: #6ee7b7;
+    --cms-warn: #fcd34d;
+    --cms-bad: #fda4af;
+    --cms-info: #c4b5fd;
+    color-scheme: dark;
+    @apply min-h-screen bg-cms-bg text-cms-text;
+  }
+
+  [data-theme='light'] .cms {
+    --cms-bg: #f4f8fb;
+    --cms-panel: #ffffff;
+    --cms-raised: rgba(10, 18, 36, 0.04);
+    --cms-line: rgba(10, 18, 36, 0.14);
+    --cms-text: #334155;
+    --cms-strong: #0a1224;
+    --cms-muted: #526077;
+    --cms-accent: #0c6480;
+    --cms-ok: #047857;
+    --cms-warn: #92400e;
+    --cms-bad: #be123c;
+    --cms-info: #6d28d9;
+    color-scheme: light;
+  }
+
+  .cms :where(h1, h2, h3) {
+    @apply text-cms-strong;
+  }
+
+  .cms-panel {
+    @apply relative rounded-2xl border border-cms-line bg-cms-panel;
+  }
+
+  /* Half of the logo is white, so it keeps a dark tile in light mode. */
+  [data-theme='light'] .cms-logo {
+    @apply rounded-lg bg-ink-950;
+  }
+
+  .cms-nav {
+    @apply flex shrink-0 items-center gap-2.5 whitespace-nowrap rounded-xl px-3 py-2 text-sm font-medium text-cms-muted transition hover:bg-cms-raised hover:text-cms-strong aria-[current=page]:bg-brand-400/15 aria-[current=page]:text-cms-accent;
+  }
+
+  .cms-icon-btn {
+    @apply inline-flex h-9 min-w-9 shrink-0 items-center justify-center gap-1.5 rounded-full border border-cms-line px-2.5 text-sm font-medium text-cms-muted transition hover:text-cms-strong;
+  }
+
+  .cms-btn {
+    @apply btn rounded-xl border border-cms-line px-4 py-2 text-sm text-cms-strong hover:border-brand-400/60 hover:bg-cms-raised;
+  }
+
+  .cms-btn-primary {
+    @apply btn rounded-xl border border-transparent bg-brand-400 px-4 py-2 text-sm text-ink-950 hover:bg-brand-300;
+  }
+
+  .cms-btn-danger {
+    @apply cms-btn text-cms-bad hover:border-cms-bad;
+  }
+
+  .cms-label {
+    @apply mb-1.5 block text-sm font-medium text-cms-text;
+  }
+
+  .cms-hint {
+    @apply mt-1.5 text-xs leading-5 text-cms-muted;
+  }
+
+  .cms-input {
+    @apply w-full rounded-xl border border-cms-line bg-cms-bg px-3.5 py-2 text-sm text-cms-strong transition placeholder:text-cms-muted focus:border-brand-400 focus:outline-none focus:ring-2 focus:ring-brand-400/30 disabled:cursor-not-allowed disabled:opacity-70;
+  }
+
+  .cms-badge {
+    @apply inline-flex items-center gap-1 whitespace-nowrap rounded-full border border-current px-2 py-0.5 text-xs font-semibold leading-5;
+  }
+
+  .cms-chip {
+    @apply inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-cms-line px-3 py-1.5 text-sm text-cms-muted transition hover:text-cms-strong aria-pressed:border-brand-400 aria-pressed:bg-brand-400/15 aria-pressed:text-cms-strong;
+  }
+
+  .cms-table {
+    @apply w-full text-left text-sm;
+  }
+
+  .cms-table th {
+    @apply whitespace-nowrap px-4 py-3 text-xs font-semibold text-cms-muted;
+  }
+
+  .cms-table td {
+    @apply border-t border-cms-line px-4 py-3 align-middle;
+  }
+
+  .cms-switcher {
+    @apply flex items-center gap-2 rounded-xl border border-dashed border-cms-warn px-2.5 py-1 text-xs font-semibold text-cms-warn;
+  }
+
+  .cms-switcher .cms-input {
+    @apply w-auto py-1;
+  }
+
+  .cms-dialog {
+    @apply m-auto w-[min(32rem,calc(100vw-2rem))] rounded-2xl border border-cms-line bg-cms-panel p-6 text-cms-text shadow-2xl backdrop:bg-black/60;
+  }
+
+  .cms-prose > * + * {
+    @apply mt-4;
+  }
+
+  .cms-prose h2 {
+    @apply mt-8 text-2xl font-bold;
+  }
+
+  .cms-prose h3 {
+    @apply mt-6 text-lg font-semibold;
+  }
+
+  .cms-prose p,
+  .cms-prose li {
+    @apply leading-8;
+  }
+
+  .cms-prose ul {
+    @apply list-disc space-y-1 pl-6 marker:text-cms-accent;
+  }
+
+  .cms-prose ol {
+    @apply list-decimal space-y-1 pl-6 marker:text-cms-accent;
+  }
+
+  .cms-prose a {
+    @apply font-medium text-cms-accent underline underline-offset-4;
+  }
+
+  .cms-prose strong {
+    @apply text-cms-strong;
+  }
+
+  .cms-prose code {
+    @apply rounded bg-cms-raised px-1.5 py-0.5 text-sm;
+  }
+
+  .cms-prose img {
+    @apply rounded-2xl border border-cms-line;
+  }
+}
+
 .rf-bar {
   transform-origin: bottom;
   animation: rf-grow 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) both;

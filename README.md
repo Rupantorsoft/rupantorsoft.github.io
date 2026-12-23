@@ -10,6 +10,8 @@ index.html                          Agency homepage (dark theme)
 404.html                            Not-found page (Vercel serves it for any unknown URL)
 login/index.html                    /login — Rupantorsoft login, signup and password reset
 dashboard/index.html                /dashboard — pick a product and open it signed in
+admin/index.html                    /admin — CMS: content, users and roles, audit log (see "CMS" below)
+content/index.html                  /content — shows what the CMS publishes, with gated content
 saas/index.html                     /saas — software hub
 saas/postpilot/index.html           /saas/postpilot — Post Pilot product page
 saas/postpilot/signup/index.html    /saas/postpilot/signup — live Supabase signup
@@ -35,6 +37,8 @@ tailwind.config.js      Brand colours and fonts
 rupantorsoft_logo.png   Full-size logo (used for social sharing previews)
 saas/reachflow/         /saas/reachflow — ReachFlow landing, login, dashboard, orders, wallet, admin
 assets/js/account/      Login and dashboard code (ES modules, JSDoc-typed, checked by tsc)
+assets/js/cms/          CMS browser code (ES modules, JSDoc-typed, checked by tsc)
+scripts/cms-dev/        Local CMS server with sample data and the Role Switcher
 assets/js/reachflow/    ReachFlow browser code (ES modules, JSDoc-typed, checked by tsc)
 supabase/               ReachFlow backend: migrations, Edge Functions, tests (see below)
 bazaros/                BazarOS: separate Next.js app for /saas/bazaros (shares the production Supabase project).
@@ -112,6 +116,43 @@ Going live, before the pages are deployed:
 
 1. Supabase → Authentication → URL Configuration → Redirect URLs: add `https://rupantorsoft.com/login/**`.
 2. `supabase functions deploy account-open` (no new secrets).
+
+## CMS (`/admin`, `/content`)
+
+Try it with sample data, without touching Supabase:
+
+```bash
+npm install
+npm run cms:dev     # http://localhost:8000/admin/ , restart to reset
+npm run test:cms    # permissions, workflow and security tests for all four roles
+```
+
+The local server runs the real migrations on an in-memory Postgres (PGlite). The Role Switcher in the header
+acts as a Super Admin, Editor, Author, Client, an account without a role, or a signed-out visitor. The sample
+users, sample content and switcher live in `scripts/cms-dev/` and are never sent to Supabase.
+
+- **Permissions** are rows in `cms.role_permissions`. Every `public.cms_*` function checks them, and the
+  Permissions screen shows the same rows. To change what a role can do, change the rows in a new migration.
+  The `cms` schema is not exposed by the Supabase API, so the functions are the only way in.
+- **Workflow:** Draft → In review → Published. Only Editors and Super Admins approve, and only a Super Admin
+  deletes. Editing a published item starts a new draft while visitors keep seeing the approved version.
+- **Versions:** every save and publish is kept. Rolling a live item back to a version that was approved before
+  puts it live at once; any other version comes back as a draft.
+- **Visibility:** Public, Authenticated (any Rupantorsoft account) or Client-only (every active CMS member, so
+  one client can read another client's client-only pages).
+- **Text** in these pages is written as `t('English', 'বাংলা')`, not through `i18n-en.js`.
+
+The static pages (homepage, `/saas`, …) are not managed by the CMS. Published items appear on `/content`, which is
+`noindex` until you decide to link it from the site.
+
+Going live:
+
+1. Run `supabase/migrations/20261223000200_cms_schema.sql`, then `20261223000300_cms_api.sql`
+   (`supabase db push`, or paste them into the SQL editor in that order).
+2. Add yourself, with the email you use at `/login`:
+   `insert into cms.members (email, name, role) values ('you@example.com', 'Your name', 'super_admin');`
+3. Open `/admin/`. Invite others under Users and send them the link; no email goes out automatically, and an
+   invitation only works for an account whose email is confirmed.
 
 ## ReachFlow backend (Supabase)
 

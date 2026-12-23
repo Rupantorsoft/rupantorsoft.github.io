@@ -3,12 +3,13 @@
  * Rupantorsoft login, signup and password reset (/login/).
  *
  * Google sign-in and email links come back here with ?code=…, which the client
- * exchanges for a session; the visitor then continues to /dashboard/.
+ * exchanges for a session; the visitor then continues to /dashboard/, or to the CMS
+ * page that sent them here with ?next=.
  * ?mode=signup opens the signup form. ?mode=reset is where the password reset
  * email leads: once its code is exchanged, the form asks for a new password.
  */
 
-import { $, ROUTES, setBusy, supabase } from './core.js';
+import { $, afterLogin, rememberNext, ROUTES, setBusy, supabase } from './core.js';
 
 const MIN_PASSWORD = 8;
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
@@ -32,6 +33,7 @@ const TEXT = {
 };
 
 const params = new URLSearchParams(location.search);
+rememberNext(params);
 /** @type {Mode} */
 let mode = params.get('mode') === 'signup' ? 'signup' : 'signin';
 
@@ -90,7 +92,7 @@ function translate(error) {
   return 'কিছু একটা সমস্যা হয়েছে। আবার চেষ্টা করুন।';
 }
 
-const openDashboard = () => location.replace(ROUTES.dashboard);
+const openDashboard = () => location.replace(afterLogin());
 
 /** @param {{ email: string; password: string; full_name: string }} values */
 async function signUp({ email, password, full_name }) {

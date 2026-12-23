@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CMS — Rupantorsoft</title>
+  <meta name="description" content="Rupantorsoft CMS">
+  <meta name="theme-color" content="#060b18">
+  <meta name="robots" content="noindex">
+
+  <!-- Icons -->
+  <link rel="icon" type="image/png" sizes="32x32" href="/assets/img/favicon-32.png">
+  <link rel="apple-touch-icon" href="/assets/img/apple-touch-icon.png">
+
+  <!-- Fonts (same as the homepage) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Space+Grotesk:wght@500;700&display=swap">
+
+  <!-- Styles: built from src/styles.css with `npm run build` -->
+  <link rel="stylesheet" href="/assets/css/styles.css">
+  <script>try { if (localStorage.getItem('rs-theme') === 'light') document.documentElement.dataset.theme = 'light'; } catch {}</script>
+  <script src="/assets/js/i18n.js?v=1"></script>
+  <script type="module" src="/assets/js/cms/app.js"></script>
+</head>
+
+<!-- data-i18n-skip: the CMS carries its own Bangla and English text (assets/js/cms/text.js). -->
+<body class="cms" data-i18n-skip>
+  <a href="#main" class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[60] focus:rounded-lg focus:bg-brand-400 focus:px-4 focus:py-2 focus:font-semibold focus:text-ink-950">Skip to content</a>
+
+  <header class="sticky top-0 z-40 border-b border-cms-line bg-cms-panel">
+    <div class="mx-auto flex min-h-16 max-w-[90rem] flex-wrap items-center justify-between gap-x-4 gap-y-2 px-4 py-2 sm:px-6">
+      <a href="/" class="flex shrink-0 items-center gap-2.5" aria-label="Rupantorsoft">
+        <img src="/assets/img/logo-96.webp" alt="" width="36" height="36" class="cms-logo h-9 w-9">
+        <span class="hidden font-display text-lg font-bold tracking-tight text-cms-strong sm:inline">Rupantor<span class="text-cms-accent">soft</span></span>
+      </a>
+      <div class="flex flex-wrap items-center justify-end gap-2">
+        <div data-dev></div>
+        <button type="button" class="cms-icon-btn" data-theme-toggle></button>
+        <button type="button" class="cms-icon-btn" data-lang-toggle data-compact></button>
+        <div class="hidden items-center gap-2 sm:flex" data-user></div>
+        <button type="button" class="cms-icon-btn" data-logout></button>
+      </div>
+    </div>
+  </header>
+
+  <div class="mx-auto max-w-[90rem] gap-8 px-4 py-6 sm:px-6 lg:flex">
+    <aside class="hidden lg:w-52 lg:shrink-0" data-signed-in>
+      <nav class="mb-6 flex gap-1 overflow-x-auto lg:sticky lg:top-24 lg:mb-0 lg:flex-col" aria-label="CMS" data-nav></nav>
+    </aside>
+    <main id="main" class="min-w-0 flex-1" data-main></main>
+  </div>
+</body>
+</html>
