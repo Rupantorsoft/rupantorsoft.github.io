@@ -501,7 +501,6 @@
     'স্বাভাবিক গতিতে': 'at a natural pace',
     'Facebook, Instagram, TikTok, YouTube, X ও Telegram-এ লাইক, ফলোয়ার, ভিউ আর কমেন্ট বাড়ান মাত্র কয়েক ক্লিকে। Natural Flow ধীরে ধীরে ডেলিভারি দেয়, দাম টাকায়, আর ডেলিভারি না হলে টাকা অটোমেটিক ফেরত চলে আসে।':
       'Grow likes, followers, views and comments on Facebook, Instagram, TikTok, YouTube, X and Telegram in a few clicks. Natural Flow delivers gradually, prices are in taka, and anything not delivered is refunded automatically.',
-    'ReachFlow ফ্রি শুরু করুন': 'Start ReachFlow free',
     'ReachFlow খুলুন': 'Open ReachFlow',
     'দাম দেখুন': 'See prices',
     'পাসওয়ার্ড লাগবে না': 'No password needed',
@@ -598,7 +597,6 @@
     'আপনার পরের পোস্টটি পৌঁছে যাক আরও বেশি মানুষের কাছে': 'Get your next post in front of more people',
     'ফ্রি অ্যাকাউন্ট খুলুন, প্রয়োজনমতো টাকা যোগ করুন, আর এক মিনিটের মধ্যেই প্রথম অর্ডার দিন।': 'Create a free account, add as much money as you need, and place your first order within a minute.',
     'পাসওয়ার্ড লাগবে না • ডেলিভারি না হলে টাকা ফেরত': 'No password needed • Refund if not delivered',
-    'অ্যাকাউন্ট খোলা সম্পূর্ণ ফ্রি': 'Signing up is completely free',
     'ডেলিভারি না হলে টাকা ফেরত': 'Refund if not delivered',
     'Facebook, Instagram, TikTok, YouTube, X ও Telegram-এ লাইক, ফলোয়ার, ভিউ আর কমেন্ট বাড়ান সহজেই। টাকায় স্বচ্ছ দাম, Natural Flow ডেলিভারি আর অটোমেটিক রিফান্ড।':
       'Easily grow likes, followers, views and comments on Facebook, Instagram, TikTok, YouTube, X and Telegram. Clear prices in taka, Natural Flow delivery and automatic refunds.',

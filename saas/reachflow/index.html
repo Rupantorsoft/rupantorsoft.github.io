@@ -35,7 +35,7 @@
   <script type="module" src="/assets/js/reachflow/landing.js"></script>
 </head>
 
-<body class="has-mobile-cta">
+<body>
   <a href="#main" class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[60] focus:rounded-lg focus:bg-brand-400 focus:px-4 focus:py-2 focus:font-semibold focus:text-ink-950">মূল অংশে যান</a>
 
   <!-- ===== Header (shared navbar, same as the homepage) ===== -->
@@ -103,7 +103,6 @@
         <li><a href="/#contact" class="nav-link">ফ্রি পরামর্শ নিন</a></li>
         <li><a href="/saas/reachflow/login/" class="btn-ghost px-5 py-2.5" data-signin-link>লগইন</a></li>
         <li><button type="button" class="nav-link inline-flex items-center gap-1.5" data-lang-toggle></button></li>
-        <li><a href="/saas/reachflow/login/?mode=signup" class="btn-primary px-5 py-2.5" data-app-cta>ফ্রি শুরু করুন</a></li>
       </ul>
 
       <div class="flex items-center gap-1 lg:hidden">
@@ -150,9 +149,8 @@
         <li><a href="/#services" class="block rounded-lg px-3 py-2 hover:bg-white/5">সেবাসমূহ</a></li>
         <li><a href="/#process" class="block rounded-lg px-3 py-2 hover:bg-white/5">কাজের ধাপ</a></li>
         <li><a href="/#why-us" class="block rounded-lg px-3 py-2 hover:bg-white/5">কেন আমরা</a></li>
-        <li class="grid grid-cols-2 gap-2 pt-2">
-          <a href="/saas/reachflow/login/" class="btn-ghost px-4 py-3" data-signin-link>লগইন</a>
-          <a href="/saas/reachflow/login/?mode=signup" class="btn-primary px-4 py-3" data-app-cta>ফ্রি শুরু করুন</a>
+        <li class="pt-2">
+          <a href="/saas/reachflow/login/" class="btn-ghost w-full px-4 py-3" data-signin-link>লগইন</a>
         </li>
         <li class="pt-1"><a href="/#contact" class="btn-ghost w-full px-5 py-3">ফ্রি পরামর্শ নিন</a></li>
       </ul>
@@ -181,7 +179,8 @@
           <h1 class="reveal text-4xl font-bold leading-tight md:text-[3.4rem] md:leading-[1.2]">আপনার পোস্টের রিচ বাড়ুক <span class="text-gradient">স্বাভাবিক গতিতে</span></h1>
           <p class="reveal mx-auto mt-5 max-w-xl text-lg leading-8 text-slate-400 lg:mx-0">Facebook, Instagram, TikTok, YouTube, X ও Telegram-এ লাইক, ফলোয়ার, ভিউ আর কমেন্ট বাড়ান মাত্র কয়েক ক্লিকে। Natural Flow ধীরে ধীরে ডেলিভারি দেয়, দাম টাকায়, আর ডেলিভারি না হলে টাকা অটোমেটিক ফেরত চলে আসে।</p>
           <div class="reveal mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row lg:justify-start">
-            <a href="/saas/reachflow/login/?mode=signup" class="btn-cta px-7 py-3.5 text-lg" data-app-cta>ReachFlow ফ্রি শুরু করুন <svg class="icon h-5 w-5" aria-hidden="true"><use href="/assets/img/icons.svg#i-arrow-right"/></svg></a>
+            <!-- Shown by landing.js to signed-in visitors only -->
+            <a href="/saas/reachflow/dashboard/" class="btn-cta hidden px-7 py-3.5 text-lg" data-app-cta>ReachFlow খুলুন <svg class="icon h-5 w-5" aria-hidden="true"><use href="/assets/img/icons.svg#i-arrow-right"/></svg></a>
             <a href="#pricing" class="btn-outline px-7 py-3.5 text-lg">দাম দেখুন</a>
           </div>
           <p class="reveal mt-5 flex flex-wrap items-center justify-center gap-x-4 gap-y-1 text-sm text-slate-400 lg:justify-start">
@@ -444,7 +443,7 @@
           <div class="bg-glow pointer-events-none absolute -right-20 -top-24 h-72 w-72" aria-hidden="true"></div>
           <h2 class="relative mx-auto max-w-2xl text-3xl font-bold leading-snug text-white md:text-4xl">আপনার পরের পোস্টটি পৌঁছে যাক আরও বেশি মানুষের কাছে</h2>
           <p class="relative mx-auto mt-4 max-w-xl text-lg text-slate-300">ফ্রি অ্যাকাউন্ট খুলুন, প্রয়োজনমতো টাকা যোগ করুন, আর এক মিনিটের মধ্যেই প্রথম অর্ডার দিন।</p>
-          <a href="/saas/reachflow/login/?mode=signup" class="btn-primary relative mt-8 px-7 py-3.5 text-lg" data-app-cta>ReachFlow ফ্রি শুরু করুন <svg class="icon h-5 w-5" aria-hidden="true"><use href="/assets/img/icons.svg#i-arrow-right"/></svg></a>
+          <a href="#pricing" class="btn-primary relative mt-8 px-7 py-3.5 text-lg">দাম দেখুন</a>
           <p class="relative mt-4 text-sm text-slate-300">পাসওয়ার্ড লাগবে না • ডেলিভারি না হলে টাকা ফেরত</p>
         </div>
       </div>
@@ -470,16 +469,5 @@
       </div>
     </div>
   </footer>
-
-  <!-- ===== Sticky mobile CTA ===== -->
-  <div class="fixed inset-x-0 bottom-0 z-40 border-t border-brand-400/20 bg-ink-950/90 px-4 py-3 shadow-[0_-16px_40px_-16px_rgba(0,0,0,0.8)] backdrop-blur-lg lg:hidden">
-    <div class="mx-auto flex max-w-3xl items-center justify-between gap-6">
-      <div class="hidden sm:block">
-        <p class="font-semibold text-white">অ্যাকাউন্ট খোলা সম্পূর্ণ ফ্রি</p>
-        <p class="text-sm text-slate-400">ডেলিভারি না হলে টাকা ফেরত</p>
-      </div>
-      <a href="/saas/reachflow/login/?mode=signup" class="btn-cta w-full px-7 py-3 text-base sm:w-auto" data-app-cta>ReachFlow ফ্রি শুরু করুন <svg class="icon h-4 w-4" aria-hidden="true"><use href="/assets/img/icons.svg#i-arrow-right"/></svg></a>
-    </div>
-  </div>
 </body>
 </html>
