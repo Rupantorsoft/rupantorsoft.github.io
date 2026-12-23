@@ -65,11 +65,15 @@ function renderShell() {
   nav.innerHTML = screens().map((s) =>
     `<a class="cms-nav" href="#/${s.path}"${s.path === active ? ' aria-current="page"' : ''}>${icon(s.icon)}${s.label()}</a>`).join('');
   $('[data-user]').innerHTML = `<span class="max-w-40 truncate text-sm font-medium text-cms-strong">${esc(identity.member.name)}</span>${roleBadge(identity.member.role)}`;
+  renderLogout();
+  document.title = `${SCREENS.find((s) => s.path === active)?.label() ?? 'CMS'} — Rupantorsoft CMS`;
+}
+
+function renderLogout() {
   const logout = $('[data-logout]');
   logout.innerHTML = icon('log-out');
   logout.title = t('Log out', 'লগআউট');
   logout.setAttribute('aria-label', logout.title);
-  document.title = `${SCREENS.find((s) => s.path === active)?.label() ?? 'CMS'} — Rupantorsoft CMS`;
 }
 
 /** @param {string} text @param {string} [action] */
@@ -126,6 +130,7 @@ async function route() {
 async function start() {
   mountDevTools($('[data-dev]'));
   mountThemeToggle($('[data-theme-toggle]'));
+  renderLogout();
   main.innerHTML = loading();
   if (!(await isSignedIn())) return goToLogin();
   try {

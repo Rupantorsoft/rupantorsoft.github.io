@@ -29,6 +29,8 @@
  *   created_at: string, invited_by: string | null, sessions: number }} Member
  * @typedef {{ members: Member[], matrix: (Permission & { role: Role })[] }} Directory
  * @typedef {{ user_agent: string | null, ip: string | null, created_at: string, last_active_at: string }} MemberSession
+ * @typedef {{ id: string, name: string, email: string, status: Member['status'], assigned: boolean }} ClientAccess
+ * @typedef {{ id: string, type: ContentType, title: string, status: Status, live: boolean, preview_shared: boolean }} ClientPage
  * @typedef {{ id: number, at: string, actor_name: string, actor_role: Role, action: string, entity: string, label: string, details: Record<string, unknown> }} AuditEntry
  * @typedef {{ type: ContentType, slug: string, title: string, excerpt: string, visibility: Visibility, data: ContentData, preview: boolean, date: string }} ReaderRow
  * @typedef {ReaderRow & { body: string, author: string, terms: string[] }} ReaderItem
@@ -61,7 +63,7 @@ const MESSAGES = {
   media_exists: () => t('This file is already in the library.', 'এই ফাইলটি আগে থেকেই লাইব্রেরিতে আছে।'),
   media_in_use: () => t('This file is used in content. Remove it there first.', 'ফাইলটি কনটেন্টে ব্যবহার হচ্ছে। আগে সেখান থেকে সরান।'),
   term_exists: () => t('This name already exists.', 'এই নামটি আগে থেকেই আছে।'),
-  not_installed: () => t('The CMS database is not set up yet. Run the two CMS migrations in Supabase.', 'CMS ডাটাবেস এখনো চালু হয়নি। Supabase-এ CMS-এর দুটি মাইগ্রেশন চালান।'),
+  not_installed: () => t('The CMS database is not fully set up yet. Run all the CMS migrations in Supabase.', 'CMS ডাটাবেস এখনো পুরোপুরি চালু হয়নি। Supabase-এ CMS-এর সব মাইগ্রেশন চালান।'),
 };
 
 export class ApiError extends Error {
@@ -107,6 +109,12 @@ export const api = {
   /** @returns {Promise<Content>} */
   rollback: (/** @type {ContentRow} */ item, /** @type {number} */ version) =>
     call('cms_rollback', { p_id: item.id, p_version: version, p_revision: item.revision }),
+  /** @returns {Promise<ClientAccess[]>} */
+  clientAccess: (/** @type {string} */ id) => call('cms_client_access', { p_id: id }),
+  /** @returns {Promise<void>} */
+  clientAccessSave: (/** @type {string} */ id, /** @type {string[]} */ members) => call('cms_client_access_save', { p_id: id, p_members: members }),
+  /** @returns {Promise<ClientPage[]>} */
+  clientPages: (/** @type {string} */ member) => call('cms_client_pages', { p_member: member }),
   /** @returns {Promise<Library>} */
   library: () => call('cms_library'),
   /** @returns {Promise<void>} */

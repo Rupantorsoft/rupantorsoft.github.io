@@ -16,6 +16,7 @@ export const USERS = {
   editor: { id: uuid(2), email: 'editor@example.com', name: 'Tanvir Hasan' },
   author: { id: uuid(3), email: 'author@example.com', name: 'Mim Akter' },
   client: { id: uuid(4), email: 'client@example.com', name: 'Arif Chowdhury' },
+  client_two: { id: uuid(6), email: 'client.two@example.com', name: 'Farzana Islam' },
   outsider: { id: uuid(5), email: 'visitor@example.com', name: 'Sadia Rahman' },
 };
 
@@ -29,7 +30,7 @@ const ASSETS = [
 
 /**
  * `by` writes the item; `state` is how far it has moved through the workflow.
- * @type {{ by: 'super_admin' | 'editor' | 'author', state: 'draft' | 'review' | 'published', terms?: string[], share?: boolean, edit?: Record<string, unknown>, item: Record<string, unknown> }[]}
+ * @type {{ by: 'super_admin' | 'editor' | 'author', state: 'draft' | 'review' | 'published', terms?: string[], share?: boolean, clients?: ('client' | 'client_two')[], edit?: Record<string, unknown>, item: Record<string, unknown> }[]}
  */
 const CONTENT = [
   {
@@ -46,12 +47,16 @@ const CONTENT = [
     item: { type: 'page', slug: 'how-we-work', title: 'How we work', excerpt: 'From first call to launch in three steps.', body: '## 1. Understand the idea\n\nWe start with a free call and write down what the product must do.\n\n## 2. Design and plan\n\nYou see clickable screens and a fixed plan before we build.\n\n## 3. Build and launch\n\nWe ship every week, launch together, and stay on for support.' },
   },
   {
-    by: 'super_admin', state: 'published', terms: ['Client resources'],
+    by: 'super_admin', state: 'published', terms: ['Client resources'], clients: ['client', 'client_two'],
     item: { type: 'page', slug: 'client-handbook', visibility: 'client', title: 'Client handbook', excerpt: 'How to report issues, request changes and reach us.', body: '## Reporting an issue\n\nSend a screenshot and the steps that led to it. We answer within 24 hours.\n\n## Change requests\n\nEvery change gets a short written estimate before work starts.' },
   },
   {
-    by: 'super_admin', state: 'published', terms: ['Client resources'],
+    by: 'super_admin', state: 'published', terms: ['Client resources'], clients: ['client'],
     item: { type: 'page', slug: 'project-dashboard', visibility: 'client', title: 'Project dashboard: sample shop app', excerpt: 'Current sprint, what is done and what comes next.', body: '## This week\n\n- Checkout screen finished\n- Stock sync in testing\n- Bangla receipts in design\n\n## Next milestone\n\nBeta build for five test shops.' },
+  },
+  {
+    by: 'super_admin', state: 'published', terms: ['Client resources'], clients: ['client_two'],
+    item: { type: 'page', slug: 'project-dashboard-booking', visibility: 'client', title: 'Project dashboard: sample booking site', excerpt: 'Design review and the plan for the first release.', body: '## This week\n\n- Home page design approved\n- Booking form in progress\n\n## Next milestone\n\nFirst clickable version for review.' },
   },
   {
     by: 'editor', state: 'published', terms: ['Case study', 'SaaS'],
@@ -70,7 +75,7 @@ const CONTENT = [
     },
   },
   {
-    by: 'author', state: 'review', share: true, terms: ['Case study', 'SaaS'],
+    by: 'author', state: 'review', share: true, terms: ['Case study', 'SaaS'], clients: ['client'],
     item: { type: 'case_study', slug: 'post-pilot', visibility: 'client', title: 'Post Pilot: 30 days of posts in 5 minutes', excerpt: 'An AI autopilot for Facebook Pages.', body: '## The problem\n\nPage owners know they should post every day, and rarely have the time.\n\n## What we built\n\nA planner that writes a month of posts, which the owner reviews and schedules.', data: { client: 'Rupantorsoft (own product)', industry: 'Marketing', services: 'AI, web app' } },
   },
   {
@@ -116,8 +121,8 @@ export async function seed(db) {
   await db.query(`insert into cms.members (email, name, role) values ($1, $2, 'super_admin')`, [USERS.super_admin.email, USERS.super_admin.name]);
   const as = (/** @type {keyof typeof USERS} */ who, /** @type {string} */ fn, /** @type {Record<string, unknown>} */ args = {}) => callRpc(db, USERS[who].id, fn, args);
   await as('super_admin', 'cms_me');
-  for (const role of /** @type {const} */ (['editor', 'author', 'client'])) {
-    await as('super_admin', 'cms_user_invite', { p_email: USERS[role].email, p_name: USERS[role].name, p_role: role });
+  for (const role of /** @type {const} */ (['editor', 'author', 'client', 'client_two'])) {
+    await as('super_admin', 'cms_user_invite', { p_email: USERS[role].email, p_name: USERS[role].name, p_role: role === 'client_two' ? 'client' : role });
     await as(role, 'cms_me');
   }
   await as('super_admin', 'cms_user_invite', { p_email: 'new.writer@example.com', p_name: 'Farhan Kabir', p_role: 'author' });
@@ -130,7 +135,7 @@ export async function seed(db) {
   for (const name of ['SaaS', 'Game', 'MVP', 'Automation']) await as('editor', 'cms_term_save', { p_id: null, p_kind: 'tag', p_name: name });
   const { terms } = await as('editor', 'cms_library');
 
-  for (const { by, state, terms: names = [], share, edit, item } of CONTENT) {
+  for (const { by, state, terms: names = [], share, clients, edit, item } of CONTENT) {
     const term_ids = terms.filter((/** @type {{ name: string }} */ t) => names.includes(t.name)).map((/** @type {{ id: string }} */ t) => t.id);
     const payload = { ...item, term_ids };
     let saved = await as(by, 'cms_content_save', { p_id: null, p_item: payload });
@@ -145,6 +150,10 @@ export async function seed(db) {
       await act('super_admin', 'publish');
     }
     if (share) await act('editor', 'share_preview');
+    if (clients) {
+      const { rows: members } = await db.query('select id from cms.members where email = any ($1)', [clients.map((c) => USERS[c].email)]);
+      await as('editor', 'cms_client_access_save', { p_id: saved.id, p_members: members.map((m) => m.id) });
+    }
   }
 
   // Spread the history over the past days so the dates look like real use.

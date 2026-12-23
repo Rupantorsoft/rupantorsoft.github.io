@@ -22,6 +22,8 @@ export default async function editorView(root, ctx, params) {
   /** @type {import('../api.js').Version[]} */
   let versions = item ? await api.versions(item.id) : [];
   const library = await api.library();
+  const managesClients = ctx.has('content', 'publish');
+  let clients = item && managesClients ? await api.clientAccess(item.id) : [];
 
   /** @returns {ContentInput} */
   const fromItem = () => item
@@ -126,6 +128,7 @@ export default async function editorView(root, ctx, params) {
       <section class="cms-panel p-5"><h2 class="mb-3 text-sm font-semibold">${t('Who can read it', 'কারা পড়তে পারবেন')}</h2><div class="space-y-2.5">${Object.entries(VISIBILITY).map(([key, v]) => `
         <label class="flex items-start gap-2.5 text-sm"><input type="radio" name="visibility" class="mt-1 accent-brand-400" value="${key}" data-key="visibility"${form.visibility === key ? ' checked' : ''}${disabled}><span><span class="font-medium text-cms-strong">${v.label()}</span><span class="block text-xs leading-5 text-cms-muted">${v.hint()}</span></span></label>`).join('')}</div>
         <p class="cms-hint">${t('Applies when the item is next published.', 'পরের বার পাবলিশ করলে কার্যকর হবে।')}</p></section>
+      <div data-clients></div>
       ${library.terms.length ? `<section class="cms-panel p-5"><h2 class="mb-3 text-sm font-semibold">${t('Categories and tags', 'ক্যাটাগরি ও ট্যাগ')}</h2><div class="flex flex-wrap gap-2">${library.terms.map((term) => `<button type="button" class="cms-chip px-2.5 py-1 text-xs" data-term="${term.id}" aria-pressed="${form.term_ids.includes(term.id)}"${disabled}>${term.kind === 'tag' ? '#' : ''}${esc(term.name)}</button>`).join('')}</div></section>` : ''}
       ${versions.length ? `<section class="cms-panel p-5"><h2 class="mb-3 flex items-center gap-2 text-sm font-semibold">${icon('history')}${t('Version history', 'ভার্সন হিস্ট্রি')}</h2><ol class="max-h-96 space-y-3 overflow-y-auto">${versions.map(versionHtml).join('')}</ol></section>` : ''}`;
   }
@@ -135,6 +138,21 @@ export default async function editorView(root, ctx, params) {
     const kind = { save: t('Saved', 'সেভ'), publish: t('Published', 'পাবলিশড'), rollback: t('Rolled back', 'রোলব্যাক') }[v.kind];
     return `<li class="flex items-start justify-between gap-3 text-sm"><div class="min-w-0"><p class="font-medium text-cms-strong">v${formatNumber(v.version_no)} · ${kind}${v.live ? ` <span class="cms-badge text-cms-ok">${t('Live', 'লাইভ')}</span>` : ''}</p><p class="text-xs leading-5 text-cms-muted">${esc(v.created_by)}, ${formatDateTime(v.created_at)}</p></div>
       <span class="flex shrink-0 gap-2 text-xs font-medium"><button type="button" class="text-cms-accent hover:underline" data-do="viewVersion" data-version="${v.version_no}">${t('View', 'দেখুন')}</button>${index > 0 && item?.can.rollback ? `<button type="button" class="text-cms-accent hover:underline" data-do="rollback" data-version="${v.version_no}">${t('Roll back', 'রোলব্যাক')}</button>` : ''}</span></li>`;
+  }
+
+  /** Who among the clients can open it. Matters for client-only items and shared previews. */
+  function clientsHtml() {
+    if (!item || !managesClients || !(form.visibility === 'client' || item.preview_shared)) return '';
+    const assigned = clients.filter((c) => c.assigned);
+    return `<section class="cms-panel p-5"><h2 class="mb-3 flex items-center gap-2 text-sm font-semibold">${icon('users')}${t('Clients with access', 'যেসব ক্লায়েন্ট দেখতে পারবেন')}</h2>
+      ${assigned.length ? `<ul class="space-y-1.5 text-sm">${assigned.map((c) => `<li><span class="font-medium text-cms-strong">${esc(c.name)}</span> <span class="text-xs text-cms-muted">${esc(c.email)}</span></li>`).join('')}</ul>` : `<p class="text-sm leading-6 text-cms-warn">${t('No client can open this yet.', 'এখনো কোনো ক্লায়েন্ট এটি দেখতে পারবেন না।')}</p>`}
+      <button type="button" class="cms-btn mt-4 w-full" data-do="chooseClients">${t('Choose clients', 'ক্লায়েন্ট বাছুন')}</button></section>`;
+  }
+
+  function renderClients() {
+    const el = /** @type {HTMLElement} */ (root.querySelector('[data-clients]'));
+    el.innerHTML = clientsHtml();
+    el.classList.toggle('hidden', !el.innerHTML);
   }
 
   function markDirty() {
@@ -155,6 +173,7 @@ export default async function editorView(root, ctx, params) {
         <aside class="space-y-6">${sideHtml()}</aside>
       </div>`;
     renderMain();
+    renderClients();
     markDirty();
   }
 
@@ -165,6 +184,7 @@ export default async function editorView(root, ctx, params) {
     const { key, field, kind } = el.dataset;
     if (key) {
       /** @type {Record<string, unknown>} */ (/** @type {unknown} */ (form))[key] = el.value;
+      if (key === 'visibility') renderClients();
       if (key === 'slug') slugTouched = true;
       if (key === 'title' && !slugTouched) {
         form.slug = slugify(el.value);
@@ -236,9 +256,25 @@ export default async function editorView(root, ctx, params) {
     submit: () => step('submit', t('Sent for review.', 'রিভিউতে পাঠানো হয়েছে।')),
     withdraw: () => step('withdraw', t('Moved back to draft.', 'ড্রাফটে ফেরানো হয়েছে।')),
     publish: () => step('publish', t('Approved and published.', 'অনুমোদন করে পাবলিশ করা হয়েছে।')),
-    share_preview: () => step('share_preview', t('Clients can now open the preview.', 'ক্লায়েন্টরা এখন প্রিভিউ দেখতে পারবেন।')),
+    share_preview: () => step('share_preview', t('Preview shared. Choose which clients can open it.', 'প্রিভিউ শেয়ার হয়েছে। কোন ক্লায়েন্ট দেখবেন তা বেছে নিন।')),
     unshare_preview: () => step('unshare_preview', t('The preview is no longer shared.', 'প্রিভিউ আর শেয়ার করা নেই।')),
     restore: () => step('restore', t('Restored as a draft.', 'ড্রাফট হিসেবে ফিরিয়ে আনা হয়েছে।')),
+    chooseClients: async () => {
+      if (!item) return;
+      const { id } = item;
+      const done = await openDialog({
+        title: t('Choose clients', 'ক্লায়েন্ট বাছুন'),
+        body: clients.length
+          ? `<p>${t('Only these clients can open the page and its preview. The change applies at once.', 'শুধু এই ক্লায়েন্টরা পেজ ও প্রিভিউ দেখতে পারবেন। বদল সাথে সাথে কার্যকর হয়।')}</p><div class="max-h-80 space-y-3 overflow-y-auto">${clients.map((c) => `<label class="flex items-start gap-2.5"><input type="checkbox" class="mt-1 h-4 w-4 accent-brand-400" name="${c.id}"${c.assigned ? ' checked' : ''}><span><span class="font-medium text-cms-strong">${esc(c.name)}</span><span class="block text-xs text-cms-muted">${esc(c.email)}${c.status === 'invited' ? ` · ${t('invited', 'আমন্ত্রিত')}` : c.status === 'inactive' ? ` · ${t('inactive', 'নিষ্ক্রিয়')}` : ''}</span></span></label>`).join('')}</div>`
+          : `<p>${t('There are no clients yet. A Super Admin can invite them under Users.', 'এখনো কোনো ক্লায়েন্ট নেই। একজন Super Admin “ইউজার” থেকে আমন্ত্রণ দিতে পারেন।')}</p>`,
+        submit: clients.length ? t('Save access', 'অ্যাক্সেস সেভ করুন') : undefined,
+        onSubmit: (values) => api.clientAccessSave(id, Object.keys(values)),
+      });
+      if (!done) return;
+      clients = await api.clientAccess(id);
+      renderClients();
+      toast(t('Client access saved.', 'ক্লায়েন্ট অ্যাক্সেস সেভ হয়েছে।'));
+    },
     requestChanges: async () => {
       await openDialog({
         title: t('Ask for changes', 'বদলাতে বলুন'),

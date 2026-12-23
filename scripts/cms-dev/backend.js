@@ -11,6 +11,7 @@ const ACCOUNTS = [
   ['editor', 'Editor · Tanvir'],
   ['author', 'Author · Mim'],
   ['client', 'Client / Partner · Arif'],
+  ['client_two', 'Client / Partner · Farzana'],
   ['outsider', 'No CMS role · Sadia'],
   ['', 'Signed out'],
 ];

@@ -15,6 +15,9 @@ function details(e) {
   if (e.action === 'user.role') return `${role(d.from)} → ${role(d.to)}`;
   if (e.action === 'user.invite') return role(d.role);
   if (e.action === 'content.rollback') return `v${formatNumber(d.from_version)} → v${formatNumber(d.version)}`;
+  if (e.action === 'content.access') {
+    return [d.added && `${t('Added', 'যোগ')}: ${d.added}`, d.removed && `${t('Removed', 'বাদ')}: ${d.removed}`].filter(Boolean).join(' · ');
+  }
   if (e.action === 'settings.update') {
     const on = (/** @type {boolean} */ value) => (value ? t('on', 'চালু') : t('off', 'বন্ধ'));
     return `${t('Publishing', 'পাবলিশ')}: ${on(d.publishing_enabled)}, ${t('client access', 'ক্লায়েন্ট অ্যাক্সেস')}: ${on(d.client_access_enabled)}, $1 = ৳${formatNumber(Number(d.usd_to_bdt))}`;
