@@ -22,6 +22,7 @@ const HOOK = '20261224000100_iam_access_token_hook.sql';
 const CONSOLE = '20261225000000_iam_console.sql';
 const CONSOLE_FIX = '20261225000100_iam_console_update_where.sql';
 const ADMIN = '20261226000000_iam_admin.sql';
+const ADMIN_FIX = '20261226000100_iam_admin_grant_fix.sql';
 
 const PEOPLE = ['boss', 'owner', 'coowner', 'cashier', 'gone', 'poster', 'approver', 'wallet', 'idle', 'bzadmin', 'rfadmin', 'ppadmin', 'editor', 'reader'];
 const id = Object.fromEntries(PEOPLE.map((p, i) => [p, `00000000-0000-4000-8000-${String(i + 1).padStart(12, '0')}`]));
@@ -283,9 +284,12 @@ test('console: each person sees their own organization and apps, only owners see
 test('admin: only super admins get in, and every change is applied and logged', async () => {
   const db = await products();
   await db.exec(`create table public.audit_log (id bigint generated always as identity primary key, workspace_id uuid, actor_id uuid,
-    action text not null, target_id text, details jsonb not null default '{}', created_at timestamptz not null default now())`);
+    action text not null, target_id text, details jsonb not null default '{}', created_at timestamptz not null default now());
+    -- Post Pilot's own function of the same name, for its server only.
+    create function public.admin_overview(since timestamptz) returns integer language sql as 'select 1';
+    revoke all on function public.admin_overview(timestamptz) from public, anon, authenticated;`);
   await migrate(db);
-  for (const file of [CONSOLE, CONSOLE_FIX, ADMIN]) await db.exec(read('supabase/migrations', file));
+  for (const file of [CONSOLE, CONSOLE_FIX, ADMIN, ADMIN_FIX]) await db.exec(read('supabase/migrations', file));
   await noBareWrites(db);
   /** Calls the function as this person, the way the API does. */
   const as = async (who, call, params = []) => {
@@ -309,6 +313,7 @@ test('admin: only super admins get in, and every change is applied and logged', 
   for (const call of ['admin_me()', ...CALLS]) await assert.rejects(db.query(`select public.${call}`), /permission denied/);
   await db.exec('reset role; set role authenticated');
   await assert.rejects(db.query('select iam.require_super_admin()'), /permission denied/);
+  await assert.rejects(db.query('select public.admin_overview(now())'), /permission denied/);
   await db.exec('reset role');
 
   const overview = await as('boss', 'admin_overview()');

@@ -74,5 +74,5 @@ npm run e2e                     # login, console and admin against a stand-in fo
    `iam.access_token_hook`. Log in once and check that `/app` lists your apps. To undo, turn it off.
 6. Run `../supabase/migrations/20261225000000_iam_console.sql`, then `20261225000100_iam_console_update_where.sql`, in the
    SQL editor. The first one's header says how to undo both.
-7. Run `../supabase/migrations/20261226000000_iam_admin.sql`. Until then `/admin` only leads CMS members to the CMS. Its
-   header says how to undo it.
+7. Run `../supabase/migrations/20261226000000_iam_admin.sql`, then `20261226000100_iam_admin_grant_fix.sql`. Until then `/admin` only leads CMS members to the CMS. The
+   first one's header says how to undo it.
