@@ -56,6 +56,8 @@ export async function signupAction(_prev: AuthFormState, form: FormData): Promis
 
 export async function signOutAction(): Promise<void> {
   const supabase = await getSupabaseServerClient();
-  await supabase.auth.signOut();
+  // This device only. The default ("global") would log the owner out of every counter and phone, and out of the
+  // other Rupantorsoft apps, which share the same logins.
+  await supabase.auth.signOut({ scope: "local" });
   redirect("/login");
 }

@@ -556,7 +556,8 @@ export async function mountShell(active, session) {
   });
 
   host.querySelector('[data-rf-signout]')?.addEventListener('click', async () => {
-    await supabase.auth.signOut().catch(() => {});
+    // This browser only: the default would end the person's sessions in every Rupantorsoft product.
+    await supabase.auth.signOut({ scope: 'local' }).catch(() => {});
     location.replace(ROUTES.login);
   });
 
