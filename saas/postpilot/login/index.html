@@ -30,10 +30,10 @@
 
   <!-- Styles: built from src/styles.css with `npm run build` -->
   <link rel="stylesheet" href="/assets/css/styles.css">
-  <script src="/assets/js/i18n.js?v=1"></script>
+  <script src="/assets/js/i18n.js?v=2"></script>
   <script>document.documentElement.classList.add('js');</script>
   <script src="/assets/js/main.js" defer></script>
-  <script type="module" src="/assets/js/login.js?v=5"></script>
+  <script type="module" src="/assets/js/login.js?v=6"></script>
 </head>
 
 <body class="min-h-screen bg-ink-950">
@@ -136,7 +136,10 @@
               <p id="email-error" class="mt-1.5 text-sm text-rose-400" data-error-for="email" hidden></p>
             </div>
             <div>
-              <label for="password" class="mb-1.5 block text-sm font-semibold text-slate-200">পাসওয়ার্ড</label>
+              <div class="mb-1.5 flex items-center justify-between gap-3">
+                <label for="password" class="block text-sm font-semibold text-slate-200">পাসওয়ার্ড</label>
+                <a href="https://rupantorsoft.com/postpilot/auth/reset" class="text-sm font-semibold text-brand-300 hover:underline">পাসওয়ার্ড ভুলে গেছেন?</a>
+              </div>
               <div class="relative">
                 <input id="password" name="password" type="password" autocomplete="current-password" required class="field-light pr-12" aria-describedby="password-error">
                 <button type="button" class="absolute inset-y-0 right-0 flex w-12 items-center justify-center rounded-r-xl text-slate-400 transition hover:text-brand-300" aria-label="পাসওয়ার্ড দেখুন" aria-pressed="false" aria-controls="password" data-password-toggle>

@@ -15,6 +15,7 @@
  *   registered=1   "account created" notice (signup hand-off)
  *   reset=1        "password changed" notice
  *   deleted=1      "account deleted" notice
+ *   next=/…        app page to open after login (sent by the app when a session has ended)
  */
 
 const SUPABASE_URL = 'https://byekvckxvsqsxpsiefzl.supabase.co';
@@ -34,6 +35,7 @@ const TEXT = {
   banned: 'এই অ্যাকাউন্টটি সাময়িকভাবে বন্ধ আছে। আমাদের সাথে যোগাযোগ করুন।',
   network: 'ইন্টারনেট সংযোগে সমস্যা হচ্ছে। সংযোগ চেক করে আবার চেষ্টা করুন।',
   unknown: 'দুঃখিত, লগইন করা যায়নি। একটু পরে আবার চেষ্টা করুন।',
+  linkExpired: 'লিংকটির মেয়াদ শেষ হয়ে গেছে বা আগেই ব্যবহার করা হয়েছে। ইমেইল ভেরিফাই করা থাকলে সরাসরি লগইন করুন।',
   oauthFailed: 'লগইন শুরু করা যায়নি। আবার চেষ্টা করুন।',
   signingIn: 'লগইন হচ্ছে…',
   submit: 'লগইন করুন',
@@ -69,6 +71,30 @@ for (const key of ['registered', 'reset', 'deleted']) {
   }
 }
 
+/* The page to open after login. Kept in sessionStorage while the visitor is away at Google. */
+const NEXT_KEY = 'pp-login-next';
+
+/** Only paths inside the app; never another site. */
+const safeNext = (value) => (value && /^\/(?![/\\])[^\r\n]*$/.test(value) ? value : '');
+
+function rememberNext() {
+  try {
+    sessionStorage.setItem(NEXT_KEY, safeNext(params.get('next')));
+  } catch {
+    /* storage blocked: the dashboard opens instead */
+  }
+}
+
+function takeNext() {
+  let saved = '';
+  try {
+    saved = sessionStorage.getItem(NEXT_KEY) || '';
+    sessionStorage.removeItem(NEXT_KEY);
+  } catch {
+    /* storage blocked */
+  }
+  return safeNext(params.get('next')) || safeNext(saved);
+}
 
 /* ---------- UI helpers ---------- */
 
@@ -188,7 +214,10 @@ function openApp(session) {
     expires_in: String(session.expires_in ?? ''),
     token_type: 'bearer',
   });
-  window.location.replace(`${APP_CALLBACK_URL}#${hash}`);
+  // A password reset link must end at the "new password" form, not the dashboard.
+  if (session.type === 'recovery') hash.set('type', 'recovery');
+  const next = takeNext();
+  window.location.replace(`${APP_CALLBACK_URL}${next ? `?next=${encodeURIComponent(next)}` : ''}#${hash}`);
 }
 
 /* Back from Google or an email link: the result is in the fragment. */
@@ -197,7 +226,7 @@ if (returned.access_token || returned.error || returned.error_description) {
   // Take the tokens out of the address bar and history straight away.
   history.replaceState(null, '', window.location.pathname + window.location.search);
   if (returned.access_token && returned.refresh_token) openApp(returned);
-  else showAlert(TEXT.unknown);
+  else showAlert(returned.error_code === 'otp_expired' ? TEXT.linkExpired : TEXT.unknown);
 }
 
 form.addEventListener('submit', async (event) => {
@@ -233,6 +262,7 @@ oauthButtons.forEach((button) =>
   button.addEventListener('click', async () => {
     if (!supabase) return showAlert(TEXT.network);
     clearErrors();
+    rememberNext();
     setOAuthDisabled(true);
     setLoading(button, true);
     const icon = button.querySelector('svg:not(.icon)');
