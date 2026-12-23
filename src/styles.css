@@ -118,7 +118,7 @@
   }
 
   .dropdown-card {
-    @apply w-80 rounded-2xl border border-white/10 bg-ink-900/95 p-2 text-left shadow-[0_24px_60px_-20px_rgba(0,0,0,0.8)] backdrop-blur-lg;
+    @apply whitespace-normal w-80 rounded-2xl border border-white/10 bg-ink-900/95 p-2 text-left shadow-[0_24px_60px_-20px_rgba(0,0,0,0.8)] backdrop-blur-lg;
   }
 
   .pill-live {
