@@ -765,7 +765,6 @@
     'এখনই অর্ডার সিঙ্ক': 'Sync orders now',
     'ম্যানুয়াল টপ-আপ': 'Manual top-up',
     'সব ব্যবহারকারী': 'All users',
-    'Rupantorsoft-এর সব অ্যাকাউন্ট, Post Pilot-এর গুলোও, কারণ লগইন একটাই।': 'Every Rupantorsoft account, including Post Pilot ones, because they share one login.',
     'নাম বা ইমেইল দিয়ে খুঁজুন': 'Search by name or email',
     'ব্যবহারকারী খুঁজুন': 'Search users',
     'ব্যবহারকারী': 'User',
