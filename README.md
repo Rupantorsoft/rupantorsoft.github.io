@@ -42,6 +42,7 @@ scripts/cms-dev/        Local CMS server with sample data and the Role Switcher
 assets/js/reachflow/    ReachFlow browser code (ES modules, JSDoc-typed, checked by tsc)
 supabase/               ReachFlow backend: migrations, Edge Functions, tests (see below)
 bazaros/                BazarOS: separate Next.js app for /saas/bazaros (shares the production Supabase project).
+console/                Rupantorsoft console: separate Next.js app for the shared login at /auth (see console/README.md).
                         See bazaros/README.md. Served by its own Vercel project through the rewrite in vercel.json
 ```
 

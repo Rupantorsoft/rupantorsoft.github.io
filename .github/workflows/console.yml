@@ -1,0 +1,34 @@
+name: Console
+
+# Checks the console app (shared login) and its sign-in flow in a browser.
+on:
+  pull_request:
+    paths: ['console/**', '.github/workflows/console.yml']
+  push:
+    branches: [main]
+    paths: ['console/**', '.github/workflows/console.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    working-directory: console
+
+jobs:
+  web:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: console/package-lock.json
+      - run: npm ci
+      - run: npm run check
+        env:
+          NEXT_TELEMETRY_DISABLED: 1
+      - run: npx playwright install --with-deps chromium
+      - run: npm run e2e
