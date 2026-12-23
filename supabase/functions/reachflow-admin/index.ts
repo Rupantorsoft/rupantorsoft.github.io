@@ -158,6 +158,10 @@ Deno.serve(handler('reachflow-admin', async (req) => {
         console.error('[reachflow-admin] services failed', error instanceof SAFollowError ? error.raw : error);
         throw new HttpError('fulfilment_failed', 'Could not fetch the catalog from the fulfilment provider.');
       }
+      // An empty answer is an upstream fault; syncing it would switch every service off.
+      if (upstream.length === 0) {
+        throw new HttpError('fulfilment_failed', 'Could not fetch the catalog from the fulfilment provider.');
+      }
       const plan = planCatalogSync(upstream, await getAllServices(db), settings);
       const rows = plan.upserts.map(({ id: _id, ...row }) => row);
       for (let i = 0; i < rows.length; i += 500) {
@@ -166,8 +170,9 @@ Deno.serve(handler('reachflow-admin', async (req) => {
           .upsert(rows.slice(i, i + 500), { onConflict: 'provider_service_id', defaultToNull: false });
         if (error) throw error;
       }
-      if (plan.deactivate.length) {
-        const { error } = await db.from('reachflow_services').update({ is_active: false }).in('id', plan.deactivate);
+      // IDs travel in the URL, so keep each request short.
+      for (let i = 0; i < plan.deactivate.length; i += 100) {
+        const { error } = await db.from('reachflow_services').update({ is_active: false }).in('id', plan.deactivate.slice(i, i + 100));
         if (error) throw error;
       }
       console.log('[reachflow-admin] catalog synced by', admin.id, plan.summary);
@@ -197,9 +202,12 @@ Deno.serve(handler('reachflow-admin', async (req) => {
       const settings = await getSettings(db);
       const services = await getAllServices(db);
       const updates = repriceAll(services, settings);
-      for (const u of updates) {
-        const { error } = await db.from('reachflow_services').update({ sell_rate_bdt: u.sell_rate_bdt }).eq('id', u.id);
-        if (error) throw error;
+      // Catalogs run to thousands of rows; one at a time would hit the function's time limit.
+      for (let i = 0; i < updates.length; i += 25) {
+        const results = await Promise.all(
+          updates.slice(i, i + 25).map((u) => db.from('reachflow_services').update({ sell_rate_bdt: u.sell_rate_bdt }).eq('id', u.id)),
+        );
+        for (const { error } of results) if (error) throw error;
       }
       return json(req, { repriced: updates.length });
     }

@@ -178,6 +178,8 @@ export interface PlaceOrderRequest {
   runs?: number;
   /** Minutes between runs; required (>= 5) when runs > 1. */
   interval?: number;
+  /** Total shown to the customer. The order is refused when the real total is higher. */
+  expected_total_bdt?: number;
 }
 
 export interface PlaceOrderResponse {
@@ -212,6 +214,7 @@ export type ApiErrorCode =
   | 'not_found'
   | 'service_unavailable'
   | 'insufficient_funds'
+  | 'price_changed'
   | 'quantity_out_of_range'
   | 'invalid_url'
   | 'invalid_drip_feed'

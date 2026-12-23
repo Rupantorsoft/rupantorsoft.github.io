@@ -45,6 +45,9 @@ export function toServiceType(providerType: string): ServiceType | null {
   return null;
 }
 
+/** Largest value a Postgres integer column can hold. */
+const MAX_INT = 2_147_483_647;
+
 export type CatalogUpsert = Omit<ServiceRow, 'id' | 'created_at' | 'updated_at'> & { id?: string };
 
 export interface CatalogPlan {
@@ -66,9 +69,11 @@ export function planCatalogSync(upstream: ProviderService[], existing: ServiceRo
   const upserts: CatalogUpsert[] = [];
 
   for (const p of upstream) {
+    // One upsert can't touch the same row twice, so keep the first of any duplicates.
+    if (seen.has(p.service)) continue;
     seen.add(p.service);
-    const min = Math.max(1, Math.trunc(p.min));
-    const max = Math.max(min, Math.trunc(p.max));
+    const min = Math.min(MAX_INT, Math.max(1, Math.trunc(p.min)));
+    const max = Math.min(MAX_INT, Math.max(min, Math.trunc(p.max)));
     const current = byProviderId.get(p.service);
 
     if (!current) {
@@ -149,10 +154,13 @@ export function planCatalogSync(upstream: ProviderService[], existing: ServiceRo
   return { upserts, deactivate, summary };
 }
 
-/** Recomputes every sell rate from the current exchange rate and markup. */
+/** Recomputes sell rates from the current exchange rate and markup. Returns only the ones that change. */
 export function repriceAll(existing: ServiceRow[], settings: MarginSettings): { id: string; sell_rate_bdt: number }[] {
   const target = Math.max(settings.markup_pct, settings.min_margin_pct);
-  return existing.map((s) => ({ id: s.id, sell_rate_bdt: sellRateFor(Number(s.provider_rate_usd), settings.usd_to_bdt, target) }));
+  return existing
+    .map((s) => ({ id: s.id, current: Number(s.sell_rate_bdt), sell_rate_bdt: sellRateFor(Number(s.provider_rate_usd), settings.usd_to_bdt, target) }))
+    .filter((s) => s.sell_rate_bdt !== s.current)
+    .map(({ id, sell_rate_bdt }) => ({ id, sell_rate_bdt }));
 }
 
 export function withMargin(s: ServiceRow, usdToBdt: number): ServiceRow & { margin_pct: number } {

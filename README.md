@@ -128,7 +128,7 @@ npm run check   # typecheck (tsc + deno check), deno lint, unit + DB tests, CSS 
 
 1. **Apply the migrations** to project `byekvckxvsqsxpsiefzl`:
    `supabase link --project-ref byekvckxvsqsxpsiefzl && supabase db push`
-   (or paste the three files in `supabase/migrations/` into the SQL editor, in order,
+   (or paste the files in `supabase/migrations/` into the SQL editor, in order,
    if another repo manages this project's migration history).
 2. **Set the function secrets** (never commit these):
    ```bash
