@@ -24,6 +24,8 @@ export interface OutboxEntry {
   total?: Poisha;
   receipt?: ReceiptData;
   serverSaleId?: string | null;
+  /** Contacts only: the shop already had a customer with this phone number, so this one became that one. */
+  mergedInto?: string;
 }
 
 export interface HeldCart {

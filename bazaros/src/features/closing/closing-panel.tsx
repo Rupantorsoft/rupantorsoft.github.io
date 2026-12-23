@@ -11,7 +11,7 @@ import { useI18n } from "@/i18n/client";
 import { formatTime } from "@/i18n/date";
 import { fill, localDigits } from "@/i18n/format";
 import { initialActionState } from "@/lib/action-state";
-import { formatBDT, parseAmountInput, poishaToInput, toPoisha, type Poisha } from "@/lib/money";
+import { asciiDigits, formatBDT, parseAmountInput, poishaToInput, toPoisha, type Poisha } from "@/lib/money";
 import { cn } from "@/lib/utils";
 import { closeShiftAction, openShiftAction } from "./actions";
 import { countTotal, DENOMINATIONS } from "./denominations";
@@ -31,28 +31,36 @@ export interface OpenSession {
   expectedLive: number;
 }
 
-/** Bills sold on THIS device but not yet on the server (Dexie outbox). Closing before they sync would be wrong. */
-function useUnsyncedCount(businessId: string): number | null {
-  const [count, setCount] = useState<number | null>(null);
+/**
+ * Bills sold on THIS device but not yet on the server (Dexie outbox), live. `waiting` will sync by itself, so closing
+ * waits for it; `failed` needs a person, so it only warns (it must not keep the shop from ever closing).
+ */
+function useUnsyncedBills(businessId: string): { waiting: number; failed: number } | null {
+  const [bills, setBills] = useState<{ waiting: number; failed: number } | null>(null);
   useEffect(() => {
     let cancelled = false;
-    void import("@/features/pos/db")
-      .then(({ getPosDb }) =>
-        getPosDb()
-          .outbox.where({ businessId })
-          .filter((e) => e.status === "pending" || e.status === "syncing")
-          .count(),
-      )
-      .then(
-        (n) => !cancelled && setCount(n),
-        () => !cancelled && setCount(0), // no IndexedDB (private mode): nothing queued here
-      );
+    let stop = () => {};
+    const none = () => !cancelled && setBills({ waiting: 0, failed: 0 }); // no IndexedDB (private mode): nothing queued here
+    void Promise.all([import("dexie"), import("@/features/pos/db")]).then(([{ liveQuery }, { getPosDb }]) => {
+      if (cancelled) return;
+      const db = getPosDb();
+      const subscription = liveQuery(async () => {
+        const unsent = await db.outbox.where({ businessId }).filter((e) => e.status !== "synced").toArray();
+        const failed = unsent.filter((e) => e.status === "failed").length;
+        return { waiting: unsent.length - failed, failed };
+      }).subscribe({ next: setBills, error: none });
+      stop = () => subscription.unsubscribe();
+    }).catch(none);
     return () => {
       cancelled = true;
+      stop();
     };
   }, [businessId]);
-  return count;
+  return bills;
 }
+
+/** React resets a form after its action, also after an error. Keep what the user typed. */
+const keepValues = (e: React.FormEvent) => e.preventDefault();
 
 export function OpenShiftForm({ drawers }: { drawers: DrawerInfo[] }) {
   const { t, lang } = useI18n();
@@ -60,7 +68,7 @@ export function OpenShiftForm({ drawers }: { drawers: DrawerInfo[] }) {
   const [drawerId, setDrawerId] = useState(drawers[0]?.accountId ?? "");
   const drawer = drawers.find((d) => d.accountId === drawerId);
   return (
-    <form action={formAction} className="panel flex max-w-xl flex-col gap-4" data-testid="open-shift">
+    <form action={formAction} onReset={keepValues} className="panel flex max-w-xl flex-col gap-4" data-testid="open-shift">
       <h2 className="text-lg font-semibold text-white">{t.closing.openTitle}</h2>
       {drawers.length > 1 ? (
         <Field label={t.closing.drawer} htmlFor="os-drawer">
@@ -87,19 +95,19 @@ export function CloseShiftForm({ session, businessId }: { session: OpenSession; 
   const [state, formAction, pending] = useActionState(closeShiftAction, initialActionState);
   const [counts, setCounts] = useState<Record<number, string>>({});
   const [loose, setLoose] = useState("");
-  const unsynced = useUnsyncedCount(businessId);
+  const unsynced = useUnsyncedBills(businessId);
   const money = (p: Poisha) => formatBDT(p, { lang });
 
   const counted = useMemo(() => {
     const n: Record<number, number> = {};
-    for (const d of DENOMINATIONS) n[d] = Number((counts[d] ?? "").replace(/[০-৯]/g, (c) => String("০১২৩৪৫৬৭৮৯".indexOf(c)))) || 0;
+    for (const d of DENOMINATIONS) n[d] = Number(asciiDigits(counts[d] ?? "")) || 0;
     return countTotal(n, parseAmountInput(loose || "0") ?? (0 as Poisha));
   }, [counts, loose]);
   const expected = toPoisha(session.expectedLive);
   const diff = (counted - expected) as Poisha;
 
   return (
-    <form action={formAction} className="flex flex-col gap-6" data-testid="close-shift">
+    <form action={formAction} onReset={keepValues} className="flex flex-col gap-6" data-testid="close-shift">
       <input type="hidden" name="register_session_id" value={session.id} />
       <input type="hidden" name="counted_cash" value={poishaToInput(counted)} />
       <div className="grid gap-4 sm:grid-cols-3">
@@ -148,15 +156,19 @@ export function CloseShiftForm({ session, businessId }: { session: OpenSession; 
         </div>
       </fieldset>
 
-      {unsynced ? (
+      {unsynced?.waiting || unsynced?.failed ? (
         <div role="alert" className="flex flex-wrap items-center gap-3 rounded-xl bg-amber-400/10 px-4 py-3 text-sm text-amber-100 ring-1 ring-inset ring-amber-400/25">
           <TriangleAlert aria-hidden className="size-4" />
-          <span className="flex-1">{fill(t.closing.unsynced, { count: localDigits(unsynced, lang) })}</span>
+          <span className="flex-1">
+            {unsynced.waiting
+              ? fill(t.closing.unsynced, { count: localDigits(unsynced.waiting, lang) })
+              : fill(t.closing.syncFailed, { count: localDigits(unsynced.failed, lang) })}
+          </span>
           <Button asChild size="sm" variant="outline"><Link href="/app/pos"><RefreshCw aria-hidden />{t.closing.goPos}</Link></Button>
         </div>
       ) : null}
       {state.error ? <p role="alert" className="text-sm text-rose-300">{state.error}</p> : null}
-      <Button type="submit" size="lg" className="w-fit" disabled={pending || unsynced === null || unsynced > 0}>
+      <Button type="submit" size="lg" className="w-fit" disabled={pending || unsynced === null || unsynced.waiting > 0}>
         {pending ? <Loader2 aria-hidden className="animate-spin" /> : null}
         {t.closing.close}
       </Button>

@@ -3,6 +3,7 @@ import { InventoryView, type StockRow } from "@/features/inventory/inventory-vie
 import { PageHeader, StatCard } from "@/features/shared/page-header";
 import { localDigits } from "@/i18n/format";
 import { getI18n } from "@/i18n/server";
+import { fetchAll, rowsOf } from "@/lib/fetch-all";
 import { formatBDT, lineTotal, sumPoisha, toMilli, toPoisha } from "@/lib/money";
 import { canManage } from "@/lib/permissions";
 import { productPhotos, removedVariantIds } from "@/lib/queries";
@@ -19,23 +20,24 @@ export default async function InventoryPage() {
   const supabase = await getSupabaseServerClient();
   const biz = workspace.businessId;
 
-  const { data: branch } = await supabase.from("branches").select("id").eq("business_id", biz).eq("is_default", true).single();
+  const { data: branch, error: branchError } = await supabase.from("branches").select("id").eq("business_id", biz).eq("is_default", true).single();
+  if (branchError) throw new Error(branchError.message);
   const [stock, categories, suppliers, removedIds, photos] = await Promise.all([
-    supabase
+    fetchAll((from, to) => supabase
       .from("v_product_stock")
       .select("variant_id, branch_id, product_name, product_name_bn, variant_name, sku, barcode, unit, track_stock, cost_price, sale_price, low_stock_threshold, on_hand, is_low_stock")
       .eq("business_id", biz)
-      .or(`branch_id.is.null,branch_id.eq.${branch?.id}`)
+      .or(`branch_id.is.null,branch_id.eq.${branch.id}`)
       .order("product_name")
-      .limit(5000),
+      .order("variant_id")
+      .range(from, to)),
     supabase.from("categories").select("id, name, name_bn").eq("business_id", biz).order("sort_order").order("name"),
     supabase.from("contacts").select("id, name").eq("business_id", biz).eq("contact_type", "supplier").eq("is_active", true).order("name"),
     removedVariantIds(supabase, biz),
     productPhotos(supabase, biz),
   ]);
-  if (stock.error) throw new Error(stock.error.message);
 
-  const rows: StockRow[] = (stock.data ?? []).map((r) => ({
+  const rows: StockRow[] = stock.map((r) => ({
     variantId: r.variant_id,
     productName: r.product_name,
     productNameBn: r.product_name_bn,
@@ -67,8 +69,8 @@ export default async function InventoryPage() {
       </div>
       <InventoryView
         rows={rows}
-        categories={(categories.data ?? []).map((c) => ({ id: c.id, name: c.name, nameBn: c.name_bn }))}
-        suppliers={suppliers.data ?? []}
+        categories={rowsOf(categories).map((c) => ({ id: c.id, name: c.name, nameBn: c.name_bn }))}
+        suppliers={rowsOf(suppliers)}
         canEdit={canManage(workspace.role)}
       />
     </div>

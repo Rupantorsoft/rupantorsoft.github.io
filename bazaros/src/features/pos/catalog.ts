@@ -2,29 +2,20 @@
 
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Database } from "@/lib/database.types";
+import { fetchAll } from "@/lib/fetch-all";
 import { toMilli, toPoisha } from "@/lib/money";
 import { searchText } from "./cart";
 import type { PosDb } from "./db";
 import type { CatalogItem, Customer, PosContext } from "./types";
 
 type Client = SupabaseClient<Database>;
-const PAGE = 1000; // PostgREST max_rows
-
-async function fetchAll<T>(page: (from: number, to: number) => PromiseLike<{ data: T[] | null; error: { message: string } | null }>): Promise<T[]> {
-  const rows: T[] = [];
-  for (let from = 0; ; from += PAGE) {
-    const { data, error } = await page(from, from + PAGE - 1);
-    if (error) throw new Error(error.message);
-    rows.push(...(data ?? []));
-    if (!data || data.length < PAGE) return rows;
-  }
-}
 
 /**
  * Downloads the active catalog, this branch's stock and the customers into IndexedDB (replacing this
  * business's old copy). RLS limits every query to the user's own business.
  */
 export async function downloadCatalog(supabase: Client, db: PosDb, ctx: PosContext): Promise<{ items: number; customers: number }> {
+  const startedAt = Date.now();
   const [variants, stock, contacts] = await Promise.all([
     fetchAll((from, to) =>
       supabase
@@ -52,7 +43,7 @@ export async function downloadCatalog(supabase: Client, db: PosDb, ctx: PosConte
         .eq("business_id", ctx.businessId)
         .eq("contact_type", "customer")
         .eq("is_active", true)
-        .order("name")
+        .order("id")
         .range(from, to),
     ),
   ]);
@@ -88,10 +79,10 @@ export async function downloadCatalog(supabase: Client, db: PosDb, ctx: PosConte
   await db.transaction("rw", db.items, db.customers, db.outbox, db.meta, async () => {
     await db.items.where("businessId").equals(ctx.businessId).delete();
     await db.items.bulkPut(items);
-    // Keep customers created on this device that the server doesn't have yet.
-    const unsent = new Set(
-      (await db.outbox.where({ businessId: ctx.businessId, status: "pending" }).toArray()).filter((e) => e.kind === "contact").map((e) => e.id),
-    );
+    // Keep customers created on this device that the server doesn't have yet (waiting or parked), or that
+    // reached it after this download began.
+    const entries = await db.outbox.where("businessId").equals(ctx.businessId).filter((e) => e.kind === "contact" && !e.mergedInto).toArray();
+    const unsent = new Set(entries.filter((e) => e.status !== "synced" || (e.syncedAt ?? 0) >= startedAt).map((e) => e.id));
     await db.customers.where("businessId").equals(ctx.businessId).filter((c) => !unsent.has(c.id)).delete();
     await db.customers.bulkPut(customers);
     await db.meta.put({ key: `catalogAt:${ctx.businessId}`, value: Date.now() });

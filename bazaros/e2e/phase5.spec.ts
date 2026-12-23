@@ -201,6 +201,23 @@ test.describe("subscription billing (mock bKash / SSLCommerz)", () => {
     expect(state.audit).toEqual(["subscription.paid"]);
   });
 
+  test("SSLCommerz: paying on the first page after starting a second checkout still starts the plan", async ({ page, request, context }) => {
+    const { shop } = await newShopOwner(page);
+    await choosePlan(page, "pro", "yearly", "sslcommerz");
+    await expect(page).toHaveURL(new RegExp(`^${MOCK}/sslc/pay`));
+    const second = await context.newPage();
+    await choosePlan(second, "starter", "monthly", "sslcommerz");
+    await expect(second).toHaveURL(new RegExp(`^${MOCK}/sslc/pay`));
+    expect((await billingState(request, shop)).pays.map((p) => p.status)).toEqual(["pending", "canceled"]);
+
+    await page.locator("#pay").click();
+    await page.getByRole("button", { name: "Return to merchant" }).click();
+    await expect(page).toHaveURL(`${APP}/app/settings/billing?billing=success`);
+    const state = await billingState(request, shop);
+    expect(state.sub).toEqual({ plan: "pro", status: "active", provider: "sslcommerz" });
+    expect(state.audit).toEqual(["subscription.paid"]);
+  });
+
   test("forged or cross-site requests are refused", async ({ page, request }) => {
     const { shop } = await newShopOwner(page);
     // Start a real pending SSLCommerz checkout, then leave the gateway without paying.

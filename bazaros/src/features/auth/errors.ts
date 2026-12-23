@@ -9,6 +9,7 @@ export function authErrorKey(code: string | undefined): AuthErrorKey {
     case "email_not_confirmed":
     case "user_already_exists":
     case "weak_password":
+    case "same_password":
       return code;
     case "email_exists":
       return "user_already_exists";

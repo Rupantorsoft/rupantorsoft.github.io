@@ -99,7 +99,15 @@ async function networkFirstPage(event, url) {
   const pages = await caches.open(PAGE_CACHE);
   const key = `${url.origin}${url.pathname}`; // one copy per page, whatever the query string
   try {
-    const res = await withTimeout(fetch(event.request), NETWORK_TIMEOUT_MS);
+    const network = fetch(event.request);
+    let res;
+    try {
+      res = await withTimeout(network, NETWORK_TIMEOUT_MS);
+    } catch (e) {
+      // A slow connection is not an offline one: with no saved copy to show, keep waiting for the page.
+      if (await pages.match(key)) throw e;
+      res = await network;
+    }
     if (cacheablePage(url) && cacheable(res)) await pages.put(key, res.clone());
     // Bounced to the login page (signed out / session expired) or the locked page (plan ended): forget the
     // cached POS page. Unsent sales are in IndexedDB and stay there.

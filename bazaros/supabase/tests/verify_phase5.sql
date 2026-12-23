@@ -198,8 +198,9 @@ begin
   r := public.complete_subscription_payment(bz_test.id('pay3'), 'BANK-003', 9990);
   perform bz_test.ok((select current_period_end = v_end + interval '1 year' from public.subscriptions where business_id = bz_test.id('biz_a')),
     'renewing early adds a year on top of the current period');
-  perform bz_test.throws(format($q$select public.complete_subscription_payment(%L, 'TRX-001', 999)$q$, bz_test.id('pay_ssl')),
-    'payment_not_pending', 'a superseded checkout cannot be completed');
+  -- Changed in 013: a superseded checkout the customer paid anyway counts, at the exact price only.
+  perform bz_test.ok(public.complete_subscription_payment(bz_test.id('pay_ssl'), 'TRX-SSL', 999) ->> 'status' = 'failed',
+    'a superseded checkout still needs the exact amount');
 end $$;
 
 -- Customer cancels at the gateway

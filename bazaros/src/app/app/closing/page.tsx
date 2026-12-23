@@ -4,6 +4,7 @@ import { LiveRefresh } from "@/features/shared/live-refresh";
 import { EmptyRow, PageHeader, StatCard, Table, Td, Th } from "@/features/shared/page-header";
 import { formatDateTime } from "@/i18n/date";
 import { getI18n } from "@/i18n/server";
+import { rowsOf } from "@/lib/fetch-all";
 import { formatBDT, sumPoisha, toPoisha } from "@/lib/money";
 import { businessToday } from "@/lib/queries";
 import { requireSection } from "@/features/workspace/guard";
@@ -21,7 +22,7 @@ export default async function ClosingPage({ searchParams }: { searchParams: Prom
   const biz = workspace.businessId;
   const today = businessToday();
 
-  const [drawers, sessions, todaySales, members] = await Promise.all([
+  const [drawerRows, sessionRows, salesRows, memberRows] = await Promise.all([
     supabase.from("v_account_balances").select("account_id, name, name_bn, balance").eq("business_id", biz).eq("account_type", "cash_drawer").eq("is_active", true),
     supabase
       .from("v_register_sessions")
@@ -32,10 +33,14 @@ export default async function ClosingPage({ searchParams }: { searchParams: Prom
     supabase.from("v_sales_by_method").select("method, amount, sale_count").eq("business_id", biz).eq("business_date", today),
     supabase.from("business_members").select("user_id, display_name, role").eq("business_id", biz),
   ]);
+  const drawers = rowsOf(drawerRows);
+  const sessions = rowsOf(sessionRows);
+  const todaySales = rowsOf(salesRows);
+  const members = rowsOf(memberRows);
   // Who opened the shift: their display name, else their role ("Owner", "Cashier").
-  const memberName = new Map((members.data ?? []).map((m) => [m.user_id, m.display_name ?? t.app.role[m.role]]));
-  const drawerInfo: DrawerInfo[] = (drawers.data ?? []).map((d) => ({ accountId: d.account_id!, name: lang === "bn" && d.name_bn ? d.name_bn : d.name!, balance: d.balance ?? 0 }));
-  const open = (sessions.data ?? []).find((s) => s.status === "open");
+  const memberName = new Map(members.map((m) => [m.user_id, m.display_name ?? t.app.role[m.role]]));
+  const drawerInfo: DrawerInfo[] = drawers.map((d) => ({ accountId: d.account_id!, name: lang === "bn" && d.name_bn ? d.name_bn : d.name!, balance: d.balance ?? 0 }));
+  const open = sessions.find((s) => s.status === "open");
   const openSession: OpenSession | null = open
     ? {
         id: open.id!,
@@ -46,9 +51,9 @@ export default async function ClosingPage({ searchParams }: { searchParams: Prom
         expectedLive: open.expected_cash_live ?? 0,
       }
     : null;
-  const history = (sessions.data ?? []).filter((s) => s.status === "closed");
+  const history = sessions.filter((s) => s.status === "closed");
   const justClosed = params.closed ? history.find((s) => s.id === params.closed) : undefined;
-  const salesTotal = sumPoisha((todaySales.data ?? []).map((s) => toPoisha(s.amount ?? 0)));
+  const salesTotal = sumPoisha(todaySales.map((s) => toPoisha(s.amount ?? 0)));
   const money = (n: number) => formatBDT(toPoisha(n), { lang });
 
   return (
@@ -59,11 +64,11 @@ export default async function ClosingPage({ searchParams }: { searchParams: Prom
         <h2 className="mb-3 text-lg font-semibold text-white">{t.closing.todaySales}</h2>
         <div className="grid gap-4 sm:grid-cols-3 lg:grid-cols-6">
           <StatCard label={t.ui.total} value={formatBDT(salesTotal, { lang, decimals: "auto" })} tone="brand" testId="today-sales" />
-          {(todaySales.data ?? []).map((s) => (
+          {todaySales.map((s) => (
             <StatCard key={s.method!} label={t.pos.methods[s.method!]} value={formatBDT(toPoisha(s.amount ?? 0), { lang, decimals: "auto" })} tone={s.method === "due" ? "warn" : "default"} />
           ))}
         </div>
-        {(todaySales.data ?? []).length === 0 ? <p className="mt-2 text-sm text-slate-500">{t.closing.noSales}</p> : null}
+        {todaySales.length === 0 ? <p className="mt-2 text-sm text-slate-500">{t.closing.noSales}</p> : null}
       </section>
 
       <section className="mb-8">
