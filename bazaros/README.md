@@ -63,6 +63,7 @@ supabase/migrations/          001 schema · 002 RLS · 003 views + ledger RPCs �
                               · 007 Phase 5 (cashier read limits, price list, subscription payments)
                               · 008 platform admin (platform_admins, bazaros_admin_* RPCs, manual payments)
                               · 009 plan lock · 010 team management (business_invites, team RPCs)
+                              · 011 product photos (storage bucket bazaros-products)
 supabase/seed/                004 demo data (local only, never pushed)
 supabase/tests/               verify_phase1/4/5.sql, verify_platform_admin.sql, shared helpers + a Docker-free runner
 e2e/                          Playwright tests per phase + mock-gateway.mjs

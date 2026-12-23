@@ -29,7 +29,7 @@ export async function downloadCatalog(supabase: Client, db: PosDb, ctx: PosConte
     fetchAll((from, to) =>
       supabase
         .from("product_variants")
-        .select("id, product_id, name, name_bn, sku, barcode, sale_price, product:products!inner(name, name_bn, unit, track_stock, category_id, is_active)")
+        .select("id, product_id, name, name_bn, sku, barcode, sale_price, product:products!inner(name, name_bn, unit, track_stock, category_id, image_url, is_active)")
         .eq("business_id", ctx.businessId)
         .eq("is_active", true)
         .eq("product.is_active", true)
@@ -73,6 +73,7 @@ export async function downloadCatalog(supabase: Client, db: PosDb, ctx: PosConte
     salePrice: toPoisha(v.sale_price),
     onHand: v.product.track_stock ? toMilli(onHand.get(v.id) ?? 0) : null,
     categoryId: v.product.category_id,
+    photo: v.product.image_url,
     search: searchText(v.product.name, v.product.name_bn, v.name !== "Default" ? v.name : null, v.name_bn, v.sku, v.barcode),
   }));
   const customers: Customer[] = contacts.map((c) => ({

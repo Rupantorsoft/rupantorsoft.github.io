@@ -185,3 +185,12 @@ Settings (they apply immediately):
    new staff need Supabase's confirmation email to sign up, and the built-in mailer sends only 2 an hour.
 
 No new environment variables.
+
+## 9. Product photos
+
+In the Supabase SQL editor, run `supabase/migrations/011_product_photos.sql` once, inside `begin; … commit;`. It creates
+the storage bucket `bazaros-products` and its access rules. Until then, saving a product with a photo shows an error and
+saves nothing; products without a photo work as before.
+
+Photos are shrunk in the browser (usually under 150 KB), and count towards the Supabase plan's storage limit.
+No new environment variables.

@@ -177,6 +177,10 @@ BazarOS migrations into the root `supabase/` folder, or the other way round.
   invoices and `stock_movements` refer to the row. `v_product_stock` still returns removed variants, so every screen
   that reads it filters with `removedVariantIds()`. Restore from "Removed items" on `/app/inventory`. A counter sale made
   from an old catalog is parked as failed (`invalid_item`) until the item is restored and the sync retried.
+- **Product photos** (migration 011): one per product, shared by its variants. The browser shrinks the photo first
+  (`preparePhoto`, 800 px, WebP/JPEG), the Server Action uploads it to the public-read bucket `bazaros-products` as
+  `<business_id>/<random>.webp`, and `products.image_url` keeps that PATH, never a URL. Show it with `<ProductPhoto>`.
+  A changed photo gets a new name, so browsers may keep each file for a year.
 - New SQL for this phase: `create_product`, `void_expense` (+ `expense_void` ledger type), `void_invoice`,
   views `v_customer_statement` and `v_sales_by_method` (migrations 005–006, tested by `verify_phase4.sql`).
 - **Realtime** (`LiveRefresh`): call `supabase.realtime.setAuth(session.access_token)` BEFORE joining a
@@ -302,7 +306,7 @@ BazarOS migrations into the root `supabase/` folder, or the other way round.
 ```bash
 npm install
 npm run db:start      # local Supabase (API :55321, DB :55322, Studio :55323); applies migrations + seed
-npm run db:reset      # re-apply migrations 001–010 and seed 004
+npm run db:reset      # re-apply migrations 001–011 and seed 004
 npm run db:verify     # every supabase/tests/verify_*.sql (RLS, ledger, POS, Phase 4–5 RPCs) - rolls back
 npm run db:lint       # Supabase database linter
 npm run db:types      # regenerate src/lib/database.types.ts
