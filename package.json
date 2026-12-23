@@ -8,7 +8,7 @@
     "dev": "tailwindcss -i ./src/styles.css -o ./assets/css/styles.css --watch",
     "cms:dev": "node scripts/cms-dev/server.mjs",
     "typecheck": "tsc -p tsconfig.json && cd supabase/functions && deno check **/*.ts",
-    "lint": "deno lint supabase/functions assets/js/reachflow assets/js/account assets/js/cms scripts/cms-dev",
+    "lint": "deno lint supabase/functions assets/js/reachflow assets/js/account assets/js/cms assets/js/session.js scripts/cms-dev",
     "test": "npm run test:functions && npm run test:db && npm run test:iam && npm run test:cms",
     "test:functions": "cd supabase/functions && deno test --allow-env _shared/",
     "test:db": "node --test supabase/tests/migrations.test.mjs",

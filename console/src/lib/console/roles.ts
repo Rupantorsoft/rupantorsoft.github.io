@@ -10,3 +10,5 @@ export function isAssignable(value: string): value is (typeof ASSIGNABLE_ROLES)[
 }
 
 export const POSTPILOT_ROLES: Record<string, string> = { owner: "মালিক", editor: "এডিটর", approver: "অনুমোদনকারী" };
+
+export const ORG_ROLES: Record<string, string> = { owner: "মালিক", admin: "অ্যাডমিন", member: "সদস্য" };

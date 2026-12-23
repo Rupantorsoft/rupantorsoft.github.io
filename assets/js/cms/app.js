@@ -1,6 +1,6 @@
 // @ts-check
 /**
- * CMS dashboard shell (/admin/): checks who is signed in, builds the menu from
+ * CMS dashboard shell (/admin/cms/): checks who is signed in, builds the menu from
  * their permissions and shows one screen at a time from the address (#/content).
  *
  * Hiding a menu item is only for clarity. The database functions refuse
@@ -40,6 +40,15 @@ const SCREENS = [
   { path: 'settings', label: () => t('Settings', 'সেটিংস'), icon: 'sliders-horizontal', needs: ['settings', 'update'], view: settings },
 ];
 
+/** The rest of the admin, for super admins. The same list as in console/src/app/admin/nav.tsx. */
+const ADMIN_LINKS = [
+  { href: '/admin', label: () => t('Overview', 'ওভারভিউ'), icon: 'gauge' },
+  { href: '/admin/organizations', label: () => t('Organizations', 'অর্গানাইজেশন'), icon: 'building-2' },
+  { href: '/admin/users', label: () => t('Users and roles', 'ইউজার ও রোল'), icon: 'users' },
+  { href: '/admin/entitlements', label: () => t('Software access', 'সফটওয়্যার অ্যাক্সেস'), icon: 'key-round' },
+  { href: '/admin/audit', label: () => t('Audit log', 'অডিট লগ'), icon: 'scroll-text' },
+];
+
 const $ = (/** @type {string} */ selector) => /** @type {HTMLElement} */ (document.querySelector(selector));
 const main = $('[data-main]');
 const nav = $('[data-nav]');
@@ -62,8 +71,13 @@ const screens = () => SCREENS.filter((s) => has(...s.needs));
 
 function renderShell() {
   const active = currentHash?.split('/')[1];
-  nav.innerHTML = screens().map((s) =>
+  const isAdmin = identity.member.role === 'super_admin';
+  nav.innerHTML = (isAdmin ? `<p class="cms-hint hidden px-3 pb-1 lg:block">${t('Website CMS', 'ওয়েবসাইট CMS')}</p>` : '') + screens().map((s) =>
     `<a class="cms-nav" href="#/${s.path}"${s.path === active ? ' aria-current="page"' : ''}>${icon(s.icon)}${s.label()}</a>`).join('');
+  const admin = $('[data-admin-nav]');
+  admin.hidden = !isAdmin;
+  admin.innerHTML = `<p class="cms-hint hidden px-3 pb-1 lg:block">${t('Admin', 'অ্যাডমিন')}</p>${ADMIN_LINKS.map((l) =>
+    `<a class="cms-nav" href="${l.href}">${icon(l.icon)}${l.label()}</a>`).join('')}`;
   $('[data-user]').innerHTML = `<span class="max-w-40 truncate text-sm font-medium text-cms-strong">${esc(identity.member.name)}</span>${roleBadge(identity.member.role)}`;
   renderLogout();
   document.title = `${SCREENS.find((s) => s.path === active)?.label() ?? 'CMS'} — Rupantorsoft CMS`;
@@ -132,8 +146,8 @@ async function start() {
   mountThemeToggle($('[data-theme-toggle]'));
   renderLogout();
   main.innerHTML = loading();
-  if (!(await isSignedIn())) return goToLogin();
   try {
+    if (!(await isSignedIn())) return goToLogin();
     const me = await api.me();
     if (!me.member) {
       const text = me.inactive

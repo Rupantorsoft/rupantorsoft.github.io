@@ -21,6 +21,7 @@ const IAM = '20261224000000_iam_schema.sql';
 const HOOK = '20261224000100_iam_access_token_hook.sql';
 const CONSOLE = '20261225000000_iam_console.sql';
 const CONSOLE_FIX = '20261225000100_iam_console_update_where.sql';
+const ADMIN = '20261226000000_iam_admin.sql';
 
 const PEOPLE = ['boss', 'owner', 'coowner', 'cashier', 'gone', 'poster', 'approver', 'wallet', 'idle', 'bzadmin', 'rfadmin', 'ppadmin', 'editor', 'reader'];
 const id = Object.fromEntries(PEOPLE.map((p, i) => [p, `00000000-0000-4000-8000-${String(i + 1).padStart(12, '0')}`]));
@@ -217,20 +218,25 @@ test('login token: organization, role and apps, and still a token when the hook 
   await assert.rejects(db.query(`select iam.access_token_hook('{}')`), /permission denied/);
 });
 
+/** Supabase's API refuses an UPDATE or DELETE without WHERE, also inside functions. PGlite doesn't, so read them. */
+async function noBareWrites(db) {
+  const functions = await rows(db, `select p.proname, p.prosrc from pg_proc p join pg_namespace n on n.oid = p.pronamespace
+    where n.nspname = 'iam' or (n.nspname = 'public' and p.proname ~ '^(console|admin)_')`);
+  assert.ok(functions.length > 5);
+  for (const { proname, prosrc } of functions) {
+    const statements = prosrc.replace(/--.*$/gm, '').split(';').map((s) => s.trim());
+    const unsafe = statements.filter((s) => /(^|\b(begin|then|else)\s+)(update|delete from)\b/i.test(s) && !/\bwhere\b/i.test(s));
+    assert.deepEqual(unsafe, [], `${proname} has an UPDATE or DELETE without WHERE`);
+  }
+}
+
 test('console: each person sees their own organization and apps, only owners see the people', async () => {
   const db = await products();
   await migrate(db);
   await db.exec(read('supabase/migrations', CONSOLE));
   await db.exec(read('supabase/migrations', CONSOLE_FIX));
 
-  // Supabase's API refuses these; PGlite doesn't, so read the functions the API reaches.
-  const { rows: bodies } = await db.query(`select proname, prosrc from pg_proc where oid in ('public.console_overview()'::regprocedure, 'iam.sync()'::regprocedure)`);
-  assert.equal(bodies.length, 2);
-  for (const { proname, prosrc } of bodies) {
-    const statements = prosrc.replace(/--.*$/gm, '').split(';').map((s) => s.trim());
-    const unsafe = statements.filter((s) => /(^|\b(begin|then|else)\s+)(update|delete from)\b/i.test(s) && !/\bwhere\b/i.test(s));
-    assert.deepEqual(unsafe, [], `${proname} has an UPDATE or DELETE without WHERE`);
-  }
+  await noBareWrites(db);
 
   const overview = async (who) => {
     await db.exec(`set role authenticated; select set_config('request.jwt.claim.sub', '${id[who] ?? ''}', false);`);
@@ -272,4 +278,87 @@ test('console: each person sees their own organization and apps, only owners see
   await assert.rejects(db.query('select public.console_overview()'), /permission denied/);
   await db.exec('reset role; set role authenticated');
   await assert.rejects(db.query('select * from iam.sync_runs'), /permission denied/);
+});
+
+test('admin: only super admins get in, and every change is applied and logged', async () => {
+  const db = await products();
+  await db.exec(`create table public.audit_log (id bigint generated always as identity primary key, workspace_id uuid, actor_id uuid,
+    action text not null, target_id text, details jsonb not null default '{}', created_at timestamptz not null default now())`);
+  await migrate(db);
+  for (const file of [CONSOLE, CONSOLE_FIX, ADMIN]) await db.exec(read('supabase/migrations', file));
+  await noBareWrites(db);
+  /** Calls the function as this person, the way the API does. */
+  const as = async (who, call, params = []) => {
+    await db.exec(`set role authenticated; select set_config('request.jwt.claim.sub', '${id[who] ?? ''}', false);`);
+    try {
+      return (await rows(db, `select public.${call} as r`, params))[0].r;
+    } finally {
+      await db.exec('reset role');
+    }
+  };
+
+  assert.deepEqual(await as('boss', 'admin_me()'), { cms: 'super_admin', bazaros: 'admin' });
+  assert.deepEqual(await as('rfadmin', 'admin_me()'), { reachflow: 'admin' });
+  assert.deepEqual(await as('reader', 'admin_me()'), {}, 'a CMS client is not staff');
+  const CALLS = ['admin_overview()', 'admin_organizations()', `admin_organization('${SHOP1}')`, `admin_set_entitlement('${SHOP1}', 'bazaros', false)`,
+    'admin_users()', `admin_set_staff('${id.editor}', 'bazaros', true)`, 'admin_audit()'];
+  for (const who of ['nobody', 'owner', 'editor', 'bzadmin']) {
+    for (const call of CALLS) await assert.rejects(as(who, call), /not_authorized/, `${who} ${call}`);
+  }
+  await db.exec('set role anon');
+  for (const call of ['admin_me()', ...CALLS]) await assert.rejects(db.query(`select public.${call}`), /permission denied/);
+  await db.exec('reset role; set role authenticated');
+  await assert.rejects(db.query('select iam.require_super_admin()'), /permission denied/);
+  await db.exec('reset role');
+
+  const overview = await as('boss', 'admin_overview()');
+  assert.equal(overview.users, PEOPLE.length);
+  assert.equal(overview.sync_error, null);
+  assert.equal(overview.apps.bazaros, 1);
+
+  const list = await as('boss', `admin_organizations('RAHIM')`);
+  assert.deepEqual([list.total, list.rows[0].name, list.rows[0].owner_email, list.rows[0].members], [1, 'Rahim Store', 'owner@example.com', 3]);
+  assert.equal((await as('boss', `admin_organizations('%')`)).total, 0, 'the search is literal');
+  const org = list.rows[0].id;
+  const detail = await as('boss', 'admin_organization($1)', [org]);
+  assert.deepEqual(detail.shops.map((s) => [s.name, s.plan]), [['Rahim Store', 'growth'], ['দ্বিতীয় দোকান', 'pro']]);
+  assert.equal(detail.people[0].org_role, 'owner');
+  assert.equal(await as('boss', `admin_organization('${id.boss}')`), null);
+
+  // Turning an app off survives the next sync. The same click twice is logged once.
+  for (let i = 0; i < 2; i++) await as('boss', 'admin_set_entitlement($1, $2, false)', [org, 'reachflow']);
+  await db.query('select iam.sync()');
+  assert.deepEqual((await as('boss', 'admin_organization($1)', [org])).apps, { bazaros: true, reachflow: false });
+  await assert.rejects(as('boss', `admin_set_entitlement($1, 'cms', true)`, [org]), /invalid_input/);
+
+  // A panel given here opens the product's own admin, and taking it away closes it.
+  for (const [module, table] of [['bazaros', 'app_private.platform_admins'], ['reachflow', 'public.reachflow_admins'], ['postpilot', 'public.platform_admins']]) {
+    const listed = async () => (await rows(db, `select 1 from ${table} where user_id = $1`, [id.editor])).length;
+    await as('boss', 'admin_set_staff($1, $2, true)', [id.editor, module]);
+    assert.equal(await listed(), 1);
+    assert.equal((await as('editor', 'admin_me()'))[module], 'admin');
+    await as('boss', 'admin_set_staff($1, $2, false)', [id.editor, module]);
+    assert.equal(await listed(), 0);
+  }
+  await assert.rejects(as('boss', `admin_set_staff($1, 'cms', true)`, [id.editor]), /invalid_input/);
+  assert.deepEqual((await as('boss', `admin_users('', 0, true)`)).rows.map((u) => u.email.split('@')[0]).sort(), ['boss', 'bzadmin', 'editor', 'ppadmin', 'rfadmin']);
+  assert.equal((await as('boss', `admin_users('CASHIER@')`)).rows[0].orgs[0].name, 'Rahim Store');
+
+  // All logs in one list, without a shop's figures, and paging loses nothing written at the same moment.
+  await db.query(`insert into public.audit_logs (business_id, actor_id, action, entity_type, new_data) values ($1, $2, 'sale.voided', 'sale', '{"total": 987654}')`, [SHOP1, id.cashier]);
+  await db.query(`insert into public.audit_log (workspace_id, actor_id, action) select $1, $2, 'post.publish' from generate_series(1, 60)`, [WS, id.poster]);
+  const first = await as('boss', 'admin_audit()');
+  assert.equal(first.filter((l) => l.source === 'postpilot').length, 60);
+  const older = await as('boss', 'admin_audit($1)', [first.at(-1).at]);
+  const all = [...first, ...older];
+  assert.equal(new Set(all.map((l) => l.key)).size, all.length);
+  assert.deepEqual([...new Set(all.map((l) => l.source))].sort(), ['admin', 'bazaros', 'postpilot']);
+  assert.ok(!JSON.stringify(all).includes('987654'));
+  const admin = await as('boss', `admin_audit(null, 'admin')`);
+  assert.equal(admin.length, 7);
+  assert.deepEqual([admin.at(-1).action, admin.at(-1).actor, admin.at(-1).target], ['app.disable', 'boss@example.com', 'Rahim Store · reachflow']);
+
+  // Losing the CMS role closes the admin at once, before any sync or new token.
+  await db.query(`update cms.members set role = 'editor' where user_id = $1`, [id.boss]);
+  await assert.rejects(as('boss', 'admin_overview()'), /not_authorized/);
 });
