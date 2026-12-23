@@ -2,7 +2,7 @@
 
 import { Loader2, MailCheck } from "lucide-react";
 import Link from "next/link";
-import { useActionState } from "react";
+import { useActionState, useEffect } from "react";
 import { forgotAction, googleAction, loginAction, resetAction, signupAction, type FormState } from "./actions";
 import { ERRORS, type ErrorKey } from "./errors";
 
@@ -17,6 +17,11 @@ export type Mode = keyof typeof FORMS;
 
 export function AuthForm({ mode, next, error }: { mode: Mode; next?: string; error?: ErrorKey }) {
   const [state, action, pending] = useActionState<FormState, FormData>(FORMS[mode].action, { error });
+  const busy = pending || Boolean(state.go);
+
+  useEffect(() => {
+    if (state.go) location.replace(state.go);
+  }, [state.go]);
 
   if (state.sent) {
     return (
@@ -76,8 +81,8 @@ export function AuthForm({ mode, next, error }: { mode: Mode; next?: string; err
             {ERRORS[state.error]}
           </p>
         )}
-        <button type="submit" disabled={pending} className="btn btn-primary">
-          {pending && <Loader2 aria-hidden className="size-4 animate-spin" />}
+        <button type="submit" disabled={busy} className="btn btn-primary">
+          {busy && <Loader2 aria-hidden className="size-4 animate-spin" />}
           {FORMS[mode].button}
         </button>
       </form>

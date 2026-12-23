@@ -46,7 +46,10 @@
 
   <div class="mx-auto max-w-[90rem] gap-8 px-4 py-6 sm:px-6 lg:flex">
     <aside class="hidden lg:w-52 lg:shrink-0" data-signed-in>
-      <nav class="mb-6 flex gap-1 overflow-x-auto lg:sticky lg:top-24 lg:mb-0 lg:flex-col" aria-label="CMS" data-nav></nav>
+      <div class="mb-6 space-y-3 lg:sticky lg:top-24 lg:mb-0 lg:space-y-6">
+        <nav class="flex gap-1 overflow-x-auto lg:flex-col" aria-label="Admin" data-admin-nav hidden></nav>
+        <nav class="flex gap-1 overflow-x-auto lg:flex-col" aria-label="CMS" data-nav></nav>
+      </div>
     </aside>
     <main id="main" class="min-w-0 flex-1" data-main></main>
   </div>

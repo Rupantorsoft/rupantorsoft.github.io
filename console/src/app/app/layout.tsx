@@ -14,7 +14,7 @@ export default async function ConsoleLayout({ children }: { children: React.Reac
             <Image src="/auth/logo.webp" alt="" width={28} height={28} unoptimized />
           </a>
           <div className="order-last w-full sm:order-none sm:w-auto sm:flex-1">
-            <MainNav />
+            <MainNav staff={session.globalRole !== "user"} />
           </div>
           <form action="/auth/logout" method="post" className="ml-auto flex min-w-0 items-center gap-3">
             <span className="hidden truncate text-sm text-slate-400 md:block">{session.email}</span>

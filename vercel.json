@@ -9,7 +9,7 @@
     { "source": "/dashboard{/}?", "destination": "/app", "permanent": false },
     {
       "source": "/login{/}?",
-      "missing": [{ "type": "query", "key": "next" }, { "type": "query", "key": "code" }, { "type": "query", "key": "error" }],
+      "missing": [{ "type": "query", "key": "code" }, { "type": "query", "key": "error" }],
       "destination": "/auth/login",
       "permanent": false
     }
@@ -23,6 +23,8 @@
     { "source": "/auth/:path*", "destination": "https://rupantorsoft-console.vercel.app/auth/:path*" },
     { "source": "/app", "destination": "https://rupantorsoft-console.vercel.app/app" },
     { "source": "/app/:path*", "destination": "https://rupantorsoft-console.vercel.app/app/:path*" },
+    { "source": "/admin{/}?", "destination": "https://rupantorsoft-console.vercel.app/admin" },
+    { "source": "/admin/:path*", "destination": "https://rupantorsoft-console.vercel.app/admin/:path*" },
     { "source": "/_next/:path*", "destination": "https://rupantorsoft-console.vercel.app/_next/:path*" }
   ]
 }

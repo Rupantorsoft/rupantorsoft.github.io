@@ -7,7 +7,7 @@ import type { AppSlug } from "@/lib/auth/claims";
 import { APP_INFO } from "@/lib/console/apps";
 
 /** Signs the person in to a product and goes there. */
-export function OpenButton({ app, to, className, label, children }: { app: AppSlug; to?: "billing"; className: string; label?: string; children: React.ReactNode }) {
+export function OpenButton({ app, to, className, label, children }: { app: AppSlug; to?: "billing" | "admin"; className: string; label?: string; children: React.ReactNode }) {
   const router = useRouter();
   const [state, setState] = useState<"idle" | "busy" | "failed">("idle");
 

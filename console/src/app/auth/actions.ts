@@ -1,7 +1,7 @@
 "use server";
 
 import { redirect } from "next/navigation";
-import { HOME, safeNext } from "@/lib/auth/safe-next";
+import { HOME, isOurs, safeNext } from "@/lib/auth/safe-next";
 import { getSupabase } from "@/lib/auth/session";
 import { callbackUrl } from "@/lib/config";
 import { errorKey, type ErrorKey } from "./errors";
@@ -13,6 +13,14 @@ export interface FormState {
   name?: string;
   /** An email is on its way. */
   sent?: boolean;
+  /** Signed in: the browser loads this address itself. */
+  go?: string;
+}
+
+/** After redirect() to a page another app serves, Next.js would show our own 404 page instead. */
+function enter(next: string): FormState {
+  if (isOurs(next)) redirect(next);
+  return { go: next };
 }
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -25,7 +33,7 @@ export async function loginAction(_prev: FormState, form: FormData): Promise<For
   const supabase = await getSupabase();
   const { error } = await supabase.auth.signInWithPassword({ email, password: password(form) });
   if (error) return { error: errorKey(error), email };
-  redirect(safeNext(text(form, "next")));
+  return enter(safeNext(text(form, "next")));
 }
 
 export async function signupAction(_prev: FormState, form: FormData): Promise<FormState> {
@@ -43,7 +51,7 @@ export async function signupAction(_prev: FormState, form: FormData): Promise<Fo
   if (error) return { error: errorKey(error), email, name };
   // Supabase answers the same way for an email that already has an account, so this reveals nothing.
   if (!data.session) return { sent: true, email };
-  redirect(next);
+  return enter(next);
 }
 
 /** Emails a reset link. The answer is the same whether or not the email has an account. */

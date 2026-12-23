@@ -2,7 +2,7 @@
  * Local CMS: serves the website and answers the CMS API from an in-memory
  * database with sample data. Nothing here talks to Supabase.
  *
- *   npm run cms:dev     then open http://localhost:8000/admin/
+ *   npm run cms:dev     then open http://localhost:8000/admin/cms/
  *
  * It serves scripts/cms-dev/backend.js (with the Role Switcher) in place of
  * assets/js/cms/backend.js. Restart it to reset the data.
@@ -71,5 +71,5 @@ const server = createServer(async (req, res) => {
 
 // This computer only: the Role Switcher lets anyone who can reach the server act as any sample user.
 server.listen(PORT, '127.0.0.1', () => {
-  console.log(`CMS with sample data: http://localhost:${PORT}/admin/   (Ctrl+C to stop, restart to reset)`);
+  console.log(`CMS with sample data: http://localhost:${PORT}/admin/cms/   (Ctrl+C to stop, restart to reset)`);
 });

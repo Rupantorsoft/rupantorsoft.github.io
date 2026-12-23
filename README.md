@@ -8,9 +8,9 @@ Source for [rupantorsoft.com](https://rupantorsoft.com), deployed by Vercel from
 ```
 index.html                          Agency homepage (dark theme)
 404.html                            Not-found page (Vercel serves it for any unknown URL)
-login/index.html                    /login — old login page, now only for the CMS (/login/?next=/admin/); otherwise vercel.json sends /login to /auth/login
+login/index.html                    /login — old login page, now only for returns from Google; otherwise vercel.json sends /login to /auth/login
 dashboard/index.html                old product picker; vercel.json redirects it to /app
-admin/index.html                    /admin — CMS: content, users and roles, audit log (see "CMS" below)
+admin/cms/index.html                /admin/cms — CMS: content, users and roles, audit log (see "CMS" below); the rest of /admin is in console/
 content/index.html                  /content — shows what the CMS publishes, with gated content
 saas/index.html                     /saas — software hub
 saas/postpilot/index.html           /saas/postpilot — Post Pilot product page
@@ -111,7 +111,7 @@ inner paths from the icon's SVG into a new `<symbol>`.
 The shared login (`/auth`) and the customer console (`/app`) are in `console/`; see `console/README.md`. The
 "লগইন / কনসোল" button on every public page leads to `/app`, which asks visitors to log in first.
 
-`/login` stays only because the CMS keeps its own session: `vercel.json` sends every other visit to `/auth/login`,
+`vercel.json` sends `/login` to `/auth/login` (the old page only answers returns from Google)
 and `/dashboard` to `/app`. `/app` opens products with the `account-open` Edge Function, which gives a single-use
 login token. Never copy one session's refresh token into several products: Supabase treats the second use as theft
 and ends the session.
@@ -121,13 +121,13 @@ Set up once:
 1. Supabase → Authentication → URL Configuration → Redirect URLs: add `https://rupantorsoft.com/login/**`.
 2. `supabase functions deploy account-open` (no new secrets).
 
-## CMS (`/admin`, `/content`)
+## CMS (`/admin/cms`, `/content`)
 
 Try it with sample data, without touching Supabase:
 
 ```bash
 npm install
-npm run cms:dev     # http://localhost:8000/admin/ , restart to reset
+npm run cms:dev     # http://localhost:8000/admin/cms/ , restart to reset
 npm run test:cms    # permissions, workflow and security tests for all four roles
 ```
 
@@ -155,9 +155,9 @@ Going live:
 1. Run `supabase/migrations/20261223000200_cms_schema.sql`, then `20261223000300_cms_api.sql`,
    then `20261223000400_cms_client_access.sql` (`supabase db push`, or paste them into the SQL editor in that order).
    If the first two are already in place, run only the third.
-2. Add yourself, with the email you use at `/login`:
+2. Add yourself, with the email you log in with:
    `insert into cms.members (email, name, role) values ('you@example.com', 'Your name', 'super_admin');`
-3. Open `/admin/`. Invite others under Users and send them the link; no email goes out automatically, and an
+3. Open `/admin/cms/`. Invite others under Users and send them the link; no email goes out automatically, and an
    invitation only works for an account whose email is confirmed.
 
 ## Shared identity (`iam`)
@@ -171,6 +171,8 @@ The production database has no migration history, so run files by hand in the SQ
 2. Run `supabase/reports/iam_access_report.sql` (read-only) and look over who becomes super admin, staff and customer.
 3. Run `supabase/migrations/20261224000000_iam_schema.sql`. It returns the counts, or stops and changes nothing if a
    shop owner, member or admin would lose access.
+
+4. For the console and the admin, run the later `*_iam_*.sql` files too (`console/README.md`, "Going live").
 
 `select iam.sync();` brings it up to date at any time. The super admin is the active CMS super admin (see "Going live" above).
 How to undo it is at the top of the migration. Tests: `npm run test:iam`.

@@ -16,3 +16,8 @@ export function safeNext(raw: string | null | undefined): string {
   if (url.pathname.startsWith("//")) return HOME;
   return url.pathname + url.search + url.hash;
 }
+
+/** Whether this app serves the path. The website and the products serve the rest of rupantorsoft.com. */
+export function isOurs(path: string): boolean {
+  return /^\/(app|auth|admin)([/?#]|$)/.test(path) && !/^\/admin\/cms([/?#]|$)/.test(path);
+}

@@ -27,7 +27,7 @@ export async function proxy(request: NextRequest) {
   const { pathname, searchParams, search } = request.nextUrl;
   let target: URL | null = null;
   // /app/open answers scripts, so it says "signed out" itself.
-  if (!session && (pathname === "/app" || pathname.startsWith("/app/")) && !pathname.startsWith("/app/open/")) {
+  if (!session && /^\/(app|admin)(\/|$)/.test(pathname) && !pathname.startsWith("/app/open/")) {
     target = publicUrl("/auth/login");
     if (pathname + search !== HOME) target.searchParams.set("next", pathname + search);
   } else if (session && (pathname === "/auth/login" || pathname === "/auth/signup")) {
@@ -40,4 +40,4 @@ export async function proxy(request: NextRequest) {
 }
 
 // callback, logout and token handle the cookie themselves.
-export const config = { matcher: ["/app/:path*", "/auth/login", "/auth/signup", "/auth/forgot", "/auth/reset"] };
+export const config = { matcher: ["/app/:path*", "/admin/:path*", "/auth/login", "/auth/signup", "/auth/forgot", "/auth/reset"] };

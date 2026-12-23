@@ -9,6 +9,11 @@ export const PLAN_NAMES: Record<string, string> = { free: "Free", starter: "Star
 
 const date = new Intl.DateTimeFormat("bn-BD", { day: "numeric", month: "long", year: "numeric", timeZone: "Asia/Dhaka" });
 const money = new Intl.NumberFormat("bn-BD", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const number = new Intl.NumberFormat("bn-BD");
+const dateTime = new Intl.DateTimeFormat("bn-BD", { dateStyle: "medium", timeStyle: "short", timeZone: "Asia/Dhaka" });
+export const count = (value: number) => number.format(value);
+export const day = (iso: string) => date.format(new Date(iso));
+export const moment = (iso: string) => dateTime.format(new Date(iso));
 export const taka = (amount: number) => `৳${money.format(amount)}`;
 
 /** One line about a shop's plan. Only informs: BazarOS decides itself when a shop is locked. */

@@ -14,5 +14,5 @@
     "skipLibCheck": true,
     "types": []
   },
-  "include": ["assets/js/reachflow/**/*.js", "assets/js/account/**/*.js", "assets/js/cms/**/*.js", "scripts/cms-dev/backend.js", "types/**/*.d.ts"]
+  "include": ["assets/js/reachflow/**/*.js", "assets/js/account/**/*.js", "assets/js/cms/**/*.js", "assets/js/session.js", "scripts/cms-dev/backend.js", "types/**/*.d.ts"]
 }

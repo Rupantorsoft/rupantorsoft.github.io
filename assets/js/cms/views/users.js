@@ -99,7 +99,7 @@ export default async function usersView(root, ctx) {
       });
       if (!done) return;
       await refresh();
-      const link = `${location.origin}/admin/`;
+      const link = `${location.origin}/admin/cms/`;
       await openDialog({
         title: t('Now send them the link', 'এবার লিংকটি পাঠান'),
         body: `<p>${t(`No email is sent automatically. Ask ${esc(done.name)} to open this link and sign in, or sign up, with ${esc(done.email)}.`, `কোনো ইমেইল নিজে থেকে যায় না। ${esc(done.name)}-কে এই লিংক খুলে ${esc(done.email)} দিয়ে লগইন বা সাইন আপ করতে বলুন।`)}</p>

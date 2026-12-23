@@ -15,11 +15,13 @@ const LINKS = [
   { href: "/app/settings/billing", label: "বিলিং" },
 ];
 
-export function MainNav() {
+/** "Admin" is only a link: /admin checks who may open it. */
+export function MainNav({ staff }: { staff: boolean }) {
   const path = usePathname();
+  const links = staff ? [...LINKS, { href: "/admin", label: "অ্যাডমিন" }] : LINKS;
   return (
     <nav aria-label="কনসোল" className="-mx-1 flex gap-1 overflow-x-auto px-1">
-      {LINKS.map(({ href, label }) => (
+      {links.map(({ href, label }) => (
         <Link key={href} href={href} aria-current={path === href ? "page" : undefined} className="nav-link">
           {label}
         </Link>

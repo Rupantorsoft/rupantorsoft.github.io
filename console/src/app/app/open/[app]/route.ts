@@ -25,8 +25,10 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
     return answer({ error: "open_failed" }, 502);
   }
 
+  // The product decides itself whether the person may open its admin panel.
+  const to = request.nextUrl.searchParams.get("to");
   if (app === "bazaros") {
-    const next = request.nextUrl.searchParams.get("to") === "billing" ? "/app/settings/billing" : "/app";
+    const next = to === "billing" ? "/app/settings/billing" : to === "admin" ? "/admin" : "/app";
     const query = new URLSearchParams({ token_hash: opened.token_hash, type: "email", next });
     return answer({ url: `/saas/bazaros/auth/callback?${query}` });
   }
@@ -38,7 +40,7 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
     console.error("verifyOtp failed", app, verifyError?.message);
     return answer({ error: "open_failed" }, 502);
   }
-  if (app === "reachflow") return answer({ url: "/saas/reachflow/dashboard/", reachflow: data.session });
+  if (app === "reachflow") return answer({ url: `/saas/reachflow/${to === "admin" ? "admin" : "dashboard"}/`, reachflow: data.session });
 
   // Post Pilot takes a ready session in the URL fragment, which is never sent to a server.
   const hash = new URLSearchParams({
@@ -47,5 +49,5 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
     expires_in: String(data.session.expires_in),
     token_type: "bearer",
   });
-  return answer({ url: `/postpilot/auth/callback#${hash}` });
+  return answer({ url: `/postpilot/auth/callback${to === "admin" ? "?next=/admin" : ""}#${hash}` });
 }

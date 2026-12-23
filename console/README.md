@@ -1,7 +1,7 @@
 # Rupantorsoft console
 
-The shared login (`/auth`) and the customer console (`/app`) of rupantorsoft.com, a Next.js app with its own Vercel
-project. The internal admin (`/admin`) will be added here.
+The shared login (`/auth`), the customer console (`/app`) and the internal admin (`/admin`) of rupantorsoft.com, a
+Next.js app with its own Vercel project.
 
 ## How the shared session works
 
@@ -37,13 +37,29 @@ project. The internal admin (`/admin`) will be added here.
   the products first, at most once a minute. While it is missing or failing, `/app` shows the apps in the login token.
 - Shop roles and plans stay BazarOS's: the team page calls the same `bazaros_*` functions as BazarOS does.
 
+## The internal admin
+
+| Address | What it does | Who |
+|---|---|---|
+| `/admin` | Overview, or just the menu for staff who are not super admins | All staff |
+| `/admin/organizations`, `/admin/organizations/{id}` | Every customer: people, shops, plans and apps | Super admins |
+| `/admin/users` | Every account, and who may open a product's own admin | Super admins |
+| `/admin/entitlements` | Turns an app on or off for an organization | Super admins |
+| `/admin/audit` | The shared log together with those of the CMS, BazarOS and Post Pilot | Super admins |
+| `/admin/cms/` | The website CMS: a static page of the website (`../admin/cms/`), not of this app, so use `<a>` | CMS members |
+
+- A super admin is an active `super_admin` in the CMS. The `public.admin_*` functions check that on every call, and log
+  every change in `iam.audit_logs`. The login token is never trusted for this.
+- Product admins stay in the products' own lists until stage 7. `/admin/users` changes those lists.
+- An app that is off disappears from `/app`. The product itself only follows once it uses the shared session (stage 6).
+
 ## Work on it
 
 ```bash
 npm install
 npm run dev                     # uses the live accounts; see .env.example to point it at a local Supabase
 npm run check                   # types, lint, unit tests, build
-npm run e2e                     # login and console against a stand-in for Supabase; build first
+npm run e2e                     # login, console and admin against a stand-in for Supabase; build first
 ```
 
 ## Going live
@@ -58,3 +74,5 @@ npm run e2e                     # login and console against a stand-in for Supab
    `iam.access_token_hook`. Log in once and check that `/app` lists your apps. To undo, turn it off.
 6. Run `../supabase/migrations/20261225000000_iam_console.sql`, then `20261225000100_iam_console_update_where.sql`, in the
    SQL editor. The first one's header says how to undo both.
+7. Run `../supabase/migrations/20261226000000_iam_admin.sql`. Until then `/admin` only leads CMS members to the CMS. Its
+   header says how to undo it.

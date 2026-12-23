@@ -2,7 +2,7 @@ import path from "node:path";
 import type { NextConfig } from "next";
 
 /**
- * Served under https://rupantorsoft.com/auth (later also /app and /admin) through rewrites in the root
+ * Served under https://rupantorsoft.com/auth, /app and /admin through rewrites in the root
  * vercel.json. There is no basePath, because the three areas sit at the root of the site.
  */
 // Behind the rewrite the browser's Origin (rupantorsoft.com) differs from this deployment's host, and

@@ -2,6 +2,8 @@
  * Stand-in for the parts of Supabase the console uses, for tests only. Tokens carry the claims that
  * iam.access_token_hook adds, except for nohook@example.com, whose token is what a failing hook gives.
  * boss@example.com owns a shop where cashier@example.com works; for other people console_overview fails.
+ * boss is also the super admin, rfadmin@example.com has only ReachFlow's admin panel, client@example.com is a
+ * CMS client, and for noadmin@example.com admin_me fails, as before its migration is run.
  */
 import { createHmac, randomUUID } from "node:crypto";
 import { createServer } from "node:http";
@@ -19,6 +21,13 @@ const newTeam = () => [
   { id: "00000000-0000-4000-8000-0000000000a2", email: "cashier@example.com", role: "cashier", pending: false, is_self: false },
 ];
 let team = newTeam();
+const ORG = "00000000-0000-4000-8000-0000000000b1";
+const newOrg = () => ({ id: ORG, name: "Test Traders", plan: "growth", owner_email: "boss@example.com", created_at: "2026-01-01T00:00:00Z", members: 2, apps: { bazaros: true, reachflow: true } as Record<string, boolean> });
+let org = newOrg();
+const newStaff = (): Record<string, Record<string, string>> => ({ "boss@example.com": { cms: "super_admin", bazaros: "admin" }, "rfadmin@example.com": { reachflow: "admin" } });
+let staff = newStaff();
+const CASHIER = "00000000-0000-4000-8000-0000000000c2";
+let log: object[] = [];
 /** Single-use, as account-open's tokens are. */
 const loginTokens = new Map<string, string>();
 
@@ -97,7 +106,14 @@ createServer(async (request, response) => {
   switch (url.pathname) {
     case "/test/reset":
       team = newTeam();
+      org = newOrg();
+      staff = newStaff();
+      log = [];
       return send(200, {});
+    case "/rest/v1/rpc/admin_me":
+      return email === "noadmin@example.com" ? send(404, { code: "PGRST202", message: "Could not find the function" }) : send(200, staff[email ?? ""] ?? {});
+    case "/rest/v1/rpc/cms_me":
+      return send(200, { member: email === "client@example.com" ? { role: "client" } : null });
     case "/rest/v1/rpc/bazaros_accept_invites":
       return send(200, 0);
     case "/rest/v1/rpc/console_overview":
@@ -126,6 +142,42 @@ createServer(async (request, response) => {
     case "/rest/v1/rpc/bazaros_remove_member":
       team = team.filter((m) => m.id !== body.p_id);
       return send(200, null);
+  }
+
+  if (!url.pathname.startsWith("/rest/v1/rpc/admin_")) return send(404, {});
+  if (staff[email ?? ""]?.cms !== "super_admin") return send(403, { code: "42501", message: "not_authorized: super admins only" });
+  const write = (action: string, target: string) =>
+    log.unshift({ key: `admin${log.length}`, at: "2026-12-23T10:00:00.123456+00:00", source: "admin", action, actor: email, target_type: "x", target });
+  switch (url.pathname.slice("/rest/v1/rpc/".length)) {
+    case "admin_overview":
+      return send(200, { users: 1234, new_users: 3, organizations: 1, staff: 2, apps: { bazaros: 1, reachflow: 1 }, plans: { growth: 1 }, sync_error: null });
+    case "admin_organizations": {
+      const rows = org.name.toLowerCase().includes(body.p_search.toLowerCase()) ? [org] : [];
+      return send(200, { total: rows.length, rows });
+    }
+    case "admin_organization":
+      if (body.p_id !== ORG) return send(200, null);
+      return send(200, {
+        ...org,
+        shops: [{ id: SHOP, name: "Test Shop", plan: "growth", status: "active", trial_ends_at: null, current_period_end: "2099-01-01T00:00:00Z" }],
+        people: [{ id: CASHIER, email: "cashier@example.com", name: "Cashier", org_role: "member", apps: { bazaros: "cashier" } }],
+      });
+    case "admin_set_entitlement":
+      org.apps[body.p_app] = body.p_active;
+      write(body.p_active ? "app.enable" : "app.disable", `${org.name} · ${body.p_app}`);
+      return send(200, null);
+    case "admin_users": {
+      const row = { id: CASHIER, email: "cashier@example.com", name: "Cashier", created_at: "2026-01-01T00:00:00Z", last_sign_in_at: null, staff: staff["cashier@example.com"] ?? {}, orgs: [{ id: ORG, name: org.name, role: "member" }] };
+      const rows = !body.p_staff || staff["cashier@example.com"] ? [row] : [];
+      return send(200, { total: rows.length, rows });
+    }
+    case "admin_set_staff":
+      if (body.p_on) staff["cashier@example.com"] = { [body.p_module]: "admin" };
+      else delete staff["cashier@example.com"];
+      write(body.p_on ? "staff.grant" : "staff.revoke", `cashier@example.com · ${body.p_module}`);
+      return send(200, null);
+    case "admin_audit":
+      return send(200, body.p_source && body.p_source !== "admin" ? [] : log);
     default:
       return send(404, {});
   }
