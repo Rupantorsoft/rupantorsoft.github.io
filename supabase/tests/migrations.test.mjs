@@ -147,6 +147,19 @@ test('RLS: users see only their own rows and only the public columns', async () 
   assert.equal(Number(await one(db, `select usd_to_bdt from reachflow_settings`)), 125);
 });
 
+test('RLS: a turned-off service stays readable for customers who ordered it', async () => {
+  const { db, serviceId } = await setup();
+  await db.query(`select reachflow_credit_wallet($1, 500, 'topup', gen_random_uuid())`, [U1]);
+  await db.query(`select reachflow_create_order($1, $2, 'https://instagram.com/p/x', 100, 100, null, null, null, 10)`, [U1, serviceId]);
+  await db.query(`update reachflow_services set is_active = false`);
+
+  await asUser(db, U1);
+  assert.deepEqual((await db.query(`select display_name from reachflow_services`)).rows, [{ display_name: 'Instagram Likes' }]);
+  await assert.rejects(db.query(`select provider_rate_usd from reachflow_services`), /permission denied/);
+  await asUser(db, U2);
+  assert.equal((await db.query(`select display_name from reachflow_services`)).rows.length, 0);
+});
+
 test('anon can read the public catalog and exchange rate only', async () => {
   const { db } = await setup();
   await db.exec(`set role anon;`);

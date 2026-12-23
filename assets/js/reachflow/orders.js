@@ -8,7 +8,7 @@
 import {
   callFunction,
   esc,
-  fetchServices,
+  fetchServicesById,
   formatBdt,
   formatDateTime,
   formatDuration,
@@ -47,10 +47,15 @@ const highlight = new URLSearchParams(location.search).get('new');
 
 const session = await requireSession();
 const shell = await mountShell('orders', session);
-try {
-  state.services = new Map((await fetchServices()).map((s) => [s.id, s]));
-} catch (error) {
-  console.error('[reachflow] services', error);
+
+/** Loads the services of the listed orders, once each. */
+async function loadServices() {
+  const missing = [...new Set(state.orders.map((o) => o.service_id))].filter((id) => !state.services.has(id));
+  try {
+    for (const s of await fetchServicesById(missing)) state.services.set(s.id, s);
+  } catch (error) {
+    console.error('[reachflow] services', error);
+  }
 }
 
 async function load() {
@@ -63,6 +68,7 @@ async function load() {
   const rows = /** @type {PublicOrder[]} */ (data ?? []);
   state.hasMore = rows.length > state.limit;
   state.orders = rows.slice(0, state.limit);
+  await loadServices();
   render();
 }
 

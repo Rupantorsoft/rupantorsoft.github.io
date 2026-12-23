@@ -61,7 +61,7 @@ export interface PlaceOrderResult {
  * 1. validate  2. create Pending order + debit wallet (one transaction)
  * 3. send to provider with our UUID as order_refference
  * 4a. success: store provider order ID
- * 4b. provider error / network / timeout: mark Failed and refund in full
+ * 4b. provider error / network / timeout: refund in full and mark Failed
  */
 export async function placeOrder(deps: Deps, userId: string, body: Partial<PlaceOrderRequest>): Promise<PlaceOrderResult> {
   const { store, provider } = deps;
@@ -73,6 +73,10 @@ export async function placeOrder(deps: Deps, userId: string, body: Partial<Place
   if (!service || !service.is_active) throw new HttpError('service_unavailable', 'This service is not available right now.');
 
   const v = validateOrder(body, service);
+  // The page sends the total it showed; never charge more than that.
+  if (typeof body.expected_total_bdt === 'number' && v.totalBdt > body.expected_total_bdt + 0.005) {
+    throw new HttpError('price_changed', 'The price of this service has changed. Check the new total and order again.');
+  }
 
   let orderId: string;
   try {
@@ -107,22 +111,36 @@ export async function placeOrder(deps: Deps, userId: string, body: Partial<Place
     }));
   } catch (error) {
     console.error('[reachflow-order] fulfilment failed', { orderId, error: errorText(error), raw: (error as SAFollowError)?.raw });
-    await store.updateOrder(orderId, { status: 'Failed', provider_error: errorText(error) });
+    // Refund first: if it fails, the order stays Pending without a provider ID
+    // and the sync job's orphan cleanup retries the refund.
     await store.refundOrder(orderId, v.totalBdt, 'order_refund', 'Order could not be started; refunded in full');
+    await store.updateOrder(orderId, { status: 'Failed', provider_error: errorText(error) });
     const order = await store.getOrder(orderId);
     return { ok: false, order: order!, balance: await store.getBalance(userId) };
   }
 
   // The provider has the order now: never refund from here on, even if saving the ID fails.
   try {
-    await store.updateOrder(orderId, { provider_order_id: providerOrderId });
+    await saveProviderOrderId(store, orderId, providerOrderId);
   } catch (error) {
     console.error('[reachflow-order] could not save provider order ID', { orderId, providerOrderId, error: errorText(error) });
-    await store.updateOrder(orderId, { provider_order_id: providerOrderId }).catch(() => {});
+    // `provider_error` keeps the orphan cleanup from refunding an order that is being delivered.
+    await store.updateOrder(orderId, { provider_error: `unsaved provider order ID: ${providerOrderId}` }).catch(() => {});
   }
 
   const order = await store.getOrder(orderId);
   return { ok: true, order: order!, balance: await store.getBalance(userId) };
+}
+
+async function saveProviderOrderId(store: ReachflowStore, orderId: string, providerOrderId: number): Promise<void> {
+  for (let attempt = 1;; attempt++) {
+    try {
+      return await store.updateOrder(orderId, { provider_order_id: providerOrderId });
+    } catch (error) {
+      if (attempt === 3) throw error;
+      await new Promise((resolve) => setTimeout(resolve, 200 * attempt));
+    }
+  }
 }
 
 /* ------------------------------------------------------------------ */
@@ -176,8 +194,14 @@ export async function syncStatuses(deps: Deps, options: SyncOptions = {}): Promi
       }
 
       try {
-        const status = mapProviderStatus(entry.status) ?? order.status;
         const remains = entry.remains === null ? order.remains : Math.max(0, Math.trunc(entry.remains));
+        let status = mapProviderStatus(entry.status) ?? order.status;
+        if (status === 'Partial' && entry.remains === null) {
+          // Partial is final, so closing the order now would skip the refund. Wait for the count.
+          console.error('[reachflow-sync] partial order without remains', { orderId: order.id });
+          summary.errors++;
+          status = order.status;
+        }
 
         // Refund first: if the status update below fails, the next run retries
         // and the refund RPC is idempotent.

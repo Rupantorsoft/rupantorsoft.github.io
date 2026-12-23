@@ -18,10 +18,14 @@ const alertBox = $('[data-alert]');
 const notice = $('[data-notice]');
 
 const LOGIN_URL = `${location.origin.replace('://www.', '://')}${ROUTES.login}`;
+const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 const params = new URLSearchParams(location.search);
 const rawNext = params.get('next') ?? '';
 // Only same-site ReachFlow paths, never an open redirect.
-const next = /^\/saas\/reachflow\/[\w\-/]*$/.test(rawNext) ? rawNext : ROUTES.dashboard;
+const next = /^\/saas\/reachflow\/[\w\-/]*(\?[\w\-=&%+.]*)?$/.test(rawNext) ? rawNext : ROUTES.dashboard;
+
+/** Set on the link in the password reset email. */
+let resetting = params.get('mode') === 'reset';
 
 if (SHARED_SESSION) {
   location.replace(`/auth/${params.get('mode') === 'signup' ? 'signup' : 'login'}?next=${encodeURIComponent(next)}`);
@@ -57,7 +61,20 @@ function applyMode() {
   $('[data-switch]').textContent = signup ? 'লগইন করুন' : 'অ্যাকাউন্ট খুলুন';
   document.title = `${signup ? 'অ্যাকাউন্ট খুলুন' : 'লগইন'} — ReachFlow`;
   $('[data-password-hint]').classList.toggle('hidden', !signup);
+  $('[data-forgot]').classList.toggle('hidden', signup);
   /** @type {HTMLInputElement} */ (form.elements.namedItem('password')).autocomplete = signup ? 'new-password' : 'current-password';
+}
+
+/** Turns the form into "choose a new password" for someone who opened a reset link. */
+function showReset() {
+  $('[data-title]').textContent = 'নতুন পাসওয়ার্ড দিন';
+  $('[data-subtitle]').textContent = 'এখন থেকে এই পাসওয়ার্ড দিয়ে লগইন করবেন।';
+  $('[data-label]').textContent = 'পাসওয়ার্ড সেভ করুন';
+  document.title = 'নতুন পাসওয়ার্ড — ReachFlow';
+  document.querySelectorAll('[data-signin-only]').forEach((part) => part.classList.add('hidden'));
+  $('[data-forgot]').classList.add('hidden');
+  $('[data-password-hint]').classList.remove('hidden');
+  /** @type {HTMLInputElement} */ (form.elements.namedItem('password')).autocomplete = 'new-password';
 }
 
 /** @param {unknown} error */
@@ -68,6 +85,8 @@ function translate(error) {
   if (e.code === 'email_not_confirmed') return 'আগে আপনার ইমেইল কনফার্ম করুন। ইনবক্স (আর স্প্যাম ফোল্ডার) দেখুন।';
   if (e.code === 'user_already_exists' || msg.includes('already registered')) return 'এই ইমেইলে আগেই অ্যাকাউন্ট আছে। লগইন করুন।';
   if (e.code === 'weak_password') return 'আরও শক্তিশালী পাসওয়ার্ড দিন (অন্তত ৮ অক্ষরের)।';
+  if (e.code === 'same_password') return 'নতুন পাসওয়ার্ডটি আগেরটির থেকে আলাদা হতে হবে।';
+  if (e.code === 'email_address_not_authorized') return 'এই মুহূর্তে ইমেইল পাঠানো যাচ্ছে না। Facebook-এ আমাদের মেসেজ দিন।';
   if (e.status === 429) return 'অনেকবার চেষ্টা করা হয়েছে। কয়েক মিনিট পরে আবার চেষ্টা করুন।';
   if (!navigator.onLine || msg.includes('fetch')) return 'সংযোগ করা যায়নি। ইন্টারনেট কানেকশন দেখুন।';
   return 'কিছু একটা সমস্যা হয়েছে। আবার চেষ্টা করুন।';
@@ -79,11 +98,17 @@ function enable(/** @type {boolean} */ on) {
 }
 
 /* Coming back from Google / an email link: wait for the code exchange. */
-if (params.get('error_description')) showAlert(params.get('error_description'));
+const linkFailed = params.has('error') || params.has('error_description');
 const { data } = await supabase.auth.getSession();
-if (data.session) {
+if (resetting && data.session && !linkFailed) {
+  showReset();
+  enable(true);
+} else if (data.session) {
   location.replace(next);
 } else {
+  if (resetting) showAlert('পাসওয়ার্ড বদলানোর লিংকটি আর কাজ করছে না। “পাসওয়ার্ড ভুলে গেছেন?” চেপে নতুন লিংক নিন।');
+  else if (linkFailed) showAlert('লগইন সম্পূর্ণ হয়নি। আবার চেষ্টা করুন।');
+  resetting = false;
   applyMode();
   enable(true);
 }
@@ -117,12 +142,47 @@ toggle.addEventListener('click', () => {
   toggle.querySelector('[data-eye-hide]')?.classList.toggle('hidden', !show);
 });
 
+$('[data-forgot]').addEventListener('click', async () => {
+  showAlert(null);
+  showNotice(null);
+  const emailInput = /** @type {HTMLInputElement} */ (form.elements.namedItem('email'));
+  const email = emailInput.value.trim().toLowerCase();
+  if (!EMAIL.test(email)) {
+    showAlert('আগে উপরের ঘরে আপনার ইমেইল লিখুন, তারপর আবার চাপুন।');
+    emailInput.focus();
+    return;
+  }
+  enable(false);
+  const { error } = await supabase.auth.resetPasswordForEmail(email, { redirectTo: `${LOGIN_URL}?mode=reset` });
+  if (error) {
+    console.error('[reachflow] reset', error);
+    showAlert(translate(error));
+  } else {
+    showNotice(`${email} ঠিকানায় অ্যাকাউন্ট থাকলে পাসওয়ার্ড বদলানোর লিংক পাঠানো হয়েছে। এই ব্রাউজারেই লিংকটি খুলুন।`);
+  }
+  enable(true);
+});
+
+/** Saves the new password chosen after opening a reset link. */
+async function savePassword(/** @type {string} */ password) {
+  if (password.length < 8) return showAlert('পাসওয়ার্ডে অন্তত ৮টি অক্ষর দিন।');
+  enable(false);
+  setBusy(submit, true);
+  const { error } = await supabase.auth.updateUser({ password });
+  if (!error) return location.replace(ROUTES.dashboard);
+  console.error('[reachflow] reset', error);
+  showAlert(translate(error));
+  setBusy(submit, false);
+  enable(true);
+}
+
 form.addEventListener('submit', async (event) => {
   event.preventDefault();
   showAlert(null);
+  if (resetting) return savePassword(String(new FormData(form).get('password') ?? ''));
   const email = String(new FormData(form).get('email') ?? '').trim().toLowerCase();
   const password = String(new FormData(form).get('password') ?? '');
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) return showAlert('সঠিক ইমেইল ঠিকানা লিখুন।');
+  if (!EMAIL.test(email)) return showAlert('সঠিক ইমেইল ঠিকানা লিখুন।');
   if (password.length < (mode === 'signup' ? 8 : 1)) return showAlert(mode === 'signup' ? 'পাসওয়ার্ডে অন্তত ৮টি অক্ষর দিন।' : 'আপনার পাসওয়ার্ড লিখুন।');
 
   enable(false);
@@ -136,6 +196,8 @@ form.addEventListener('submit', async (event) => {
     }
     const { data: result, error } = await supabase.auth.signUp({ email, password, options: { emailRedirectTo: `${LOGIN_URL}?next=${encodeURIComponent(next)}` } });
     if (error) throw error;
+    // With email confirmation on, Supabase answers for an existing account with a user that has no identities.
+    if (result.user?.identities?.length === 0) throw { code: 'user_already_exists' };
     if (result.session) {
       location.replace(next);
       return;

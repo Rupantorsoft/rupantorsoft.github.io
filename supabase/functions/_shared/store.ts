@@ -52,7 +52,7 @@ export interface ReachflowStore {
   getBalance(userId: string): Promise<number>;
   /** Active orders with a provider ID, least recently synced first. */
   listActiveOrders(limit: number): Promise<OrderRow[]>;
-  /** Pending orders that never got a provider ID and are older than `olderThan`. */
+  /** Pending orders that never reached the provider (no provider ID, no recorded error) and are older than `olderThan`. */
   listOrphanedOrders(olderThan: Date, limit: number): Promise<OrderRow[]>;
   /** Orders with a refill in flight. */
   listOpenRefills(limit: number): Promise<OrderRow[]>;
@@ -140,6 +140,7 @@ export class SupabaseStore implements ReachflowStore {
       .select('*')
       .eq('status', 'Pending')
       .is('provider_order_id', null)
+      .is('provider_error', null)
       .lt('created_at', olderThan.toISOString())
       .limit(limit);
     if (error) throw error;

@@ -21,7 +21,7 @@
   'use strict';
 
   const STORAGE_KEY = 'rs-lang';
-  const DICT_URL = '/assets/js/i18n-en.js?v=5';
+  const DICT_URL = '/assets/js/i18n-en.js?v=6';
   const root = document.documentElement;
 
   // Bangla script, minus the taka sign (৳), which English uses as well.
