@@ -17,6 +17,35 @@ export const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_VwRu4JqHhKPxVYHYRCfQpA_1
 
 export const ROUTES = { login: '/login/', dashboard: '/dashboard/' };
 
+const NEXT_KEY = 'rupantorsoft-next';
+
+/**
+ * Remembers ?next= while the visitor signs in, including the trip to Google and back.
+ * Only our own CMS pages count, so a crafted login link cannot lead to another site.
+ * @param {URLSearchParams} params
+ */
+export function rememberNext(params) {
+  const next = params.get('next');
+  try {
+    if (next && /^\/(admin|content)\/(\?[^#]*)?$/.test(next)) sessionStorage.setItem(NEXT_KEY, next);
+    // A plain visit to the login page forgets an old one; ?code= and ?error= are the way back from Google.
+    else if (!params.has('code') && !params.has('error')) sessionStorage.removeItem(NEXT_KEY);
+  } catch {
+    /* storage blocked: the visitor lands on the dashboard */
+  }
+}
+
+/** Where to go after signing in. */
+export function afterLogin() {
+  try {
+    const next = sessionStorage.getItem(NEXT_KEY);
+    sessionStorage.removeItem(NEXT_KEY);
+    return next ?? ROUTES.dashboard;
+  } catch {
+    return ROUTES.dashboard;
+  }
+}
+
 /** @type {SupabaseClient} */
 export const supabase = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {
   auth: {
