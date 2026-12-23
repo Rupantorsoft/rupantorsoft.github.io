@@ -36,8 +36,10 @@ export default async function WorkspaceLayout({ children }: { children: React.Re
       </div>
 
       <header className="sticky top-0 z-40 border-b border-white/[0.06] bg-ink-950/80 backdrop-blur-xl">
-        <div className="mx-auto grid max-w-7xl grid-cols-[1fr_auto] items-center gap-x-3 px-4 sm:px-6 lg:px-8 xl:grid-cols-[1fr_auto_1fr]">
-          <div className="flex h-16 min-w-0 items-center gap-3">
+        {/* xl: the side columns never get narrower than their content, so the menu can't cover the product chip;
+            if space runs out, the menu scrolls instead. */}
+        <div className="mx-auto grid max-w-7xl grid-cols-[1fr_auto] items-center gap-x-3 px-4 sm:px-6 lg:px-8 xl:grid-cols-[minmax(max-content,1fr)_minmax(0,auto)_minmax(max-content,1fr)]">
+          <div className="flex h-16 min-w-0 items-center gap-2 sm:gap-3">
             <a href="https://rupantorsoft.com" className="flex shrink-0 items-center gap-3" aria-label="Rupantorsoft">
               {/* eslint-disable-next-line @next/next/no-img-element -- tiny static logo, same file as the main site */}
               <img src={withBasePath("/brand/logo-96.webp")} alt="" width={40} height={40} className="size-9" />
@@ -46,8 +48,8 @@ export default async function WorkspaceLayout({ children }: { children: React.Re
               </span>
             </a>
             <span aria-hidden className="h-6 w-px shrink-0 bg-white/10" />
-            <Link href="/app" className="flex min-w-0 items-center gap-2 rounded-xl px-2 py-1.5 transition hover:bg-white/[0.05]">
-              <span aria-hidden className="inline-flex size-7 shrink-0 items-center justify-center rounded-lg bg-gradient-to-br from-brand-300 to-violet-500 text-ink-950">
+            <Link href="/app" className="flex min-w-0 items-center gap-2 rounded-xl px-1 py-1.5 sm:px-2 transition hover:bg-white/[0.05]">
+              <span aria-hidden className="hidden size-7 shrink-0 items-center justify-center rounded-lg bg-gradient-to-br from-brand-300 to-violet-500 text-ink-950 min-[380px]:inline-flex">
                 <svg viewBox="0 0 24 24" className="size-4" fill="none" stroke="currentColor" strokeWidth={2.25} strokeLinecap="round" strokeLinejoin="round">
                   <path d="M15 21v-5a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v5" />
                   <path d="M17.774 10.31a1.12 1.12 0 0 0-1.549 0 2.5 2.5 0 0 1-3.451 0 1.12 1.12 0 0 0-1.548 0 2.5 2.5 0 0 1-3.452 0 1.12 1.12 0 0 0-1.549 0 2.5 2.5 0 0 1-3.77-3.248l2.889-4.184A2 2 0 0 1 7 2h10a2 2 0 0 1 1.653.873l2.895 4.192a2.5 2.5 0 0 1-3.774 3.244" />
@@ -55,15 +57,15 @@ export default async function WorkspaceLayout({ children }: { children: React.Re
                 </svg>
               </span>
               <span className="flex min-w-0 flex-col leading-tight">
-                <span className="font-display text-sm font-bold text-white">BazarOS</span>
-                <span className="truncate text-[11px] text-slate-500" data-testid="workspace-name">{label(workspace)}</span>
+                <span className="truncate font-display text-sm font-bold text-white">BazarOS</span>
+                <span className="truncate text-[11px] text-slate-500 xl:max-w-24" data-testid="workspace-name">{label(workspace)}</span>
               </span>
             </Link>
           </div>
 
           {locked ? null : <AppNav sections={navSectionsFor(mode, role)} />}
 
-          <div className="flex h-16 items-center justify-end gap-1.5 sm:gap-2.5 xl:col-start-3 xl:row-start-1">
+          <div className="flex h-16 items-center justify-end gap-1 sm:gap-2.5 xl:col-start-3 xl:row-start-1">
             <InstallButton />
             <LanguageToggle compact />
             {action ? (
