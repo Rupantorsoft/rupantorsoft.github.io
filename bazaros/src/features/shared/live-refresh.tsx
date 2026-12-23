@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useI18n } from "@/i18n/client";
-import { getSupabaseBrowserClient } from "@/lib/supabase/client";
+import { getAccessToken, getSupabaseBrowserClient } from "@/lib/supabase/client";
 import { cn } from "@/lib/utils";
 
 /**
@@ -28,11 +28,11 @@ export function LiveRefresh({ businessId, tables = ["cash_ledger"] }: { business
     let channel: ReturnType<typeof supabase.channel> | null = null;
     let cancelled = false;
 
-    // Join with the USER's token. The session is read from the cookie asynchronously; a channel that joins
+    // Join with the USER's token. The token is read asynchronously; a channel that joins
     // before that uses the anon key, and RLS then silently filters out every row.
-    void supabase.auth.getSession().then(async ({ data }) => {
-      if (cancelled || !data.session) return;
-      await supabase.realtime.setAuth(data.session.access_token);
+    void getAccessToken().then(async (token) => {
+      if (cancelled || !token) return;
+      await supabase.realtime.setAuth(token);
       if (cancelled) return;
       channel = supabase.channel(`live:${businessId}:${key}`);
       for (const table of key.split(",")) {

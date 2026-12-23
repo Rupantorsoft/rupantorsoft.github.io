@@ -16,7 +16,7 @@ export default async function EntitlementsPage({ searchParams }: { searchParams:
       <h1 className="text-3xl font-bold">সফটওয়্যার অ্যাক্সেস</h1>
       {/* A product looks at this from the day it uses the shared session (stage 6). Say which do, or "off" would mislead. */}
       <p className="mt-2 max-w-2xl text-slate-400">
-        কোন অর্গানাইজেশন কোন সফটওয়্যার পাবে। বন্ধ করলে সেটি কনসোল থেকে সরে যায়। ReachFlow-এ নতুন অর্ডারও বন্ধ হয়, ওয়ালেটের টাকা ঠিক থাকে। BazarOS আর Post Pilot-এ নিজের লগইন দিয়ে এখনো ঢোকা যায়, যতদিন না সেগুলো এই নতুন লগইনে আসে।
+        কোন অর্গানাইজেশন কোন সফটওয়্যার পাবে। বন্ধ করলে সেটি কনসোল থেকে সরে যায়। ReachFlow-এ নতুন অর্ডারও বন্ধ হয়, ওয়ালেটের টাকা ঠিক থাকে। BazarOS-এ দোকান লক হয়ে যায়, হিসাব মোছে না। Post Pilot-এ নিজের লগইন দিয়ে এখনো ঢোকা যায়, যতদিন না সেটি এই নতুন লগইনে আসে।
       </p>
       <SearchForm q={q} label="নাম বা মালিকের ইমেইল" />
       {rows.length > 0 && (

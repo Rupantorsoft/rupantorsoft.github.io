@@ -26,7 +26,7 @@ export async function loginAction(_prev: AuthFormState, form: FormData): Promise
   const password = String(form.get("password") ?? "");
   if (!EMAIL.test(email) || !password) return { error: "invalid_input", email };
 
-  const supabase = await getSupabaseServerClient();
+  const supabase = await getSupabaseServerClient({ own: true });
   const { error } = await supabase.auth.signInWithPassword({ email, password });
   if (error) return { error: authErrorKey(error.code), email };
 
@@ -40,7 +40,7 @@ export async function signupAction(_prev: AuthFormState, form: FormData): Promis
   if (!EMAIL.test(email) || !fullName) return { error: "invalid_input", email };
   if (password.length < 8) return { error: "weak_password", email };
 
-  const supabase = await getSupabaseServerClient();
+  const supabase = await getSupabaseServerClient({ own: true });
   const { data, error } = await supabase.auth.signUp({
     email,
     password,
@@ -59,5 +59,6 @@ export async function signOutAction(): Promise<void> {
   // This device only. The default ("global") would log the owner out of every counter and phone, and out of the
   // other Rupantorsoft apps, which share the same logins.
   await supabase.auth.signOut({ scope: "local" });
+  // With the shared login, src/proxy.ts sends this on to /auth/login.
   redirect("/login");
 }

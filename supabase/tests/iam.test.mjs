@@ -25,6 +25,7 @@ const ADMIN = '20261226000000_iam_admin.sql';
 const ADMIN_FIX = '20261226000100_iam_admin_grant_fix.sql';
 const PP_ADMIN = '20261227000000_postpilot_admin_tools.sql';
 const CLOSED = '20261228000000_app_closed.sql';
+const BZ_OFF = '20261229000000_bazaros_app_off.sql';
 
 const PEOPLE = ['boss', 'owner', 'coowner', 'cashier', 'gone', 'poster', 'approver', 'wallet', 'idle', 'bzadmin', 'rfadmin', 'ppadmin', 'editor', 'reader'];
 const id = Object.fromEntries(PEOPLE.map((p, i) => [p, `00000000-0000-4000-8000-${String(i + 1).padStart(12, '0')}`]));
@@ -469,4 +470,37 @@ test('an app that is off closes for that customer only, and refuses new orders',
   await assert.rejects(db.query(`select public.app_closed('reachflow')`), /permission denied/);
   await db.exec('reset role; set role authenticated');
   await assert.rejects(db.query(`select iam.app_closed('${id.owner}', 'reachflow')`), /permission denied/);
+});
+
+test('BazarOS off for an organization locks its shops, and on unlocks them', async () => {
+  const db = await products();
+  await migrate(db);
+  await db.exec(read('supabase/migrations', BZ_OFF));
+  const as = async (who, sql) => {
+    await db.exec(`set role authenticated; select set_config('request.jwt.claim.sub', '${id[who]}', false);`);
+    try {
+      return await rows(db, sql);
+    } finally {
+      await db.exec('reset role');
+    }
+  };
+  const access = (who) => as(who, 'select business_id, locked, reason from public.bazaros_plan_access() order by 1');
+  const addContact = (who) => as(who, `insert into public.contacts (business_id, contact_type, name) values ('${SHOP1}', 'customer', 'x') returning id`);
+  const set = (on) => db.query(`update iam.app_entitlements set is_active = $1 where app_slug = 'bazaros'`, [on]);
+
+  assert.deepEqual(await access('owner'), [], 'nothing is locked by the migration');
+  await addContact('cashier');
+  await set(false);
+  assert.deepEqual(await access('cashier'), [SHOP1, SHOP2].map((business_id) => ({ business_id, locked: true, reason: 'app_off' })));
+  assert.deepEqual(await access('gone'), [], 'only active members see it');
+  await assert.rejects(addContact('cashier'), /plan_ended/);
+  assert.equal((await as('owner', `select id from public.contacts where business_id = '${SHOP1}'`)).length, 1, 'still readable');
+
+  await set(true);
+  assert.deepEqual(await access('owner'), []);
+  await addContact('cashier');
+  // The plan lock works as before: the second shop's plan has ended.
+  await db.exec(`update app_private.plan_lock set enabled_at = now() - interval '60 days';
+    update public.subscriptions set current_period_end = now() - interval '50 days' where business_id = '${SHOP2}'`);
+  assert.deepEqual((await access('owner')).filter((r) => r.locked), [{ business_id: SHOP2, locked: true, reason: 'plan_ended' }]);
 });

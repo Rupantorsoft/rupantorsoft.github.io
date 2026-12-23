@@ -21,7 +21,8 @@ export default async function LockedPage() {
   if (!planNotice?.locked) redirect("/app");
   const l = t.planLock;
   const noPlan = planNotice.reason === "no_plan";
-  const isOwner = workspace.role === "owner";
+  const appOff = planNotice.reason === "app_off"; // a new plan would not open it
+  const isOwner = workspace.role === "owner" && !appOff;
   const [helpBefore, helpAfter] = l.help.split("{link}");
 
   return (
@@ -31,15 +32,15 @@ export default async function LockedPage() {
       </span>
       <h1 className="text-2xl font-bold tracking-tight text-white">{noPlan ? l.noPlanTitle : l.title}</h1>
       <p className="text-slate-300">
-        {fill(l.reason[planNotice.reason], { date: formatDate(planNotice.endedAt, lang) })} {!isOwner ? l.staffNext : noPlan ? l.noPlanNext : l.ownerNext}
+        {fill(l.reason[planNotice.reason], { date: formatDate(planNotice.endedAt, lang) })} {appOff ? l.appOffNext : !isOwner ? l.staffNext : noPlan ? l.noPlanNext : l.ownerNext}
       </p>
-      {noPlan ? null : <p className="text-sm text-slate-400">{l.safe}</p>}
+      {noPlan || appOff ? null : <p className="text-sm text-slate-400">{l.safe}</p>}
       <div className="mt-2 flex flex-wrap justify-center gap-3">
         {isOwner ? <Link href="/app/settings/billing" className={buttonVariants({ size: "lg" })}>{noPlan ? l.choosePlan : l.renew}</Link> : null}
         {/* Not a <Link>: a full page load, so the app bar comes back with the shop. */}
         <a href={withBasePath("/app")} className={buttonVariants({ size: "lg", variant: "outline" })}>{l.recheck}</a>
       </div>
-      {workspace.businessType === "retail" && !noPlan ? <p className="text-sm text-slate-400">{l.unsent}</p> : null}
+      {workspace.businessType === "retail" && !noPlan && !appOff ? <p className="text-sm text-slate-400">{l.unsent}</p> : null}
       <p className="text-sm text-slate-400">
         {helpBefore}
         <a href={SITE_LINKS.facebook} target="_blank" rel="noreferrer" className="text-brand-300 underline underline-offset-4 hover:text-brand-200">{l.contact}</a>

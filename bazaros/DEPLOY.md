@@ -58,6 +58,7 @@ Apply each new `supabase/migrations/NNN_*.sql` in the Supabase SQL editor (or th
    | `NEXT_PUBLIC_SITE_URL` | `https://rupantorsoft.com/saas/bazaros` (must end with `/saas/bazaros`) |
    | `NEXT_PUBLIC_SUPABASE_URL` | the Supabase project URL |
    | `NEXT_PUBLIC_SUPABASE_ANON_KEY` | the anon / publishable key (the only key the browser gets) |
+   | `NEXT_PUBLIC_SHARED_SESSION` | empty = the shared login at `/auth`; `off` = BazarOS's own login pages (redeploy after changing it) |
    | `SUPABASE_SERVICE_ROLE_KEY` | service-role key (**server only**; used by payment webhooks) |
    | `BKASH_BASE_URL`, `BKASH_APP_KEY`, `BKASH_APP_SECRET`, `BKASH_USERNAME`, `BKASH_PASSWORD` | from bKash (sandbox first; the default URL is the sandbox) |
    | `SSLCOMMERZ_STORE_ID`, `SSLCOMMERZ_STORE_PASSWORD`, `SSLCOMMERZ_IS_SANDBOX` | from SSLCommerz (`SSLCOMMERZ_IS_SANDBOX=false` for live) |

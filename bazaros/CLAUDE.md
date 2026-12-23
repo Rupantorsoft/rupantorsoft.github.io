@@ -16,7 +16,7 @@ BazarOS migrations into the root `supabase/` folder, or the other way round.
 | Production URL | `https://rupantorsoft.com/saas/bazaros` |
 | Next.js `basePath` | `/saas/bazaros`, defined once in `src/lib/base-path.ts` and imported by `next.config.ts` |
 | Landing | `/saas/bazaros` |
-| Auth | `/saas/bazaros/login`, `/saas/bazaros/signup`, `/saas/bazaros/auth/callback` |
+| Auth | The shared login at `/auth/login` (`../console`). `/saas/bazaros/login` and `/signup` lead there |
 | Workspace | `/saas/bazaros/app/{pos,inventory,invoices,contacts,expenses,cashflow,closing,audit,settings}`, `/app/pos/bills`, `/app/settings/billing` |
 | Platform admin | `/saas/bazaros/admin`, `/admin/businesses` (+ `/[id]`), `/admin/payments` (Rupantorsoft staff only, §4d) |
 | API | `/saas/bazaros/api/...` (Route Handlers; webhooks under `/saas/bazaros/api/webhooks/...`) |
@@ -35,8 +35,12 @@ BazarOS migrations into the root `supabase/` folder, or the other way round.
 - Post-login `?next=` targets always go through `safeNext()` (no open redirects).
 - Supabase Auth redirects come from `NEXT_PUBLIC_SITE_URL` (must end with `/saas/bazaros`);
   the callback is `authCallbackUrl()` = `${NEXT_PUBLIC_SITE_URL}/auth/callback`.
-- Auth cookies are named `sb-bazaros-auth` and scoped to `Path=/saas/bazaros` (`AUTH_COOKIE_OPTIONS`),
-  so they never reach the other Rupantorsoft apps on the same origin.
+- **Session:** the shared HttpOnly cookie `rs-session` of rupantorsoft.com (`src/lib/supabase/session-cookie.ts`).
+  `src/proxy.ts` checks and renews it. The browser can't read it: `getSupabaseBrowserClient()` asks `/auth/token` for a
+  short-lived token. Never call `supabase.auth.*` in a Client Component; use `getAccessToken()`.
+- BazarOS's own session from before (`sb-bazaros-auth`, `Path=/saas/bazaros`) is accepted until `OWN_SESSIONS_END`, so
+  counters stay signed in, and is removed once the shared one is there. `NEXT_PUBLIC_SHARED_SESSION=off` goes back to
+  BazarOS's own login pages; use it for local development and e2e, which run without the console.
 - Deployment (`DEPLOY.md`): BazarOS is its own Vercel project `bazaros` (Root Directory `bazaros`, production
   `https://bazaros.vercel.app`). `bazaros/vercel.json` pins its functions to `hnd1` (Tokyo), next to the Supabase
   database (`ap-northeast-1`): every page makes several database round trips, so the two must stay in one region. The website's root `vercel.json` rewrites `/saas/bazaros` and

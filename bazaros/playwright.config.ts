@@ -4,6 +4,7 @@ import { defineConfig, devices } from "@playwright/test";
  * End-to-end tests against a running app and the local Supabase stack (with the demo seed):
  *   npm run db:start && npm run build && npm run start   # then, in another terminal:
  *   npm run e2e
+ * Build with NEXT_PUBLIC_SHARED_SESSION=off: the tests use BazarOS's own login pages, not the console's.
  * Set E2E_BASE_URL to test another server.
  *
  * Billing tests (e2e/phase5.spec.ts) run against e2e/mock-gateway.mjs, which Playwright starts on

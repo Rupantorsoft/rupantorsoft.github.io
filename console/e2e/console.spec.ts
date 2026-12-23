@@ -37,12 +37,12 @@ test("each product opens signed in", async ({ page }) => {
   const visited = await catchProducts(page);
   await login(page, "boss@example.com");
   await page.getByRole("button", { name: "BazarOS ওপেন করুন" }).click();
-  await expect(page).toHaveURL(/\/saas\/bazaros\/auth\/callback\?token_hash=.+&type=email&next=%2Fapp$/);
+  await expect(page).toHaveURL("/saas/bazaros/app");
 
   await page.goto("/app");
   await page.getByRole("button", { name: "ReachFlow ওপেন করুন" }).click();
   await expect(page).toHaveURL("/saas/reachflow/dashboard/");
-  // It uses the shared session, so nothing is handed over (reachflow.spec.ts opens the real page).
+  // Both use the shared session, so nothing is handed over (reachflow.spec.ts opens the real page).
   expect(await page.evaluate(() => localStorage.length)).toBe(0);
 
   await page.goto("/app");
@@ -57,8 +57,8 @@ test("each product opens signed in", async ({ page }) => {
 
 test("a product that can't be opened offers its own login", async ({ page }) => {
   await login(page, "nohook@example.com");
-  await page.getByRole("button", { name: "BazarOS শুরু করুন" }).click();
-  await expect(page.getByRole("link", { name: "সরাসরি লগইন করুন" })).toHaveAttribute("href", "/saas/bazaros/login");
+  await page.getByRole("button", { name: "Post Pilot শুরু করুন" }).click();
+  await expect(page.getByRole("link", { name: "সরাসরি লগইন করুন" })).toHaveAttribute("href", "/saas/postpilot/login/");
 });
 
 test("only our own pages can open a product, and only a known one", async ({ page }) => {
@@ -105,5 +105,5 @@ test("billing shows the shop's plan and the person's wallet", async ({ page }) =
   await expect(page.getByText("Growth")).toBeVisible();
   await expect(page.getByText("৳২৫০.৫০")).toBeVisible();
   await page.getByRole("button", { name: "প্ল্যান বদলান বা বিল দিন" }).click();
-  await expect(page).toHaveURL(/next=%2Fapp%2Fsettings%2Fbilling$/);
+  await expect(page).toHaveURL("/saas/bazaros/app/settings/billing");
 });

@@ -58,14 +58,16 @@ Next.js app with its own Vercel project.
   `reachflow-sync-status` Edge Functions, and `postpilot_admin_*`. Those check the product's admin list, so a super
   admin needs to be on it too. Checking or disconnecting a Facebook Page needs Post Pilot's keys and stays there.
 - An app that is off disappears from `/app`. The product itself follows once it uses the shared session: it asks
-  `public.app_closed(app)`. ReachFlow does, and the database also refuses its new orders.
+  `public.app_closed(app)`. ReachFlow does, and the database also refuses its new orders. BazarOS locks the
+  organization's shops, as it does when a plan ends.
 
 ## Products on the shared session
 
 | Product | Uses it | Switch back to its own login |
 |---|---|---|
 | ReachFlow | Yes, through `../assets/js/session.js` | `SHARED_SESSION = false` in `../assets/js/reachflow/core.js` |
-| BazarOS, Post Pilot | Not yet | |
+| BazarOS | Yes, in its own `src/proxy.ts` and `src/lib/supabase/` | `NEXT_PUBLIC_SHARED_SESSION=off` in its Vercel project, then redeploy |
+| Post Pilot | Not yet | |
 
 Several tabs or products can renew the session at the same moment: Supabase accepts a used refresh token for 10 more
 seconds and gives the same new one. `e2e/reachflow.spec.ts` checks that nobody is logged out by it. Keep "Refresh token
@@ -99,3 +101,5 @@ npm run e2e                     # login, console and admin against a stand-in fo
    Post Pilot's own admin. Its header says how to undo it.
 9. Run `../supabase/migrations/20261228000000_app_closed.sql`. Until then turning ReachFlow off only hides it in `/app`. Its
    header says how to undo it.
+10. Run `../supabase/migrations/20261229000000_bazaros_app_off.sql`. Until then turning BazarOS off only hides it in `/app`.
+    Its header says how to undo it.

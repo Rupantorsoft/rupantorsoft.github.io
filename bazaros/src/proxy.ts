@@ -1,18 +1,35 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { publicAppUrl } from "@/lib/config";
+import { publicAppUrl, publicOrigin, withBasePath } from "@/lib/config";
+import { safeNext } from "@/lib/safe-next";
 import { updateSession } from "@/lib/supabase/proxy";
+import { SHARED_SESSION } from "@/lib/supabase/session-cookie";
 
 const isProtected = (path: string) => path === "/app" || path.startsWith("/app/") || path === "/onboarding" || path === "/admin" || path.startsWith("/admin/");
 const isAuthPage = (path: string) => path === "/login" || path === "/signup";
 
-/** Redirect that keeps any refreshed session cookie. request.nextUrl paths exclude the base path. */
-function redirectTo(request: NextRequest, sessionResponse: NextResponse, pathname: string, next?: string) {
-  // Public origin (rupantorsoft.com behind the rewrite), base path included.
-  const url = publicAppUrl(pathname, request.nextUrl.origin);
-  if (next) url.searchParams.set("next", next);
+/** Redirect that keeps any refreshed session cookie. */
+function redirectTo(url: URL, sessionResponse: NextResponse) {
   const response = NextResponse.redirect(url);
   sessionResponse.cookies.getAll().forEach((cookie) => response.cookies.set(cookie));
   return response;
+}
+
+/**
+ * The page to log in on, coming back to `next` afterwards. Built on the public origin (rupantorsoft.com behind the
+ * rewrite). request.nextUrl paths exclude the base path; the console's /auth pages are outside it.
+ */
+function loginUrl(request: NextRequest, next: string, page: "login" | "signup" = "login") {
+  const { origin, searchParams } = request.nextUrl;
+  if (!SHARED_SESSION) {
+    const url = publicAppUrl(`/${page}`, origin);
+    url.searchParams.set("next", next);
+    return url;
+  }
+  const url = new URL(`/auth/${page}`, publicOrigin(origin));
+  url.searchParams.set("next", withBasePath(safeNext(next)));
+  // The auth callback reports a failed email link this way.
+  if (searchParams.has("error")) url.searchParams.set("error", "link");
+  return url;
 }
 
 export async function proxy(request: NextRequest) {
@@ -20,10 +37,13 @@ export async function proxy(request: NextRequest) {
   const path = request.nextUrl.pathname;
 
   if (isProtected(path) && !user) {
-    return redirectTo(request, response, "/login", `${path}${request.nextUrl.search}`);
+    return redirectTo(loginUrl(request, `${path}${request.nextUrl.search}`), response);
   }
   if (isAuthPage(path) && user) {
-    return redirectTo(request, response, "/app");
+    return redirectTo(publicAppUrl("/app", request.nextUrl.origin), response);
+  }
+  if (isAuthPage(path) && SHARED_SESSION) {
+    return redirectTo(loginUrl(request, request.nextUrl.searchParams.get("next") ?? "/app", path === "/signup" ? "signup" : "login"), response);
   }
   return response;
 }

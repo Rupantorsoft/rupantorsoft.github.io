@@ -38,8 +38,8 @@ Start the app with the test-only gateway settings listed in `playwright.config.t
 
 ```
 src/app/                      routes (basePath /saas/bazaros); api/health, manifest.webmanifest
-src/proxy.ts                  Next 16 proxy: refreshes the Supabase session, guards /app and /onboarding
-src/app/(auth)/, auth/callback login, signup and the Supabase email/OAuth callback
+src/proxy.ts                  Next 16 proxy: refreshes the shared session, guards /app and /onboarding
+src/app/(auth)/, auth/callback BazarOS's own login, used only with NEXT_PUBLIC_SHARED_SESSION=off
 src/app/onboarding/           retail vs service workspace setup
 src/app/app/                  workspace: pos, inventory, invoices, contacts (বাকি খাতা), expenses, cashflow, closing,
                               audit, settings (+ settings/billing)
