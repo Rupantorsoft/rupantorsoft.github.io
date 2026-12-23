@@ -5,7 +5,7 @@
  * Each product keeps its own session, so opening one asks the account-open
  * Edge Function for a single-use login token and hands that to the product:
  * - BazarOS exchanges it on its server (/saas/bazaros/auth/callback).
- * - ReachFlow lives on this origin, so its session is started right here.
+ * - ReachFlow uses the shared login (/auth) and needs nothing.
  * - Post Pilot takes a ready session in the URL fragment, as its login page does.
  */
 
@@ -47,12 +47,8 @@ const OPENERS = {
     return `/saas/bazaros/auth/callback?${query}`;
   },
 
-  reachflow: async (/** @type {string} */ userId) => {
-    const reachflow = await import('../reachflow/core.js');
-    const current = await reachflow.getSession();
-    if (current?.user.id !== userId) await startSession(reachflow.supabase);
-    return reachflow.ROUTES.dashboard;
-  },
+  // Uses the shared login (assets/js/reachflow/core.js).
+  reachflow: () => Promise.resolve('/saas/reachflow/dashboard/'),
 
   postpilot: async () => {
     // Kept in memory only: the Post Pilot app stores this session itself.
@@ -112,7 +108,7 @@ if (!user) {
       enable(false);
       setBusy(button, true);
       try {
-        location.assign(await OPENERS[product](user.id));
+        location.assign(await OPENERS[product]());
       } catch (error) {
         console.error('[dashboard] open', product, error);
         if (/** @type {{ context?: Response }} */ (error).context?.status === 401) {

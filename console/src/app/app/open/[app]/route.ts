@@ -7,9 +7,10 @@ import { isApp } from "@/lib/console/apps";
 const answer = (body: object, status = 200) => NextResponse.json(body, { status, headers: { "Cache-Control": "private, no-store" } });
 
 /**
- * Until a product uses the shared session (stage 6 of the migration), it needs one of its own. This asks the
- * account-open Edge Function for a single-use login token and starts that product's session with it, as
- * /dashboard/ did. POST from our own pages only, because the answer signs someone in.
+ * The address that opens a product signed in. Until a product uses the shared session (stage 6 of the
+ * migration), it needs one of its own: this asks the account-open Edge Function for a single-use login token and
+ * starts that product's session with it, as /dashboard/ did. POST from our own pages only, because the answer
+ * signs someone in.
  */
 export async function POST(request: NextRequest, { params }: { params: Promise<{ app: string }> }) {
   if (request.headers.get("origin") !== siteOrigin()) return answer({ error: "forbidden" }, 403);
@@ -19,14 +20,17 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
   const shared = await getSupabase();
   const { data: claims } = await shared.auth.getClaims();
   if (!claims) return answer({ error: "signed_out" }, 401);
+  // The product decides itself whether the person may open its admin panel.
+  const to = request.nextUrl.searchParams.get("to");
+  // ReachFlow uses the shared session (SHARED_SESSION in assets/js/reachflow/core.js), so there is nothing to start.
+  if (app === "reachflow") return answer({ url: `/saas/reachflow/${to === "admin" ? "admin" : "dashboard"}/` });
+
   const { data: opened, error } = await shared.functions.invoke("account-open", { method: "POST" });
   if (error || typeof opened?.token_hash !== "string") {
     console.error("account-open failed", app, error?.message);
     return answer({ error: "open_failed" }, 502);
   }
 
-  // The product decides itself whether the person may open its admin panel.
-  const to = request.nextUrl.searchParams.get("to");
   if (app === "bazaros") {
     const next = to === "billing" ? "/app/settings/billing" : to === "admin" ? "/admin" : "/app";
     const query = new URLSearchParams({ token_hash: opened.token_hash, type: "email", next });
@@ -40,7 +44,6 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
     console.error("verifyOtp failed", app, verifyError?.message);
     return answer({ error: "open_failed" }, 502);
   }
-  if (app === "reachflow") return answer({ url: `/saas/reachflow/${to === "admin" ? "admin" : "dashboard"}/`, reachflow: data.session });
 
   // Post Pilot takes a ready session in the URL fragment, which is never sent to a server.
   const hash = new URLSearchParams({

@@ -24,6 +24,7 @@ const CONSOLE_FIX = '20261225000100_iam_console_update_where.sql';
 const ADMIN = '20261226000000_iam_admin.sql';
 const ADMIN_FIX = '20261226000100_iam_admin_grant_fix.sql';
 const PP_ADMIN = '20261227000000_postpilot_admin_tools.sql';
+const CLOSED = '20261228000000_app_closed.sql';
 
 const PEOPLE = ['boss', 'owner', 'coowner', 'cashier', 'gone', 'poster', 'approver', 'wallet', 'idle', 'bzadmin', 'rfadmin', 'ppadmin', 'editor', 'reader'];
 const id = Object.fromEntries(PEOPLE.map((p, i) => [p, `00000000-0000-4000-8000-${String(i + 1).padStart(12, '0')}`]));
@@ -425,4 +426,47 @@ test('Post Pilot admin: only its admins get in, limits and suspensions are appli
   await assert.rejects(as('ppadmin', 'postpilot_admin_set_suspended($1, true)', [id.ppadmin]), /admin_protected/);
   assert.deepEqual((await rows(db, `select action, actor_id = $1 as mine, target_id = $2 as theirs from public.audit_log order by id`, [id.ppadmin, id.poster])),
     ['admin.token_limit', 'admin.token_limit', 'admin.suspend', 'admin.restore'].map((action) => ({ action, mine: true, theirs: true })));
+});
+
+test('an app that is off closes for that customer only, and refuses new orders', async () => {
+  const db = await products();
+  await migrate(db);
+  await db.exec(read('supabase/migrations', CLOSED));
+  const closed = async (who, app = 'reachflow') => {
+    await db.exec(`set role authenticated; select set_config('request.jwt.claim.sub', '${id[who]}', false);`);
+    try {
+      return (await rows(db, 'select public.app_closed($1) as r', [app]))[0].r;
+    } finally {
+      await db.exec('reset role');
+    }
+  };
+  const [{ id: service }] = await rows(db, `insert into public.reachflow_services
+    (provider_service_id, provider_name, display_name, platform, category_label, service_type, provider_rate_usd, sell_rate_bdt, min_qty, max_qty)
+    values (1, 'x', 'x', 'facebook', 'Likes', 'Default', 1, 100, 10, 1000) returning id`);
+  const order = (who) => db.query(`select public.reachflow_create_order($1, $2, 'https://facebook.com/x', 100, 100, null, null, null, 10)`, [id[who], service]);
+  const balance = async (who) => Number((await rows(db, 'select balance_bdt as b from public.reachflow_wallets where user_id = $1', [id[who]]))[0].b);
+
+  for (const who of ['wallet', 'owner', 'idle']) assert.equal(await closed(who), false, who);
+  await order('wallet');
+  assert.equal(await balance('wallet'), 490);
+
+  const off = (who) => db.query(`update iam.app_entitlements set is_active = false where app_slug = 'reachflow'
+    and org_id in (select org_id from iam.organization_members where user_id = $1)`, [id[who]]);
+  await off('wallet');
+  assert.equal(await closed('wallet'), true);
+  assert.equal(await closed('wallet', 'bazaros'), false, 'only that app');
+  assert.equal(await closed('owner'), false, 'only that customer');
+  await assert.rejects(order('wallet'), /app_closed/);
+  assert.equal(await balance('wallet'), 490, 'nothing is charged');
+  await order('owner');
+
+  // Off in their own organization, but still theirs through another one.
+  await db.query(`insert into iam.organization_members (org_id, user_id, org_role) select org_id, $1, 'member' from iam.organization_members where user_id = $2`, [id.wallet, id.owner]);
+  await db.query(`insert into iam.member_app_roles (org_id, user_id, app_slug, app_role) select org_id, $1, 'reachflow', 'owner' from iam.organization_members where user_id = $2`, [id.wallet, id.owner]);
+  assert.equal(await closed('wallet'), false);
+
+  await db.exec('set role anon');
+  await assert.rejects(db.query(`select public.app_closed('reachflow')`), /permission denied/);
+  await db.exec('reset role; set role authenticated');
+  await assert.rejects(db.query(`select iam.app_closed('${id.owner}', 'reachflow')`), /permission denied/);
 });

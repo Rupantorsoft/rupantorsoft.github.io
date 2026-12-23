@@ -14,10 +14,17 @@
  * @typedef {import('../../../supabase/functions/_shared/types.ts').OrderStatus} OrderStatus
  * @typedef {import('../../../supabase/functions/_shared/types.ts').ApiError} ApiError
  * @typedef {import('@supabase/supabase-js').SupabaseClient} SupabaseClient
- * @typedef {import('@supabase/supabase-js').Session} Session
+ * @typedef {{ access_token: string, user: Pick<import('@supabase/supabase-js').User, 'id' | 'email' | 'user_metadata'> }} Session
  */
 
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
+import * as shared from '../session.js';
+
+/**
+ * The switch between the shared Rupantorsoft login (/auth) and ReachFlow's own login page.
+ * Set it to false to go back; everyone then logs in once more.
+ */
+export const SHARED_SESSION = true;
 
 export const SUPABASE_URL = 'https://byekvckxvsqsxpsiefzl.supabase.co';
 export const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_VwRu4JqHhKPxVYHYRCfQpA_146IWT-e';
@@ -56,7 +63,7 @@ export const PLATFORM_ORDER = ['facebook', 'instagram', 'tiktok', 'youtube', 'x'
 /* ------------------------------------------------------------------ */
 
 /** @type {SupabaseClient} */
-export const supabase = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {
+export const supabase = SHARED_SESSION ? shared.supabase : createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {
   auth: {
     flowType: 'pkce',
     persistSession: true,
@@ -67,24 +74,69 @@ export const supabase = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {
   },
 });
 
-/** Current session, or null. */
+// ReachFlow's own session from before the switch: nothing uses it, so don't leave it where scripts can read it.
+if (SHARED_SESSION) {
+  try {
+    localStorage.removeItem('reachflow-auth');
+  } catch { /* storage is blocked, so there is nothing in it */ }
+}
+
+/** @param {string} token */
+const sessionFrom = (token) => ({ access_token: token, user: shared.userFrom(token) });
+
+/**
+ * Current session, or null.
+ * @returns {Promise<Session | null>}
+ */
 export async function getSession() {
+  if (SHARED_SESSION) {
+    const token = await shared.accessToken();
+    return token ? sessionFrom(token) : null;
+  }
   const { data } = await supabase.auth.getSession();
   return data.session;
 }
 
+/** To the login page, and back to this page afterwards. */
+function toLogin() {
+  if (SHARED_SESSION) shared.goToLogin();
+  else location.replace(`${ROUTES.login}?next=${encodeURIComponent(location.pathname + location.search)}`);
+}
+
 /** Returns the session or sends the visitor to the login page (coming back here afterwards). */
 export async function requireSession() {
-  const session = await getSession();
+  let session;
+  try {
+    session = await getSession();
+  } catch (error) {
+    stopPage('লগইন যাচাই করা যায়নি', 'ইন্টারনেট কানেকশন দেখে পেজটি রিফ্রেশ করুন।');
+    throw error;
+  }
   if (!session) {
-    const next = encodeURIComponent(location.pathname + location.search);
-    location.replace(`${ROUTES.login}?next=${next}`);
+    toLogin();
     throw new Error('redirecting to login');
   }
-  supabase.auth.onAuthStateChange((event) => {
-    if (event === 'SIGNED_OUT') location.replace(ROUTES.login);
-  });
+  if (SHARED_SESSION) {
+    shared.watchSession(session.user.id);
+  } else {
+    supabase.auth.onAuthStateChange((event) => {
+      if (event === 'SIGNED_OUT') location.replace(ROUTES.login);
+    });
+  }
   return session;
+}
+
+/**
+ * Shows a message in place of the page.
+ * @param {string} title
+ * @param {string} text
+ */
+function stopPage(title, text) {
+  document.querySelector('[data-rf-view]')?.classList.add('hidden');
+  const host = document.querySelector('[data-rf-loading]');
+  if (!host) return;
+  host.className = 'mx-auto max-w-md py-24 text-center text-slate-400';
+  host.innerHTML = `<span class="block text-lg font-semibold text-white">${esc(title)}</span><span class="mt-2 block">${esc(text)}</span>`;
 }
 
 export class ApiRequestError extends Error {
@@ -110,7 +162,7 @@ export class ApiRequestError extends Error {
 export async function callFunction(name, body) {
   const session = await getSession();
   if (!session) {
-    location.replace(ROUTES.login);
+    toLogin();
     throw new ApiRequestError('unauthorized', 'অনুগ্রহ করে লগইন করুন।', 401);
   }
   let response;
@@ -130,7 +182,11 @@ export async function callFunction(name, body) {
   const payload = await response.json().catch(() => null);
   if (!response.ok) {
     const error = /** @type {ApiError | null} */ (payload)?.error;
-    if (response.status === 401) location.replace(ROUTES.login);
+    if (response.status === 401) {
+      // With the shared login, leave only if it really ended: the login page sends signed-in people straight back.
+      if (!SHARED_SESSION) location.replace(ROUTES.login);
+      else if (await shared.accessToken(true).catch(() => '') === null) toLogin();
+    }
     throw new ApiRequestError(error?.code ?? 'internal', toBangla(error?.message ?? 'Something went wrong. Please try again.'), response.status);
   }
   return /** @type {T} */ (payload);
@@ -556,6 +612,7 @@ export async function mountShell(active, session) {
   });
 
   host.querySelector('[data-rf-signout]')?.addEventListener('click', async () => {
+    if (SHARED_SESSION) return shared.signOut();
     // This browser only: the default would end the person's sessions in every Rupantorsoft product.
     await supabase.auth.signOut({ scope: 'local' }).catch(() => {});
     location.replace(ROUTES.login);
@@ -576,6 +633,15 @@ export async function mountShell(active, session) {
   /** @param {number} value */
   const setBalance = (value) => showBalance(formatBdt(value));
   await refreshBalance();
+
+  // Turned off for this customer in /admin. The database refuses the order too. While its function is missing, nothing is off.
+  if (active !== 'admin') {
+    const { data: closed } = await supabase.rpc('app_closed', { p_app: 'reachflow' });
+    if (closed === true) {
+      stopPage('ReachFlow এখন আপনার জন্য বন্ধ আছে', 'আপনার ওয়ালেটের টাকা আর চলমান অর্ডার ঠিক আছে। আবার চালু করতে Facebook-এ আমাদের মেসেজ দিন।');
+      throw new Error('ReachFlow is turned off for this customer');
+    }
+  }
   return { isAdmin: Boolean(isAdmin), refreshBalance, setBalance };
 }
 

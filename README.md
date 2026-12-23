@@ -116,6 +116,9 @@ and `/dashboard` to `/app`. `/app` opens products with the `account-open` Edge F
 login token. Never copy one session's refresh token into several products: Supabase treats the second use as theft
 and ends the session.
 
+ReachFlow uses the shared login through `assets/js/session.js`. Its own login page only leads to `/auth/login`. To go
+back to it, set `SHARED_SESSION = false` in `assets/js/reachflow/core.js`.
+
 Set up once:
 
 1. Supabase → Authentication → URL Configuration → Redirect URLs: add `https://rupantorsoft.com/login/**`.
@@ -223,7 +226,7 @@ npm run check   # typecheck (tsc + deno check), deno lint, unit + DB tests, CSS 
    select vault.create_secret('<REACHFLOW_CRON_SECRET>', 'reachflow_cron_secret');
    ```
 5. **Auth redirect URL:** add `https://rupantorsoft.com/saas/reachflow/login/**` under
-   Authentication → URL Configuration → Redirect URLs (Google / Facebook / email links).
+   Authentication → URL Configuration → Redirect URLs. Only ReachFlow's own login page needs it (see `SHARED_SESSION`).
 6. **Make yourself an admin:**
    `insert into reachflow_admins (user_id) select id from auth.users where email = 'you@…';`
 7. Open `/saas/reachflow/admin/`, set the USD→BDT rate and markup, press **Sync catalog**,

@@ -33,7 +33,7 @@ test("the App Switcher lists only the organization's apps", async ({ page }) => 
   await expect(page.getByRole("button", { name: "Post Pilot শুরু করুন" })).toBeVisible();
 });
 
-test("each product opens with a session of its own", async ({ page }) => {
+test("each product opens signed in", async ({ page }) => {
   const visited = await catchProducts(page);
   await login(page, "boss@example.com");
   await page.getByRole("button", { name: "BazarOS ওপেন করুন" }).click();
@@ -42,8 +42,8 @@ test("each product opens with a session of its own", async ({ page }) => {
   await page.goto("/app");
   await page.getByRole("button", { name: "ReachFlow ওপেন করুন" }).click();
   await expect(page).toHaveURL("/saas/reachflow/dashboard/");
-  const saved = await page.evaluate(() => JSON.parse(localStorage.getItem("reachflow-auth") ?? "{}"));
-  expect(saved.user.email).toBe("boss@example.com");
+  // It uses the shared session, so nothing is handed over (reachflow.spec.ts opens the real page).
+  expect(await page.evaluate(() => localStorage.length)).toBe(0);
 
   await page.goto("/app");
   await page.getByRole("button", { name: "Post Pilot শুরু করুন" }).click();

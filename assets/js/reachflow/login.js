@@ -4,9 +4,11 @@
  * Uses Supabase Auth (PKCE). Google sign-in and email confirmation links
  * come back to this page with ?code=…, which the client exchanges for a
  * session before we send the user on to `next` (or the dashboard).
+ *
+ * While ReachFlow uses the shared login (SHARED_SESSION in core.js), this page only leads there.
  */
 
-import { ROUTES, setBusy, supabase } from './core.js';
+import { ROUTES, setBusy, SHARED_SESSION, supabase } from './core.js';
 
 const $ = (/** @type {string} */ sel) => /** @type {HTMLElement} */ (document.querySelector(sel));
 const form = /** @type {HTMLFormElement} */ ($('[data-form]'));
@@ -20,6 +22,11 @@ const params = new URLSearchParams(location.search);
 const rawNext = params.get('next') ?? '';
 // Only same-site ReachFlow paths, never an open redirect.
 const next = /^\/saas\/reachflow\/[\w\-/]*$/.test(rawNext) ? rawNext : ROUTES.dashboard;
+
+if (SHARED_SESSION) {
+  location.replace(`/auth/${params.get('mode') === 'signup' ? 'signup' : 'login'}?next=${encodeURIComponent(next)}`);
+  await new Promise(() => {}); // the rest of this page is for ReachFlow's own login
+}
 
 let mode = /** @type {'signin' | 'signup'} */ (params.get('mode') === 'signup' ? 'signup' : 'signin');
 

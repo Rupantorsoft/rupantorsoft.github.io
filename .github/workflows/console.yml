@@ -3,10 +3,10 @@ name: Console
 # Checks the console app (shared login, customer console, admin) and its main flows in a browser.
 on:
   pull_request:
-    paths: ['console/**', '.github/workflows/console.yml']
+    paths: ['console/**', 'assets/js/session.js', 'assets/js/reachflow/**', 'saas/reachflow/**', '.github/workflows/console.yml']
   push:
     branches: [main]
-    paths: ['console/**', '.github/workflows/console.yml']
+    paths: ['console/**', 'assets/js/session.js', 'assets/js/reachflow/**', 'saas/reachflow/**', '.github/workflows/console.yml']
   workflow_dispatch:
 
 permissions:

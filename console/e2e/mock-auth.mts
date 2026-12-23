@@ -4,13 +4,20 @@
  * boss@example.com owns a shop where cashier@example.com works; for other people console_overview fails.
  * boss is also the super admin, rfadmin@example.com has only ReachFlow's admin panel, client@example.com and
  * editor@example.com only use the CMS, and for noadmin@example.com admin_me fails, as before its migration is run.
+ * closed@example.com's organization has ReachFlow turned off.
+ * Refresh tokens are single-use as in Supabase: a used one still works for 10 seconds, or while its replacement is
+ * unused, and gives the replacement. Later than that it ends the whole session.
  */
 import { createHmac, randomUUID } from "node:crypto";
 import { createServer } from "node:http";
 
 const PASSWORD = "correct-horse";
 const b64 = (value: unknown) => Buffer.from(JSON.stringify(value)).toString("base64url");
-const refreshTokens = new Map<string, string>();
+type Refresh = { email: string; family: string; usedAt: number; next: string };
+const refreshTokens = new Map<string, Refresh>();
+const endedFamilies = new Set<string>();
+let renewals = 0;
+let reuses = 0;
 const loggedOut: string[] = [];
 /** Seconds a new token lives. Tests lower it to force a renewal. */
 let life = 3600;
@@ -48,14 +55,33 @@ const loginTokens = new Map<string, string>();
 
 const userOf = (email: string) => ({ id: `id-${email}`, aud: "authenticated", role: "authenticated", email, app_metadata: {}, user_metadata: {}, created_at: "2026-01-01T00:00:00Z" });
 
-function session(email: string) {
+function session(email: string, family: string = randomUUID(), refresh_token: string = randomUUID()) {
   const now = Math.floor(Date.now() / 1000);
   const hook = email === "nohook@example.com" ? {} : { org_id: "org-1", global_role: "super_admin", app_entitlements: { bazaros: "owner", reachflow: "owner" } };
   const body = `${b64({ alg: "HS256", typ: "JWT" })}.${b64({ sub: `id-${email}`, email, role: "authenticated", iat: now, exp: now + life, jti: randomUUID(), ...hook })}`;
   const access_token = `${body}.${createHmac("sha256", "test").update(body).digest("base64url")}`;
-  const refresh_token = randomUUID();
-  refreshTokens.set(refresh_token, email);
+  if (!refreshTokens.has(refresh_token)) refreshTokens.set(refresh_token, { email, family, usedAt: 0, next: "" });
   return { access_token, refresh_token, token_type: "bearer", expires_in: life, expires_at: now + life, user: userOf(email) };
+}
+
+function renew(token: string) {
+  const known = refreshTokens.get(token);
+  if (!known || endedFamilies.has(known.family)) return null;
+  renewals++;
+  if (known.usedAt) {
+    reuses++;
+    // The newest token of the session is the one that was never used.
+    let newest = known.next;
+    while (refreshTokens.get(newest)!.usedAt) newest = refreshTokens.get(newest)!.next;
+    if (Date.now() - known.usedAt > 10_000 && newest !== known.next) {
+      endedFamilies.add(known.family);
+      return null;
+    }
+    return session(known.email, known.family, newest);
+  }
+  known.usedAt = Date.now();
+  known.next = randomUUID();
+  return session(known.email, known.family, known.next);
 }
 
 function emailFrom(authorization: string | undefined): string | null {
@@ -79,14 +105,16 @@ createServer(async (request, response) => {
     case "/test/life":
       life = Number(url.searchParams.get("seconds"));
       return send(200, {});
+    case "/test/renewals":
+      return send(200, { renewals, reuses });
     case "/test/logouts":
       return send(200, loggedOut);
     case "/auth/v1/token": {
       const grant = url.searchParams.get("grant_type");
       if (grant === "password") return body.password === PASSWORD ? send(200, session(body.email)) : fail(400, "invalid_credentials");
       if (grant === "pkce") return body.auth_code === "good-code" && body.code_verifier ? send(200, session("google@example.com")) : fail(400, "bad_code");
-      const email = refreshTokens.get(body.refresh_token);
-      return email ? send(200, session(email)) : fail(400, "refresh_token_not_found");
+      const renewed = renew(body.refresh_token);
+      return renewed ? send(200, renewed) : fail(400, "refresh_token_not_found");
     }
     case "/auth/v1/user": {
       const email = emailFrom(request.headers.authorization);
@@ -142,6 +170,12 @@ createServer(async (request, response) => {
         apps_off: [],
         people: [{ email: "boss@example.com", name: "Boss", org_role: "owner", apps: { bazaros: "owner", reachflow: "owner" } }],
       });
+    case "/rest/v1/rpc/app_closed":
+      return send(200, email === "closed@example.com" && body.p_app === "reachflow");
+    case "/rest/v1/rpc/reachflow_is_admin":
+      return send(200, Boolean(staff[email ?? ""]?.reachflow));
+    case "/rest/v1/reachflow_services":
+      return send(200, tools.services.filter((s) => s.is_active));
     case "/rest/v1/business_members":
       return send(200, boss ? [{ role: "owner", business: { id: SHOP, name: "Test Shop" } }] : []);
     case "/rest/v1/subscriptions":
