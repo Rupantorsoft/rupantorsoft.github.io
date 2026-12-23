@@ -1,6 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { createPayment } from "@/lib/billing/bkash";
-import { bkashConfig, sslcConfig, type Provider } from "@/lib/billing/config";
+import { bkashConfig, rupantorpayConfig, sslcConfig, type Provider } from "@/lib/billing/config";
+import { createCheckout } from "@/lib/billing/rupantorpay";
 import { initSession } from "@/lib/billing/sslcommerz";
 import { publicAppUrl, publicOrigin, siteUrl } from "@/lib/config";
 import type { Database } from "@/lib/database.types";
@@ -13,7 +14,7 @@ type Period = Database["public"]["Enums"]["billing_period"];
 
 const PLANS: readonly Plan[] = ["starter", "growth", "pro"];
 const PERIODS: readonly Period[] = ["monthly", "yearly"];
-const PROVIDERS: readonly Provider[] = ["bkash", "sslcommerz"];
+const PROVIDERS: readonly Provider[] = ["bkash", "sslcommerz", "rupantorpay"];
 
 export const dynamic = "force-dynamic";
 
@@ -45,7 +46,8 @@ export async function POST(request: NextRequest) {
 
   const bk = provider === "bkash" ? bkashConfig() : null;
   const ssl = provider === "sslcommerz" ? sslcConfig() : null;
-  if ((!bk && !ssl) || !process.env.SUPABASE_SERVICE_ROLE_KEY) return back("not_configured");
+  const rp = provider === "rupantorpay" ? rupantorpayConfig() : null;
+  if ((!bk && !ssl && !rp) || !process.env.SUPABASE_SERVICE_ROLE_KEY) return back("not_configured");
 
   // As the signed-in owner: RLS + the RPC's own role check decide, and the price comes from the database.
   const supabase = await getSupabaseServerClient();
@@ -75,6 +77,19 @@ export async function POST(request: NextRequest) {
       });
       await attach(admin, paymentId, created.paymentID);
       gatewayUrl = created.bkashURL;
+    } else if (rp) {
+      const { data: biz } = await supabase.from("businesses").select("name, email").eq("id", ctx.workspace.businessId).single();
+      // The payment id is in the path: the gateway appends its own query string. Its transaction id only comes back later.
+      const hooks = `${site}/api/webhooks/rupantorpay`;
+      gatewayUrl = await createCheckout(rp, {
+        paymentId,
+        amount: amountStr,
+        name: biz?.name ?? ctx.workspace.name,
+        email: biz?.email ?? ctx.user.email ?? "billing@rupantorsoft.com",
+        successUrl: `${hooks}/return/${paymentId}/success`,
+        cancelUrl: `${hooks}/return/${paymentId}/cancel`,
+        webhookUrl: `${hooks}/notify/${paymentId}`,
+      });
     } else {
       const { data: biz } = await supabase.from("businesses").select("name, phone, address, email")
         .eq("id", ctx.workspace.businessId).single();

@@ -235,7 +235,7 @@ BazarOS migrations into the root `supabase/` folder, or the other way round.
     database prices it) → gateway session → 303 to bKash / SSLCommerz → back to
     `/api/webhooks/bkash/callback` or `/api/webhooks/sslcommerz/{ipn,return}` → `src/lib/billing/settle.ts`.
   - Trust: nothing a browser or callback sends is believed. bKash is EXECUTEd/QUERYd server-side;
-    SSLCommerz VALID is re-checked with the validation API, and failures need a valid `verify_sign`. Only
+    RupantorPay is asked through verify-payment and must return our payment id; SSLCommerz VALID is re-checked with the validation API, and failures need a valid `verify_sign`. Only
     then does the service-role client (`src/lib/supabase/admin.ts`, server-only) call
     `complete_subscription_payment()` / `fail_subscription_payment()`, which are idempotent, re-check amount
     and currency, never downgrade a paid payment, and write the audit log. A checkout canceled only because a

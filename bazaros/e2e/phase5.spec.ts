@@ -34,7 +34,7 @@ async function newShopOwner(page: Page): Promise<{ email: string; shop: string }
   return { email, shop };
 }
 
-async function choosePlan(page: Page, plan: "starter" | "growth" | "pro", period: "monthly" | "yearly", provider: "bkash" | "sslcommerz") {
+async function choosePlan(page: Page, plan: "starter" | "growth" | "pro", period: "monthly" | "yearly", provider: "bkash" | "sslcommerz" | "rupantorpay") {
   await page.goto(`${APP}/app/settings/billing`);
   await page.getByTestId(`plan-${plan}`).check();
   if (period === "yearly") await page.getByTestId("period-yearly").check();
@@ -216,6 +216,68 @@ test.describe("subscription billing (mock bKash / SSLCommerz)", () => {
     const state = await billingState(request, shop);
     expect(state.sub).toEqual({ plan: "pro", status: "active", provider: "sslcommerz" });
     expect(state.audit).toEqual(["subscription.paid"]);
+  });
+
+  test("RupantorPay: webhook + browser return settle a payment exactly once", async ({ page, request }) => {
+    const { shop } = await newShopOwner(page);
+    await choosePlan(page, "growth", "monthly", "rupantorpay");
+    await expect(page).toHaveURL(new RegExp(`^${MOCK}/rupantorpay/pay`));
+    await expect(page.getByText("Pay ৳999.00")).toBeVisible();
+    await page.locator("#pay").click();
+
+    await expect(page).toHaveURL(`${APP}/app/settings/billing?billing=success`);
+    await expect(page.getByTestId("current-plan")).toHaveText("Growth");
+    const state = await billingState(request, shop);
+    expect(state.sub).toEqual({ plan: "growth", status: "active", provider: "rupantorpay" });
+    expect(state.pays).toHaveLength(1);
+    expect(state.pays[0]).toMatchObject({ status: "paid", amount: 999 });
+    expect(state.pays[0]!.provider_trx_id).toMatch(/^RP/);
+    expect(state.audit).toEqual(["subscription.paid"]);
+  });
+
+  test("RupantorPay: a payment confirmed later is picked up with Check again", async ({ page, request }) => {
+    const { shop } = await newShopOwner(page);
+    await choosePlan(page, "starter", "monthly", "rupantorpay");
+    const id = new URL(page.url()).searchParams.get("id")!;
+    await page.locator("#pay-later").click();
+    await expect(page.getByTestId("billing-outcome")).toHaveAttribute("data-outcome", "error");
+    await page.getByTestId("recheck-payment").click();
+    await expect(page.getByTestId("billing-outcome")).toHaveAttribute("data-outcome", "error");
+    expect((await billingState(request, shop)).pays[0]!.status).toBe("pending");
+
+    await request.post(`${MOCK}/rupantorpay/confirm?id=${id}`);
+    await page.getByTestId("recheck-payment").click();
+    await expect(page.getByTestId("billing-outcome")).toHaveAttribute("data-outcome", "success");
+    expect((await billingState(request, shop)).sub).toEqual({ plan: "starter", status: "active", provider: "rupantorpay" });
+  });
+
+  test("RupantorPay: cancel, a wrong amount and someone else's payment never change the plan", async ({ page, request }) => {
+    const { shop } = await newShopOwner(page);
+    await choosePlan(page, "pro", "monthly", "rupantorpay");
+    await page.locator("#cancel").click();
+    await expect(page.getByTestId("billing-outcome")).toHaveAttribute("data-outcome", "canceled");
+
+    await choosePlan(page, "pro", "monthly", "rupantorpay");
+    await page.locator("#pay-wrong-amount").click();
+    await expect(page.getByTestId("billing-outcome")).toHaveAttribute("data-outcome", "review");
+
+    // Pay for one checkout, then claim the same transaction for a newer one.
+    await choosePlan(page, "pro", "monthly", "rupantorpay");
+    const id = new URL(page.url()).searchParams.get("id")!;
+    await request.post(`${MOCK}/rupantorpay/confirm?id=${id}`);
+    await choosePlan(page, "pro", "monthly", "rupantorpay");
+    const db = admin(request)!;
+    const [biz] = await db.get<{ id: string }[]>(`businesses?name=eq.${encodeURIComponent(shop)}&select=id`);
+    const [open] = await db.get<{ id: string }[]>(`subscription_payments?business_id=eq.${biz!.id}&status=eq.pending&select=id`);
+    const hook = `${APP}/api/webhooks/rupantorpay/notify/${open!.id}`;
+    expect((await request.post(hook, { data: { transactionId: id, status: "COMPLETED" } })).status()).toBe(500);
+    expect((await request.post(hook, { data: { transactionId: "RPFAKE", status: "COMPLETED" } })).status()).toBe(500);
+    expect((await request.post(hook, { data: { status: "COMPLETED" } })).status()).toBe(400);
+
+    const state = await billingState(request, shop);
+    expect(state.sub.plan).toBe("starter");
+    expect(state.sub.status).toBe("trialing");
+    expect(state.pays.map((p) => p.status)).toEqual(["pending", "canceled", "failed", "canceled"]);
   });
 
   test("forged or cross-site requests are refused", async ({ page, request }) => {

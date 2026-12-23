@@ -1,6 +1,6 @@
 import "server-only";
 
-export type Provider = "bkash" | "sslcommerz";
+export type Provider = "bkash" | "sslcommerz" | "rupantorpay";
 
 export interface BkashConfig {
   baseUrl: string;
@@ -14,6 +14,11 @@ export interface SslcConfig {
   baseUrl: string;
   storeId: string;
   storePassword: string;
+}
+
+export interface RupantorpayConfig {
+  baseUrl: string;
+  apiKey: string;
 }
 
 const env = (name: string) => process.env[name]?.trim() || undefined;
@@ -39,8 +44,19 @@ export function sslcConfig(): SslcConfig | null {
   return { baseUrl, storeId, storePassword };
 }
 
+/** RupantorPay settings, or null when not configured. It has no documented sandbox URL. */
+export function rupantorpayConfig(): RupantorpayConfig | null {
+  const apiKey = env("RUPANTORPAY_API_KEY");
+  if (!apiKey) return null;
+  return { baseUrl: (env("RUPANTORPAY_BASE_URL") ?? "https://payment.rupantorpay.com").replace(/\/+$/, ""), apiKey };
+}
+
 export function configuredProviders(): Provider[] {
-  return [...(bkashConfig() ? (["bkash"] as const) : []), ...(sslcConfig() ? (["sslcommerz"] as const) : [])];
+  return [
+    ...(rupantorpayConfig() ? (["rupantorpay"] as const) : []),
+    ...(bkashConfig() ? (["bkash"] as const) : []),
+    ...(sslcConfig() ? (["sslcommerz"] as const) : []),
+  ];
 }
 
 /** Admin + webhooks need the service-role key too. */

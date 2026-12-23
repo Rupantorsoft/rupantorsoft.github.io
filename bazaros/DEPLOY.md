@@ -60,6 +60,7 @@ Apply each new `supabase/migrations/NNN_*.sql` in the Supabase SQL editor (or th
    | `NEXT_PUBLIC_SUPABASE_ANON_KEY` | the anon / publishable key (the only key the browser gets) |
    | `NEXT_PUBLIC_SHARED_SESSION` | empty = the shared login at `/auth`; `off` = BazarOS's own login pages (redeploy after changing it) |
    | `SUPABASE_SERVICE_ROLE_KEY` | service-role key (**server only**; used by payment webhooks) |
+   | `RUPANTORPAY_API_KEY` | from rupantorpay.com → Brands (§12); leave `RUPANTORPAY_BASE_URL` empty |
    | `BKASH_BASE_URL`, `BKASH_APP_KEY`, `BKASH_APP_SECRET`, `BKASH_USERNAME`, `BKASH_PASSWORD` | from bKash (sandbox first; the default URL is the sandbox) |
    | `SSLCOMMERZ_STORE_ID`, `SSLCOMMERZ_STORE_PASSWORD`, `SSLCOMMERZ_IS_SANDBOX` | from SSLCommerz (`SSLCOMMERZ_IS_SANDBOX=false` for live) |
 
@@ -103,6 +104,7 @@ Register these URLs with the gateway where it asks for them:
 | bKash callback (sent with each payment; whitelist the domain if bKash asks) | `https://rupantorsoft.com/saas/bazaros/api/webhooks/bkash/callback` |
 | SSLCommerz IPN (server-to-server; set in the merchant panel too) | `https://rupantorsoft.com/saas/bazaros/api/webhooks/sslcommerz/ipn` |
 | SSLCommerz success / fail / cancel (sent with each session) | `https://rupantorsoft.com/saas/bazaros/api/webhooks/sslcommerz/return?result=…` |
+| RupantorPay success / cancel / webhook (sent with each payment) | `https://rupantorsoft.com/saas/bazaros/api/webhooks/rupantorpay/…` |
 
 How a payment is trusted:
 - The **price comes from the database** (`app_private.billing_plans`, migration 007), never from the browser.
@@ -110,6 +112,8 @@ How a payment is trusted:
   bKash, and checks the invoice number, amount and currency before `complete_subscription_payment()` runs.
 - SSLCommerz: a VALID notification is re-checked with the validation API (tran_id, amount, currency).
   Failure notifications must carry a valid `verify_sign` to be recorded.
+- RupantorPay: its redirect and webhook are unsigned, so they only name a transaction. The server asks its
+  verify endpoint, which must answer COMPLETED with our own payment id in `metadata`, then the amount and currency are checked.
 - `complete_subscription_payment()` is idempotent and service-role only. A replayed callback or the IPN
   arriving after the browser return changes nothing, and a wrong amount is refused and audited.
 
@@ -213,3 +217,15 @@ environment variables.
 
 "Forgot password?" sends Supabase's **Reset password** email through the same mailer as sign-up (see §8: the built-in one
 sends only 2 an hour, so set up custom SMTP).
+
+## 12. RupantorPay
+
+1. In the Supabase SQL editor, run `supabase/migrations/014_rupantorpay.sql` once, inside `begin; … commit;`. It changes no rows.
+2. At rupantorpay.com: buy a plan, add `rupantorsoft.com` as a brand, connect the wallets and their phone app, and copy the
+   brand's API key.
+3. Vercel → the BazarOS project → Settings → Environment Variables: add `RUPANTORPAY_API_KEY` for Production, then redeploy.
+4. Pay for the cheapest plan yourself. It must end on "Payment received". If it ends on "the amount doesn't match", RupantorPay
+   adds its fee to the amount: turn that off there, or tell whoever maintains this code.
+
+Without the key the option is hidden. Removing the key turns it off again. RupantorPay documents no sandbox, webhook format or
+webhook retries, so a payment that isn't confirmed at once stays "Waiting" with a "Check again" link for the owner.

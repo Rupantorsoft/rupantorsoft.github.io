@@ -192,6 +192,7 @@ supabase/functions/_shared/   SAFollowClient, pricing, validation, order logic, 
 supabase/functions/reachflow-order        POST  place an order (debit → provider → refund on failure)
 supabase/functions/reachflow-refill       POST  request / poll a refill
 supabase/functions/reachflow-sync-status  POST  cron: batch status sync + auto refunds
+supabase/functions/reachflow-topup        POST  pay for wallet balance online (RupantorPay), and its return and webhook
 supabase/functions/reachflow-admin        POST  admin: catalog sync, balance, pricing, top-ups
 supabase/tests/               Migration + RLS tests on an in-memory Postgres (PGlite)
 ```
@@ -230,5 +231,9 @@ npm run check   # typecheck (tsc + deno check), deno lint, unit + DB tests, CSS 
    Authentication → URL Configuration → Redirect URLs. Only ReachFlow's own login page needs it (see `SHARED_SESSION`).
 6. **Make yourself an admin:**
    `insert into reachflow_admins (user_id) select id from auth.users where email = 'you@…';`
-7. Open `/saas/reachflow/admin/`, set the USD→BDT rate and markup, press **Sync catalog**,
+7. **Online top-ups (RupantorPay, optional):** run `supabase/migrations/20261231000000_reachflow_topups.sql`, save the
+   brand's API key from rupantorpay.com as the function secret `RUPANTORPAY_API_KEY` (Supabase → Edge Functions →
+   Secrets), and deploy `reachflow-topup`. The wallet page offers it by itself once the key is there. Make a real ৳100
+   top-up to check it. A payment with a wrong amount is kept in `reachflow_topups` with status `review`, and not credited.
+8. Open `/saas/reachflow/admin/`, set the USD→BDT rate and markup, press **Sync catalog**,
    then rename and activate the services you want to sell (new services arrive inactive).
