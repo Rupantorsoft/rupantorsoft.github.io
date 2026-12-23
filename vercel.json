@@ -11,6 +11,9 @@
     { "source": "/postpilot", "destination": "https://postpilot-nine-rho.vercel.app/postpilot" },
     { "source": "/postpilot/:path*", "destination": "https://postpilot-nine-rho.vercel.app/postpilot/:path*" },
     { "source": "/saas/bazaros", "destination": "https://bazaros.vercel.app/saas/bazaros" },
-    { "source": "/saas/bazaros/:path*", "destination": "https://bazaros.vercel.app/saas/bazaros/:path*" }
+    { "source": "/saas/bazaros/:path*", "destination": "https://bazaros.vercel.app/saas/bazaros/:path*" },
+    { "source": "/auth", "destination": "https://rupantorsoft-console.vercel.app/auth" },
+    { "source": "/auth/:path*", "destination": "https://rupantorsoft-console.vercel.app/auth/:path*" },
+    { "source": "/_next/:path*", "destination": "https://rupantorsoft-console.vercel.app/_next/:path*" }
   ]
 }
