@@ -37,7 +37,8 @@ npm run e2e                     # the login flow against a stand-in for Supabase
 1. Run `../supabase/migrations/20261224000100_iam_access_token_hook.sql` in the Supabase SQL editor.
 2. Supabase, Authentication, URL Configuration: add `https://rupantorsoft.com/auth/**` to the redirect URLs.
 3. Vercel: new project from this repository, Root Directory `console`. No variables are needed.
-4. Add rewrites for `/auth`, `/auth/:path*` and `/_next/:path*` to the root `vercel.json`, pointing to that project's
-   production address. Use the exact address Vercel shows: someone else may own a similar one.
+4. The root `vercel.json` forwards `/auth`, `/auth/:path*` and `/_next/:path*` to that project's production address,
+   `rupantorsoft-console.vercel.app`. If the project is renamed, change it there too. Use the exact address Vercel
+   shows: someone else may own a similar one.
 5. Supabase, Authentication, Hooks: turn on "Customize Access Token (JWT) Claims" with the Postgres function
    `iam.access_token_hook`. Log in once and check that `/auth` lists your apps. To undo, turn it off.
