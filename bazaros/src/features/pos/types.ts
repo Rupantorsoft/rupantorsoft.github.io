@@ -33,6 +33,8 @@ export interface Customer {
   name: string;
   nameBn: string | null;
   phone: string | null;
+  /** Removed on the contacts page: not offered for new bills, but still the owner of this phone number. */
+  removed?: boolean;
   search: string;
 }
 

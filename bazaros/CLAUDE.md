@@ -177,6 +177,11 @@ BazarOS migrations into the root `supabase/` folder, or the other way round.
   invoices and `stock_movements` refer to the row. `v_product_stock` still returns removed variants, so every screen
   that reads it filters with `removedVariantIds()`. Restore from "Removed items" on `/app/inventory`. A counter sale made
   from an old catalog is parked as failed (`invalid_item`) until the item is restored and the sync retried.
+- **Removing a customer or supplier** (`removeContactAction`, owner/manager) sets `contacts.is_active = false`, never a
+  delete: bills, invoices and `cash_ledger` refer to the row. `v_contact_dues` still returns removed customers, so the
+  contacts page filters them (their due leaves the total too). Restore from "Removed contacts". They keep their phone
+  number (unique per shop and type), so the POS catalog downloads them flagged `removed`: the picker hides them, and adding
+  that number again restores the same customer through the outbox (`enqueueCustomerRestore`).
 - **Product photos** (migration 011): one per product, shared by its variants. The browser shrinks the photo first
   (`preparePhoto`, 800 px, WebP/JPEG), the Server Action uploads it to the public-read bucket `bazaros-products` as
   `<business_id>/<random>.webp`, and `products.image_url` keeps that PATH, never a URL. Show it with `<ProductPhoto>`.

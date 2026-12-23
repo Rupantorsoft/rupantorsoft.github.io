@@ -9,7 +9,7 @@ import { Label } from "@/components/ui/label";
 import { useI18n } from "@/i18n/client";
 import { toBanglaDigits } from "@/lib/money";
 import { getPosDb } from "./db";
-import { enqueueCustomer } from "./outbox";
+import { enqueueCustomer, enqueueCustomerRestore } from "./outbox";
 import type { Customer } from "./types";
 
 /**
@@ -38,7 +38,7 @@ export function CustomerPicker({
 
   const matches = useMemo(() => {
     const words = query.trim().toLowerCase().replace(/[০-৯]/g, (d) => String("০১২৩৪৫৬৭৮৯".indexOf(d))).split(/\s+/).filter(Boolean);
-    return customers.filter((c) => words.every((w) => c.search.includes(w))).slice(0, 40);
+    return customers.filter((c) => !c.removed && words.every((w) => c.search.includes(w))).slice(0, 40);
   }, [customers, query]);
 
   const reset = () => {
@@ -55,7 +55,9 @@ export function CustomerPicker({
     if (cleanPhone && !/^\+?[0-9]{6,15}$/.test(cleanPhone)) return setError(t.onboarding.errors.phone);
     // The database rejects a second customer with the same phone, so reuse the existing one.
     const existing = cleanPhone ? customers.find((c) => c.phone === cleanPhone) : undefined;
-    const customer = existing ?? (await enqueueCustomer(getPosDb(), { businessId, name: name.trim(), phone: cleanPhone || null }));
+    const customer = existing?.removed
+      ? await enqueueCustomerRestore(getPosDb(), existing)
+      : existing ?? (await enqueueCustomer(getPosDb(), { businessId, name: name.trim(), phone: cleanPhone || null }));
     onPick(customer);
     reset();
     onOpenChange(false);

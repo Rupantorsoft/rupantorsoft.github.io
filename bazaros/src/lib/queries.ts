@@ -63,3 +63,38 @@ export async function productPhotos(
     if (data.length < PAGE) return photos;
   }
 }
+
+export interface ContactDetails {
+  id: string;
+  name: string;
+  name_bn: string | null;
+  phone: string | null;
+  email: string | null;
+  address: string | null;
+  company: string | null;
+  credit_limit: number | null;
+  is_active: boolean;
+}
+
+/** Every customer or supplier, removed ones (`is_active = false`) included, by name. */
+export async function contactDetails(
+  supabase: Awaited<ReturnType<typeof getSupabaseServerClient>>,
+  businessId: string,
+  type: "customer" | "supplier",
+): Promise<ContactDetails[]> {
+  const PAGE = 1000; // PostgREST max_rows
+  const contacts: ContactDetails[] = [];
+  for (let from = 0; ; from += PAGE) {
+    const { data, error } = await supabase
+      .from("contacts")
+      .select("id, name, name_bn, phone, email, address, company, credit_limit, is_active")
+      .eq("business_id", businessId)
+      .eq("contact_type", type)
+      .order("name")
+      .order("id")
+      .range(from, from + PAGE - 1);
+    if (error) throw new Error(error.message);
+    contacts.push(...data);
+    if (data.length < PAGE) return contacts;
+  }
+}

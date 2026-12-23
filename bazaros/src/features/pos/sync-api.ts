@@ -19,6 +19,11 @@ export function supabaseSyncApi(supabase: SupabaseClient<Database>): SyncApi {
       return { data, error: error ? { code: error.code, message: error.message } : null };
     },
     insertContact: async (row) => {
+      if (row.is_active === true) {
+        // Restoring a removed customer (enqueueCustomerRestore): the row exists, only switch it back on.
+        const { error } = await supabase.from("contacts").update({ is_active: true }).eq("id", String(row.id)).eq("business_id", String(row.business_id));
+        return { error: error ? { code: error.code, message: error.message } : null };
+      }
       const { error } = await supabase
         .from("contacts")
         .upsert(row as Database["public"]["Tables"]["contacts"]["Insert"], { onConflict: "id", ignoreDuplicates: true });
