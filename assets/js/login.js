@@ -18,6 +18,10 @@
  *   next=/…        app page to open after login (sent by the app when a session has ended)
  */
 
+import { leaveForSharedLogin } from './postpilot-login.js';
+
+await leaveForSharedLogin('login'); // the rest of this page is for Post Pilot's own login
+
 const SUPABASE_URL = 'https://byekvckxvsqsxpsiefzl.supabase.co';
 const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_VwRu4JqHhKPxVYHYRCfQpA_146IWT-e';
 // Supabase only allows the address without www.

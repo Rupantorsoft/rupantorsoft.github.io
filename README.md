@@ -27,7 +27,7 @@ assets/css/styles.css   Built stylesheet — generated, do not edit by hand
 assets/js/main.js       Header, navbar dropdown, mobile menu, scroll reveal, contact form
 assets/js/postpilot-demo.js   Interactive Studio demo on /saas/postpilot
 assets/js/signup.js     Supabase signup (ES module, loads supabase-js from esm.sh)
-assets/js/login.js      Supabase login (email, Google, Facebook); hands the session to the app at /postpilot
+assets/js/login.js      Post Pilot's own login, used only when its shared login is switched off (postpilot-login.js)
 assets/js/dashboard.js  Dashboard: shows the signed-in user, logout
 assets/img/icons.svg    Shared SVG icon sprite
 assets/img/             Optimised logo and favicon images
@@ -112,18 +112,18 @@ The shared login (`/auth`) and the customer console (`/app`) are in `console/`; 
 "লগইন / কনসোল" button on every public page leads to `/app`, which asks visitors to log in first.
 
 `vercel.json` sends `/login` to `/auth/login` (the old page only answers returns from Google)
-and `/dashboard` to `/app`. `/app` opens products with the `account-open` Edge Function, which gives a single-use
-login token. Never copy one session's refresh token into several products: Supabase treats the second use as theft
-and ends the session.
+and `/dashboard` to `/app`. All products read the same session cookie. Never copy a session's refresh token into a
+second place: Supabase treats the second use as theft and ends the session.
 
 ReachFlow uses the shared login through `assets/js/session.js`. Its own login page only leads to `/auth/login`. To go
 back to it, set `SHARED_SESSION = false` in `assets/js/reachflow/core.js`. BazarOS uses it too; its switch is
-`NEXT_PUBLIC_SHARED_SESSION=off` (see `bazaros/DEPLOY.md`).
+`NEXT_PUBLIC_SHARED_SESSION=off` (see `bazaros/DEPLOY.md`). So does Post Pilot, whose login and signup pages here lead to
+`/auth`; its switch is described in `assets/js/postpilot-login.js`.
 
 Set up once:
 
 1. Supabase → Authentication → URL Configuration → Redirect URLs: add `https://rupantorsoft.com/login/**`.
-2. `supabase functions deploy account-open` (no new secrets).
+2. `supabase functions deploy account-open` (no new secrets). Only the old `/dashboard` page still uses it.
 
 ## CMS (`/admin/cms`, `/content`)
 

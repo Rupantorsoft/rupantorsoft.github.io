@@ -42,21 +42,21 @@ test("each product opens signed in", async ({ page }) => {
   await page.goto("/app");
   await page.getByRole("button", { name: "ReachFlow ওপেন করুন" }).click();
   await expect(page).toHaveURL("/saas/reachflow/dashboard/");
-  // Both use the shared session, so nothing is handed over (reachflow.spec.ts opens the real page).
   expect(await page.evaluate(() => localStorage.length)).toBe(0);
 
   await page.goto("/app");
   await page.getByRole("button", { name: "Post Pilot শুরু করুন" }).click();
-  await expect(page).toHaveURL(/\/postpilot\/auth\/callback#access_token=.+&refresh_token=.+&expires_in=3600&token_type=bearer$/);
-  // Post Pilot's session never reaches a server in an address.
-  expect(visited.filter((url) => new URL(url).search.includes("access_token"))).toEqual([]);
+  await expect(page).toHaveURL("/postpilot/auth/continue");
+  // One session for all of them, so nothing is handed over in an address or left where scripts can read it.
+  expect(visited.filter((url) => /token/.test(url))).toEqual([]);
 
   await page.goto("/app");
   await expect(page.getByText("boss@example.com")).toBeVisible();
 });
 
 test("a product that can't be opened offers its own login", async ({ page }) => {
-  await login(page, "nohook@example.com");
+  await login(page, "boss@example.com");
+  await page.route("**/app/open/postpilot", (route) => route.fulfill({ status: 502, json: {} }));
   await page.getByRole("button", { name: "Post Pilot শুরু করুন" }).click();
   await expect(page.getByRole("link", { name: "সরাসরি লগইন করুন" })).toHaveAttribute("href", "/saas/postpilot/login/");
 });
