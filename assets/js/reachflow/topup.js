@@ -38,8 +38,9 @@ export const TOPUP_PROVIDERS = [
         kind: 'instructions',
         html: `<p class="font-semibold text-white">${esc(formatBdt(amountBdt))} টপ-আপ</p>
           <ol class="mt-2 list-decimal space-y-1 pl-5">
-            <li>bKash বা Nagad থেকে ${esc(formatBdt(amountBdt))} সেন্ড মানি করুন।</li>
-            <li>Transaction ID আর আপনার অ্যাকাউন্টের ইমেইল <span class="font-semibold text-white">${esc(email)}</span> লিখে <a class="font-semibold text-brand-300 underline underline-offset-2" href="${FACEBOOK_MESSAGE_URL}" target="_blank" rel="noopener">Facebook-এ আমাদের মেসেজ দিন</a>।</li>
+            <li><a class="font-semibold text-brand-300 underline underline-offset-2" href="${FACEBOOK_MESSAGE_URL}" target="_blank" rel="noopener">Facebook-এ আমাদের মেসেজ দিয়ে</a> <span>bKash বা Nagad নম্বরটি জেনে নিন।</span></li>
+            <li>সেই নম্বরে ${esc(formatBdt(amountBdt))} সেন্ড মানি করুন।</li>
+            <li><span>একই চ্যাটে Transaction ID আর আপনার অ্যাকাউন্টের এই ইমেইলটি পাঠান:</span> <span class="font-semibold text-white">${esc(email)}</span></li>
             <li>পেমেন্ট নিশ্চিত হলেই এখানে আপনার ব্যালেন্স আপডেট হয়ে যাবে।</li>
           </ol>`,
       }),

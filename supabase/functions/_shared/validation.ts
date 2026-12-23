@@ -9,6 +9,8 @@ export const MIN_DRIP_INTERVAL_MINS = 5;
 export const MAX_DRIP_RUNS = 1000;
 export const MAX_DRIP_INTERVAL_MINS = 60 * 24 * 7;
 export const MAX_COMMENT_LINES = 10_000;
+/** Quantities are stored as Postgres integers. */
+export const MAX_TOTAL_QUANTITY = 2_147_483_647;
 
 /** Hostnames accepted per platform (subdomains included). */
 const PLATFORM_HOSTS: Record<Platform, string[]> = {
@@ -138,5 +140,6 @@ export function validateOrder(body: Partial<PlaceOrderRequest>, service: OrderSe
   }
 
   const { totalQuantity, totalBdt } = priceOrder(quantity, runs ?? 1, Number(service.sell_rate_bdt));
+  if (totalQuantity > MAX_TOTAL_QUANTITY) throw new ValidationError('invalid_drip_feed', 'That schedule is too long.');
   return { targetUrl, quantity, runs, interval, comments, totalQuantity, totalBdt };
 }

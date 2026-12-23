@@ -40,7 +40,9 @@ const session = await requireSession();
 const shell = await mountShell('wallet', session);
 
 async function loadBalance() {
-  el.balance.textContent = formatBdt(await shell.refreshBalance());
+  const balance = await shell.refreshBalance();
+  if (balance === null) throw new Error('could not read the balance');
+  el.balance.textContent = formatBdt(balance);
 }
 
 async function loadLedger() {

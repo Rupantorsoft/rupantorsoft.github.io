@@ -651,6 +651,23 @@
     'সার্ভিস বেছে নিন, লিংক দিন, আর ঠিক করে দিন কত দ্রুত ডেলিভারি চান।': 'Pick a service, paste a link, and choose how fast you want delivery.',
     'প্ল্যাটফর্ম বেছে নিন': 'Choose a platform',
     'সার্ভিস বেছে নিন': 'Choose a service',
+    'সব সার্ভিস এখন বন্ধ আছে, তাই অর্ডার দেওয়া যাচ্ছে না। শীঘ্রই আবার দেখুন।': 'All services are off right now, so orders can’t be placed. Check back soon.',
+    'এখনো কোনো সার্ভিস চালু করা হয়নি, তাই অর্ডার দেওয়া যাচ্ছে না।': 'No services are turned on yet, so orders can’t be placed.',
+    'অ্যাডমিন পেজ থেকে সার্ভিস চালু করুন': 'Turn on services in the admin page',
+    'এই সার্ভিসের দাম বদলেছে। নতুন মোট দাম দেখে আবার অর্ডার করুন।': 'The price of this service has changed. Check the new total and order again.',
+    'অর্ডারটি শুরু করা যায়নি, তাই পুরো টাকা আপনার ওয়ালেটে ফেরত দেওয়া হয়েছে। কয়েক মিনিট পরে আবার চেষ্টা করুন।':
+      'We could not start this order, so the full amount is back in your wallet. Please try again in a few minutes.',
+    'সার্ভিসটি পাওয়া যায়নি।': 'Service not found.',
+    'পাসওয়ার্ড ভুলে গেছেন?': 'Forgot password?',
+    'নতুন পাসওয়ার্ড দিন': 'Choose a new password',
+    'নতুন পাসওয়ার্ড — ReachFlow': 'New password — ReachFlow',
+    'এখন থেকে এই পাসওয়ার্ড দিয়ে লগইন করবেন।': 'You will log in with this password from now on.',
+    'পাসওয়ার্ড সেভ করুন': 'Save password',
+    'নতুন পাসওয়ার্ডটি আগেরটির থেকে আলাদা হতে হবে।': 'The new password must be different from the old one.',
+    'এই মুহূর্তে ইমেইল পাঠানো যাচ্ছে না। Facebook-এ আমাদের মেসেজ দিন।': 'We can’t send email right now. Message us on Facebook.',
+    'পাসওয়ার্ড বদলানোর লিংকটি আর কাজ করছে না। “পাসওয়ার্ড ভুলে গেছেন?” চেপে নতুন লিংক নিন।': 'This password reset link no longer works. Press “Forgot password?” to get a new one.',
+    'লগইন সম্পূর্ণ হয়নি। আবার চেষ্টা করুন।': 'Login was not completed. Please try again.',
+    'আগে উপরের ঘরে আপনার ইমেইল লিখুন, তারপর আবার চাপুন।': 'Enter your email above first, then press it again.',
     'এই প্ল্যাটফর্মে এখনো কোনো সার্ভিস নেই। শীঘ্রই আবার দেখুন।': 'No services on this platform yet. Check back soon.',
     'পোস্ট, প্রোফাইল বা ভিডিওর লিংক': 'Link to the post, profile or video',
     'পোস্ট বা প্রোফাইলটি পাবলিক কিনা দেখে নিন। আমরা কখনো পাসওয়ার্ড চাই না।': 'Make sure the post or profile is public. We never ask for passwords.',
@@ -745,9 +762,9 @@
     'আপনার ওয়ালেট লোড করা যায়নি। রিফ্রেশ করে আবার চেষ্টা করুন।': 'Could not load your wallet. Refresh and try again.',
     'সেন্ড মানি করে আমাদের মেসেজ দিন': 'Send money and message us',
     'bKash / Nagad-এ সেন্ড মানি করুন। আমরা নিশ্চিত হলেই ব্যালেন্স যোগ হবে, সাধারণত এক ঘণ্টার মধ্যে।': 'Send money by bKash / Nagad. We add the balance once we confirm it, usually within an hour.',
-    'Transaction ID আর আপনার অ্যাকাউন্টের ইমেইল': 'Send the Transaction ID and your account email',
-    'লিখে': 'by',
-    'Facebook-এ আমাদের মেসেজ দিন': 'messaging us on Facebook',
+    'Facebook-এ আমাদের মেসেজ দিয়ে': 'Message us on Facebook',
+    'bKash বা Nagad নম্বরটি জেনে নিন।': 'to get our bKash or Nagad number.',
+    'একই চ্যাটে Transaction ID আর আপনার অ্যাকাউন্টের এই ইমেইলটি পাঠান:': 'In the same chat, send the Transaction ID and this account email:',
     '।': '.',
     'পেমেন্ট নিশ্চিত হলেই এখানে আপনার ব্যালেন্স আপডেট হয়ে যাবে।': 'Your balance here updates as soon as the payment is confirmed.',
     'ইনস্ট্যান্ট পেমেন্ট — শীঘ্রই আসছে': 'Instant payment — coming soon',
@@ -884,12 +901,14 @@
     /* Wallet and top-up */
     [/^(.+) পেমেন্ট শীঘ্রই আসছে।$/, '$1 payments are coming soon.'],
     [/^(৳[\d.,]+) টপ-আপ$/, '$1 top-up'],
-    [/^bKash বা Nagad থেকে (৳[\d.,]+) সেন্ড মানি করুন।$/, 'Send $1 by bKash or Nagad.'],
+    [/^সেই নম্বরে (৳[\d.,]+) সেন্ড মানি করুন।$/, 'Send $1 to that number.'],
 
     /* ReachFlow landing (live prices) */
     [/^(.+) · রিফিল আছে$/, '$1 · Refill available'],
 
     /* ReachFlow sign-up */
+    [/^(\S+@\S+) ঠিকানায় অ্যাকাউন্ট থাকলে পাসওয়ার্ড বদলানোর লিংক পাঠানো হয়েছে। এই ব্রাউজারেই লিংকটি খুলুন।$/,
+      'If $1 has an account, we sent it a password reset link. Open it in this browser.'],
     [/^প্রায় হয়ে গেছে! (.+) ঠিকানায় একটি কনফার্মেশন লিংক পাঠানো হয়েছে। সাইন আপ শেষ করতে এই ডিভাইসেই লিংকটি খুলুন।$/,
       'Almost done! We sent a confirmation link to $1. Open it on this device to finish signing up.'],
 
