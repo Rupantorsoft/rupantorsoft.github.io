@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { getOrganization } from "@/lib/admin/data";
+import { getAccess, getOrganization } from "@/lib/admin/data";
 import { isUuid } from "@/lib/admin/params";
 import { APPS } from "@/lib/auth/claims";
 import { APP_INFO } from "@/lib/console/apps";
@@ -15,7 +15,7 @@ const ROLE_NAMES: Record<string, string> = { ...SHOP_ROLES, ...POSTPILOT_ROLES }
 
 export default async function OrganizationPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  const org = isUuid(id) ? await getOrganization(id) : null;
+  const [org, access] = await Promise.all([isUuid(id) ? getOrganization(id) : null, getAccess()]);
   if (!org) notFound();
   return (
     <>
@@ -37,7 +37,11 @@ export default async function OrganizationPage({ params }: { params: Promise<{ i
               const line = planLine(shop.plan ? (shop as Subscription) : undefined);
               return (
                 <li key={shop.id} className="flex flex-wrap items-center justify-between gap-2 py-3">
-                  <span className="font-semibold text-white">{shop.name}</span>
+                  {access.bazaros ? (
+                    <Link href={`/admin/bazaros/${shop.id}`} className="font-semibold text-white hover:underline">{shop.name}</Link>
+                  ) : (
+                    <span className="font-semibold text-white">{shop.name}</span>
+                  )}
                   <span className="text-right text-sm">
                     <span className="block text-slate-200">{shop.plan ? (PLAN_NAMES[shop.plan] ?? shop.plan) : "—"}</span>
                     <span className={line.warn ? "text-amber-300" : "text-slate-400"}>{line.text}</span>

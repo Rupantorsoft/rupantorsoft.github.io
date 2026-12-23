@@ -12,7 +12,7 @@ test("a super admin has every module in one sidebar", async ({ page }) => {
   await login(page, "boss@example.com", undefined, "/admin");
   await expect(page.getByRole("heading", { name: "ওভারভিউ" })).toBeVisible();
   await expect(page.getByText("১,২৩৪")).toBeVisible();
-  await expect(sidebar(page).locator("a, button")).toHaveText(["ওভারভিউ", "অর্গানাইজেশন", "ইউজার ও রোল", "সফটওয়্যার অ্যাক্সেস", "অডিট লগ", "ওয়েবসাইট CMS", "BazarOS"]);
+  await expect(sidebar(page).locator("a, button")).toHaveText(["ওভারভিউ", "অর্গানাইজেশন", "ইউজার ও রোল", "সফটওয়্যার অ্যাক্সেস", "অডিট লগ", "BazarOS", "Post Pilot", "ওয়েবসাইট CMS"]);
   await serveCms(page);
   await sidebar(page).getByRole("link", { name: "ওয়েবসাইট CMS" }).click();
   await expect(page.getByRole("heading", { name: "CMS" })).toBeVisible();
@@ -29,7 +29,7 @@ test("turning an app off and on again is applied and logged", async ({ page }) =
   await expect(page.getByRole("button", { name: "Test Traders: ReachFlow বন্ধ করুন" })).toBeVisible();
   await sidebar(page).getByRole("link", { name: "অডিট লগ" }).click();
   await expect(page.getByRole("list", { name: "অডিট লগ" }).getByRole("listitem")).toContainText(["app.enable", "app.disable"]);
-  await page.getByRole("link", { name: "Post Pilot" }).click();
+  await page.getByRole("navigation", { name: "কোন লগ" }).getByRole("link", { name: "Post Pilot" }).click();
   await expect(page.getByText("এখানে আর কিছু নেই।")).toBeVisible();
 });
 
@@ -59,7 +59,12 @@ test("staff see only the panels they were given", async ({ page }) => {
   await login(page, "rfadmin@example.com", undefined, "/admin/users");
   await expect(page).toHaveURL("/admin");
   await expect(sidebar(page).locator("a, button")).toHaveText(["ওভারভিউ", "ReachFlow"]);
-  await sidebar(page).getByRole("button", { name: "ReachFlow অ্যাডমিন" }).click();
+  for (const path of ["/admin/bazaros", "/admin/postpilot", "/admin/organizations"]) {
+    await page.goto(path);
+    await expect(page).toHaveURL("/admin");
+  }
+  await sidebar(page).getByRole("link", { name: "ReachFlow" }).click();
+  await page.getByRole("button", { name: "আগের অ্যাডমিন" }).click();
   await expect(page).toHaveURL("/saas/reachflow/admin/");
 });
 
