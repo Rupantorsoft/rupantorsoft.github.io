@@ -470,6 +470,9 @@
     'Post Pilot-এ ফ্রি অ্যাকাউন্ট খুলুন। ৫ মিনিটে আপনার Facebook পেজের ৩০ দিনের কনটেন্ট তৈরি ও শিডিউল করুন। ক্রেডিট কার্ড লাগবে না।':
       'Create a free Post Pilot account. Make and schedule 30 days of content for your Facebook Page in 5 minutes. No credit card needed.',
     'যেমন: রাফি আহমেদ': 'e.g. Rafi Ahmed',
+    'পাসওয়ার্ড ভুলে গেছেন?': 'Forgot your password?',
+    'লিংকটির মেয়াদ শেষ হয়ে গেছে বা আগেই ব্যবহার করা হয়েছে। ইমেইল ভেরিফাই করা থাকলে সরাসরি লগইন করুন।':
+      'This link has expired or was already used. If your email is verified, just log in.',
     'আপনার নাম বা পেজের নাম লিখুন।': 'Enter your name or Page name.',
     'পাসওয়ার্ড কমপক্ষে ৬ অক্ষরের হতে হবে।': 'The password must be at least 6 characters.',
     'এই ইমেইল দিয়ে আগেই একটি অ্যাকাউন্ট খোলা আছে। লগইন করুন অথবা অন্য ইমেইল ব্যবহার করুন।': 'An account with this email already exists. Log in or use another email.',
