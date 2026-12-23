@@ -173,6 +173,10 @@ BazarOS migrations into the root `supabase/` folder, or the other way round.
   per-open `client_ref` UUID (retries are idempotent).
 - Role checks in the UI (`canManage`, `canAccount` in `src/lib/permissions.ts`) only hide buttons; the
   database is the real gate.
+- **Removing a stock item** (`removeVariantAction`) sets `product_variants.is_active = false`, never a delete: bills,
+  invoices and `stock_movements` refer to the row. `v_product_stock` still returns removed variants, so every screen
+  that reads it filters with `removedVariantIds()`. Restore from "Removed items" on `/app/inventory`. A counter sale made
+  from an old catalog is parked as failed (`invalid_item`) until the item is restored and the sync retried.
 - New SQL for this phase: `create_product`, `void_expense` (+ `expense_void` ledger type), `void_invoice`,
   views `v_customer_statement` and `v_sales_by_method` (migrations 005–006, tested by `verify_phase4.sql`).
 - **Realtime** (`LiveRefresh`): call `supabase.realtime.setAuth(session.access_token)` BEFORE joining a

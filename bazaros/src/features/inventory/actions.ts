@@ -142,3 +142,30 @@ export async function updateVariantAction(_prev: ActionState, form: FormData): P
   revalidatePath("/app/inventory");
   return { ok: true, at: Date.now() };
 }
+
+/**
+ * Removing an item only switches it off (`is_active`): bills, invoices and stock movements refer to it, so the row
+ * must stay. It leaves the stock list, the POS catalog and the invoice picker, and can be restored with its stock.
+ */
+async function setVariantActive(form: FormData, active: boolean): Promise<ActionState> {
+  const [{ t }, { workspace }] = await Promise.all([getI18n(), requireSection("inventory")]);
+  const supabase = await getSupabaseServerClient();
+  const { data, error } = await supabase
+    .from("product_variants")
+    .update({ is_active: active })
+    .eq("id", formString(form, "variant_id"))
+    .eq("business_id", workspace.businessId)
+    .select("id");
+  if (error) return { error: rpcErrorMessage(t, error) };
+  if (!data?.length) return { error: t.errors.not_authorized }; // RLS: not owner/manager
+  revalidatePath("/app/inventory");
+  return { ok: true, at: Date.now() };
+}
+
+export async function removeVariantAction(_prev: ActionState, form: FormData): Promise<ActionState> {
+  return setVariantActive(form, false);
+}
+
+export async function restoreVariantAction(_prev: ActionState, form: FormData): Promise<ActionState> {
+  return setVariantActive(form, true);
+}

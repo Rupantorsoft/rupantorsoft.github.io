@@ -1,7 +1,7 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
-import { History, PackagePlus, Pencil, Plus, Search, Trash2, TriangleAlert } from "lucide-react";
+import { useActionState, useEffect, useMemo, useState } from "react";
+import { History, PackagePlus, Pencil, Plus, RotateCcw, Search, Trash2, TriangleAlert } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
@@ -13,10 +13,12 @@ import { Field, FormDialog } from "@/features/shared/form-dialog";
 import { EmptyRow, Table, Td, Th } from "@/features/shared/page-header";
 import { useI18n } from "@/i18n/client";
 import { formatDateTime } from "@/i18n/date";
+import { fill, localDigits } from "@/i18n/format";
+import { initialActionState } from "@/lib/action-state";
 import { formatBDT, formatQty, lineTotal, poishaToInput, toDecimalString, toMilli, toPoisha } from "@/lib/money";
 import { getSupabaseBrowserClient } from "@/lib/supabase/client";
 import { cn } from "@/lib/utils";
-import { createProductAction, stockEntryAction, updateVariantAction } from "./actions";
+import { createProductAction, removeVariantAction, restoreVariantAction, stockEntryAction, updateVariantAction } from "./actions";
 
 export interface StockRow {
   variantId: string;
@@ -32,6 +34,8 @@ export interface StockRow {
   lowThreshold: number;
   onHand: number;
   isLow: boolean;
+  /** Taken off the stock list and the POS; its bills and history stay. */
+  removed: boolean;
 }
 
 const UNITS = ["pcs", "kg", "g", "litre", "ml", "dozen", "box", "pack", "metre", "hour", "service"] as const;
@@ -51,19 +55,24 @@ export function InventoryView({
   const { t, lang } = useI18n();
   const [query, setQuery] = useState("");
   const [lowOnly, setLowOnly] = useState(false);
+  const [showRemoved, setShowRemoved] = useState(false);
   const [history, setHistory] = useState<StockRow | null>(null);
   const money = (n: number) => formatBDT(toPoisha(n), { lang });
   const name = (r: StockRow) =>
     `${lang === "bn" && r.productNameBn ? r.productNameBn : r.productName}${r.variantName !== "Default" ? ` · ${r.variantName}` : ""}`;
 
+  const removedCount = rows.filter((r) => r.removed).length;
+  // Restoring the last removed item brings the normal list back.
+  const removedView = showRemoved && removedCount > 0;
   const shown = useMemo(() => {
     const words = query.trim().toLowerCase().split(/\s+/).filter(Boolean);
     return rows.filter((r) => {
+      if (r.removed !== removedView) return false;
       if (lowOnly && !r.isLow) return false;
       const hay = `${r.productName} ${r.productNameBn ?? ""} ${r.variantName} ${r.sku} ${r.barcode ?? ""}`.toLowerCase();
       return words.every((w) => hay.includes(w));
     });
-  }, [rows, query, lowOnly]);
+  }, [rows, query, lowOnly, removedView]);
 
   return (
     <div className="flex flex-col gap-4">
@@ -76,6 +85,12 @@ export function InventoryView({
           <input type="checkbox" checked={lowOnly} onChange={(e) => setLowOnly(e.target.checked)} className="size-4 accent-brand-400" />
           {t.inventory.lowOnly}
         </label>
+        {canEdit && removedCount > 0 ? (
+          <label className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/[0.03] px-4 py-2.5 text-sm text-slate-200">
+            <input type="checkbox" checked={removedView} onChange={(e) => setShowRemoved(e.target.checked)} className="size-4 accent-brand-400" />
+            {fill(t.inventory.removedItems, { count: localDigits(removedCount, lang) })}
+          </label>
+        ) : null}
         <ExportMenu
           filename="stock"
           headers={[t.inventory.product, t.inventory.sku, t.inventory.barcode, t.inventory.unit, t.inventory.onHand, t.inventory.costPrice, t.inventory.salePrice, t.inventory.stockValue]}
@@ -97,7 +112,7 @@ export function InventoryView({
         </thead>
         <tbody data-testid="stock-rows">
           {shown.length === 0 ? (
-            <EmptyRow colSpan={6}>{rows.length === 0 ? t.inventory.noProducts : t.pos.noResults}</EmptyRow>
+            <EmptyRow colSpan={6}>{rows.length === removedCount ? t.inventory.noProducts : t.pos.noResults}</EmptyRow>
           ) : (
             shown.map((r) => (
               <tr key={r.variantId} className="hover:bg-white/[0.02]">
@@ -120,11 +135,13 @@ export function InventoryView({
                 <Td align="right" className="font-semibold text-brand-300">{money(r.salePrice)}</Td>
                 <Td align="right">
                   <div className="flex justify-end gap-1">
-                    {canEdit && r.trackStock ? <StockEntryDialog row={r} label={name(r)} suppliers={suppliers} /> : null}
-                    {canEdit ? <EditVariantDialog row={r} label={name(r)} /> : null}
+                    {canEdit && r.removed ? <RestoreButton row={r} label={name(r)} /> : null}
+                    {canEdit && !r.removed && r.trackStock ? <StockEntryDialog row={r} label={name(r)} suppliers={suppliers} /> : null}
+                    {canEdit && !r.removed ? <EditVariantDialog row={r} label={name(r)} /> : null}
                     <Button type="button" size="icon" variant="ghost" aria-label={`${t.inventory.history}: ${name(r)}`} onClick={() => setHistory(r)}>
                       <History aria-hidden />
                     </Button>
+                    {canEdit && !r.removed ? <RemoveDialog row={r} label={name(r)} /> : null}
                   </div>
                 </Td>
               </tr>
@@ -346,6 +363,49 @@ function EditVariantDialog({ row, label }: { row: StockRow; label: string }) {
         </Field>
       </div>
     </FormDialog>
+  );
+}
+
+function RemoveDialog({ row, label }: { row: StockRow; label: string }) {
+  const { t, lang } = useI18n();
+  const hasStock = row.trackStock && row.onHand > 0;
+  return (
+    <FormDialog
+      destructive
+      testId="remove-item-dialog"
+      title={t.inventory.removeTitle}
+      description={label}
+      submitLabel={t.inventory.remove}
+      action={removeVariantAction}
+      trigger={(open) => (
+        <Button type="button" size="icon" variant="ghost" onClick={open} aria-label={`${t.inventory.remove}: ${label}`} title={t.inventory.remove} className="hover:text-rose-300">
+          <Trash2 aria-hidden />
+        </Button>
+      )}
+    >
+      <input type="hidden" name="variant_id" value={row.variantId} />
+      {hasStock ? (
+        <p className="rounded-xl bg-amber-400/10 px-4 py-3 text-sm text-amber-100 ring-1 ring-inset ring-amber-400/25">
+          {fill(t.inventory.removeHasStock, { qty: `${formatQty(toMilli(row.onHand), lang)} ${unitLabel(row.unit, lang)}` })}
+        </p>
+      ) : null}
+      <p className="text-sm text-slate-300">{t.inventory.removeHelp}</p>
+    </FormDialog>
+  );
+}
+
+function RestoreButton({ row, label }: { row: StockRow; label: string }) {
+  const { t } = useI18n();
+  const [state, action, pending] = useActionState(restoreVariantAction, initialActionState);
+  return (
+    <form action={action} className="flex items-center gap-2">
+      <input type="hidden" name="variant_id" value={row.variantId} />
+      {state.error ? <span role="alert" className="text-xs text-rose-200">{state.error}</span> : null}
+      <Button type="submit" size="sm" variant="outline" disabled={pending} aria-label={`${t.inventory.restore}: ${label}`}>
+        <RotateCcw aria-hidden />
+        {t.inventory.restore}
+      </Button>
+    </form>
   );
 }
 

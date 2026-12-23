@@ -56,6 +56,24 @@ test.describe("phase 4", () => {
     await page.getByLabel("Reason").fill("Torn");
     await page.getByRole("button", { name: "Save" }).click();
     await expect(page.getByTestId(`stock-${sku}-A`)).toHaveText(/15 pc/);
+
+    // Removing A keeps B, takes A off the counter list and new invoices; restoring brings its stock back
+    await page.getByRole("button", { name: `Remove: ${product} · Small` }).click();
+    const remove = page.getByTestId("remove-item-dialog");
+    await expect(remove).toContainText("15 pc");
+    await remove.getByRole("button", { name: "Remove" }).click();
+    await expect(remove).toBeHidden();
+    await expect(page.getByTestId(`stock-${sku}-A`)).toBeHidden();
+    await expect(page.getByTestId(`stock-${sku}-B`)).toBeVisible();
+    await page.goto(`${APP}/app/invoices/new`);
+    await expect(page.getByText(`${product} - Large`)).toHaveCount(1);
+    await expect(page.getByText(`${product} - Small`)).toHaveCount(0);
+    await page.goto(`${APP}/app/inventory`);
+    await page.getByLabel(/^Removed items/).check();
+    await expect(page.getByTestId(`stock-${sku}-B`)).toBeHidden();
+    await page.getByRole("button", { name: `Restore: ${product} · Small` }).click();
+    await expect(page.getByTestId(`stock-${sku}-A`)).toHaveText(/15 pc/);
+    await expect(page.getByRole("button", { name: `Remove: ${product} · Small` })).toBeVisible();
   });
 
   test("expenses: record, see it leave the drawer, void it", async ({ page }) => {
