@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { admin, APP, chooseEnglish, login, openAccountMenu } from "./helpers";
+import { admin, APP, chooseEnglish, login, newShop, openAccountMenu } from "./helpers";
 
 // Phase 5: role guards, the audit log, subscription billing (against e2e/mock-gateway.mjs) and the
 // offline-capable PWA. Billing tests need the app started with the E2E gateway settings in
@@ -326,6 +326,16 @@ test.describe("bills: void a POS bill", () => {
     expect(ledger.reduce((s, l) => s + l.amount, 0)).toBe(0);
     const audit = await db!.get<{ reason: string }[]>(`audit_logs?entity_id=eq.${sale!.id}&action=eq.sale.voided&select=reason`);
     expect(audit).toEqual([{ reason: "E2E wrong item" }]);
+  });
+
+  test("a shop with no invoices lands on its counter bills", async ({ page }) => {
+    await newShop(page, "Counter only");
+    await page.goto(`${APP}/app/invoices`);
+    await expect(page.getByTestId("bill-rows")).toBeVisible();
+    await page.getByRole("link", { name: "Invoices", exact: true }).last().click();
+    await expect(page).toHaveURL(`${APP}/app/invoices?view=invoices`);
+    await page.getByTestId("invoice-rows").getByRole("link", { name: "Counter bills" }).click();
+    await expect(page.getByTestId("bill-rows")).toBeVisible();
   });
 
   test("a cashier can see the day's bills but not void them", async ({ page }) => {

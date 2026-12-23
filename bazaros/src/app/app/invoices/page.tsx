@@ -24,7 +24,16 @@ export default async function InvoicesPage({ searchParams }: { searchParams: Pro
   const [{ t, lang }, { workspace }, params] = await Promise.all([getI18n(), requireSection("invoices"), searchParams]);
   // Counter (POS) sales are bills, not invoices: shops with a counter see them in their own tab.
   const hasCounter = SECTIONS.pos.modes.includes(workspace.businessType);
-  const counterView = hasCounter && params.view === "counter";
+  const supabase = await getSupabaseServerClient();
+  const biz = workspace.businessId;
+  let counterView = hasCounter && params.view === "counter";
+  if (hasCounter && !params.view && !params.status) {
+    // A shop that has never made an invoice lands on its counter bills instead of an empty list.
+    const first = await supabase.from("invoices").select("id").eq("business_id", biz).limit(1);
+    if (first.error) throw new Error(first.error.message);
+    counterView = first.data.length === 0;
+  }
+  const invoicesHref = hasCounter ? "/app/invoices?view=invoices" : "/app/invoices";
   const header = (
     <>
       <PageHeader
@@ -41,7 +50,7 @@ export default async function InvoicesPage({ searchParams }: { searchParams: Pro
         <SegmentedLinks
           label={t.app.sections.invoices}
           items={[
-            { href: "/app/invoices", label: t.app.sections.invoices, current: !counterView },
+            { href: invoicesHref, label: t.app.sections.invoices, current: !counterView },
             { href: "/app/invoices?view=counter", label: t.invoices.counterBills, current: counterView, testId: "counter-bills-tab" },
           ]}
         />
@@ -59,9 +68,6 @@ export default async function InvoicesPage({ searchParams }: { searchParams: Pro
   }
 
   const filter = (FILTERS as readonly string[]).includes(params.status ?? "") ? (params.status as (typeof FILTERS)[number]) : "all";
-  const supabase = await getSupabaseServerClient();
-  const biz = workspace.businessId;
-
   const [invoices, contacts] = await Promise.all([
     supabase
       .from("v_invoice_balances")
@@ -102,9 +108,9 @@ export default async function InvoicesPage({ searchParams }: { searchParams: Pro
       </div>
       <SegmentedLinks
         label={t.ui.status}
-        items={FILTERS.map((f) => ({ href: f === "all" ? "/app/invoices" : `/app/invoices?status=${f}`, label: label[f], current: filter === f }))}
+        items={FILTERS.map((f) => ({ href: f === "all" ? invoicesHref : `/app/invoices?status=${f}`, label: label[f], current: filter === f }))}
       />
-      <InvoicesTable rows={rows} />
+      <InvoicesTable rows={rows} counterBillsHref={hasCounter && all.length === 0 ? "/app/invoices?view=counter" : undefined} />
     </div>
   );
 }
