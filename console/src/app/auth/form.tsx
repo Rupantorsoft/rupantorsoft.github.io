@@ -77,7 +77,7 @@ export function AuthForm({ mode, next, error }: { mode: Mode; next?: string; err
           </label>
         )}
         {(mode === "signup" || mode === "reset") && (
-          <p id="password-hint" className="-mt-3 text-xs text-slate-500">
+          <p id="password-hint" className="-mt-3 text-xs text-slate-400">
             অন্তত ৮ অক্ষর
           </p>
         )}
@@ -100,7 +100,7 @@ export function AuthForm({ mode, next, error }: { mode: Mode; next?: string; err
       {(mode === "login" || mode === "signup") && (
         <form action={googleAction} className="mt-5">
           {next && <input type="hidden" name="next" value={next} />}
-          <p className="mb-5 flex items-center gap-3 text-xs text-slate-500 before:h-px before:flex-1 before:bg-white/10 after:h-px after:flex-1 after:bg-white/10">
+          <p className="mb-5 flex items-center gap-3 text-xs text-slate-400 before:h-px before:flex-1 before:bg-white/10 after:h-px after:flex-1 after:bg-white/10">
             অথবা
           </p>
           <button type="submit" className="btn btn-ghost">

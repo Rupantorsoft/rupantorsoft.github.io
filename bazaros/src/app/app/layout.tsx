@@ -60,7 +60,7 @@ export default async function WorkspaceLayout({ children }: { children: React.Re
               </span>
               <span className="flex min-w-0 flex-col leading-tight">
                 <span className="truncate font-display text-sm font-bold text-white">BazarOS</span>
-                <span className="truncate text-[11px] text-slate-500 xl:max-w-24" data-testid="workspace-name">{label(workspace)}</span>
+                <span className="truncate text-[11px] text-slate-400 xl:max-w-24" data-testid="workspace-name">{label(workspace)}</span>
               </span>
             </Link>
           </div>
@@ -100,7 +100,7 @@ export default async function WorkspaceLayout({ children }: { children: React.Re
       {/* min-w-0: a wide table must scroll inside its own box, never widen the page */}
       <main id="main" className="mx-auto w-full min-w-0 max-w-7xl flex-1 px-4 py-6 sm:px-6 md:py-8 lg:px-8">{children}</main>
       <footer className="mx-auto w-full max-w-7xl px-4 pb-6 text-right sm:px-6 lg:px-8">
-        <a href="https://rupantorsoft.com/saas" className="inline-flex items-center gap-1.5 rounded-full border border-white/5 px-3 py-1 text-xs text-slate-500 transition hover:border-brand-400/40 hover:text-brand-300">
+        <a href="https://rupantorsoft.com/saas" className="inline-flex items-center gap-1.5 rounded-full border border-white/5 px-3 py-1 text-xs text-slate-400 transition hover:border-brand-400/40 hover:text-brand-300">
           {t.app.footerBadge}
         </a>
       </footer>

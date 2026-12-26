@@ -19,7 +19,7 @@ class FakeStore implements TopupStore {
   get(id: string) {
     return Promise.resolve(this.rows.get(id) ?? null);
   }
-  setTransactionId(id: string, tx: string) {
+  setTransactionId(id: string, tx: string | null) {
     this.rows.get(id)!.transaction_id = tx;
     return Promise.resolve();
   }
@@ -42,7 +42,9 @@ class FakeGateway implements Gateway {
     this.requests.push(r);
     return Promise.resolve('https://pay.example/x');
   }
+  down = false;
   verify(tx: string) {
+    if (this.down) return Promise.reject(new Error('HTTP 502'));
     const base: GatewayPayment = { status: 'UNKNOWN', transactionId: null, trxId: null, amount: null, currency: null, method: null, product: null, paymentId: null };
     return Promise.resolve({ ...base, ...this.payments[tx] });
   }
@@ -104,6 +106,28 @@ Deno.test('recheck: a payment confirmed later is credited', async () => {
   d.gateway.payments.TX1 = done('t1');
   assert.deepEqual(await recheckTopups(d, 'u1'), { paid: 1, waiting: 0 });
   assert.deepEqual(await recheckTopups(d, 'u1'), { paid: 0, waiting: 0 });
+});
+
+Deno.test('recheck: a payment made while the gateway could not be asked is still credited', async () => {
+  const d = await started();
+  d.gateway.payments.TX1 = done('t1');
+  d.gateway.down = true;
+  await assert.rejects(settleTopup(d, 't1', 'TX1'), /502/);
+  assert.deepEqual(await recheckTopups(d, 'u1'), { paid: 0, waiting: 1 });
+  d.gateway.down = false;
+  assert.deepEqual(await recheckTopups(d, 'u1'), { paid: 1, waiting: 0 });
+  assert.deepEqual(d.store.credited, ['t1']);
+});
+
+Deno.test('recheck: another payment\'s id kept during an outage is dropped, not credited', async () => {
+  const d = await started();
+  d.gateway.payments.OTHER = done('t2');
+  d.gateway.down = true;
+  await assert.rejects(settleTopup(d, 't1', 'OTHER'), /502/);
+  d.gateway.down = false;
+  await recheckTopups(d, 'u1');
+  assert.equal(d.store.rows.get('t1')!.transaction_id, null);
+  assert.deepEqual(d.store.credited, []);
 });
 
 Deno.test('client: headers, both metadata spellings, error answers', async () => {

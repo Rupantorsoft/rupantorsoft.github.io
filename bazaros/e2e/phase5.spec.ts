@@ -251,6 +251,19 @@ test.describe("subscription billing (mock bKash / SSLCommerz)", () => {
     expect((await billingState(request, shop)).sub).toEqual({ plan: "starter", status: "active", provider: "rupantorpay" });
   });
 
+  test("RupantorPay: a payment made while the gateway can't be asked is not lost", async ({ page, request }) => {
+    const { shop } = await newShopOwner(page);
+    await choosePlan(page, "starter", "monthly", "rupantorpay");
+    const id = new URL(page.url()).searchParams.get("id")!;
+    await page.locator("#pay-outage").click();
+    await expect(page.getByTestId("billing-outcome")).toHaveAttribute("data-outcome", "error");
+
+    await request.post(`${MOCK}/rupantorpay/confirm?id=${id}`);
+    await page.getByTestId("recheck-payment").click();
+    await expect(page.getByTestId("billing-outcome")).toHaveAttribute("data-outcome", "success");
+    expect((await billingState(request, shop)).sub).toEqual({ plan: "starter", status: "active", provider: "rupantorpay" });
+  });
+
   test("RupantorPay: cancel, a wrong amount and someone else's payment never change the plan", async ({ page, request }) => {
     const { shop } = await newShopOwner(page);
     await choosePlan(page, "pro", "monthly", "rupantorpay");

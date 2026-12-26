@@ -112,7 +112,7 @@ function PosPreview() {
           ) : null}
         </div>
         {lines.length === 0 ? (
-          <p className="py-6 text-center text-sm text-slate-500">{t.landing.pos.empty}</p>
+          <p className="py-6 text-center text-sm text-slate-400">{t.landing.pos.empty}</p>
         ) : (
           <ul className="flex flex-col gap-2 text-sm">
             {lines.map((l) => (
@@ -132,7 +132,7 @@ function PosPreview() {
         </div>
 
         <fieldset className="flex flex-col gap-2 text-sm" disabled={total === 0}>
-          <legend className="mb-1 text-xs font-semibold uppercase tracking-wide text-slate-500">{t.landing.pos.payments}</legend>
+          <legend className="mb-1 text-xs font-semibold uppercase tracking-wide text-slate-400">{t.landing.pos.payments}</legend>
           <SplitSlider label={t.landing.pos.cash} value={cashPaid} max={total} onChange={setCash} display={money(cashPaid)} />
           <SplitSlider label={t.landing.pos.bkash} value={bkashPaid} max={(total - cashPaid) as Poisha} onChange={setBkash} display={money(bkashPaid)} />
           <div className="flex justify-between rounded-lg bg-amber-400/10 px-2.5 py-1.5 text-amber-200 ring-1 ring-inset ring-amber-400/25">
@@ -140,7 +140,7 @@ function PosPreview() {
             <span className="font-medium tabular-nums" data-testid="preview-due">{money(due)}</span>
           </div>
         </fieldset>
-        <p className="text-xs text-slate-500">{t.landing.pos.note}</p>
+        <p className="text-xs text-slate-400">{t.landing.pos.note}</p>
       </div>
     </div>
   );
@@ -171,7 +171,7 @@ function DuesPreview() {
     <div className="flex flex-col gap-4">
       <div className="overflow-x-auto">
         <table className="w-full text-sm">
-          <thead className="text-left text-xs uppercase tracking-wider text-slate-500">
+          <thead className="text-left text-xs uppercase tracking-wider text-slate-400">
             <tr>
               <th className="py-2 font-medium">{t.landing.dues.customer}</th>
               <th className="py-2 font-medium">{t.landing.dues.lastPaid}</th>
@@ -216,7 +216,7 @@ function CashflowPreview() {
         <Stat label={t.landing.cashflow.net} value={formatBDT((totalIn - totalOut) as Poisha, { lang, decimals: "auto" })} tone="text-white" />
       </div>
       <div>
-        <p className="mb-2 text-xs text-slate-500">{t.landing.cashflow.week}</p>
+        <p className="mb-2 text-xs text-slate-400">{t.landing.cashflow.week}</p>
         <div className="flex h-40 items-end gap-2 sm:gap-4" role="img" aria-label={t.landing.cashflow.week}>
           {WEEK.map((d) => (
             <div key={d.en} className="flex flex-1 flex-col items-center gap-1">
@@ -224,7 +224,7 @@ function CashflowPreview() {
                 <div className="w-1/2 max-w-5 rounded-t bg-gradient-to-t from-brand-500 to-brand-300" style={{ height: `${(d.in / max) * 100}%` }} title={formatBDT(d.in, { lang })} />
                 <div className="w-1/2 max-w-5 rounded-t bg-gradient-to-t from-violet-600 to-violet-400" style={{ height: `${(d.out / max) * 100}%` }} title={formatBDT(d.out, { lang })} />
               </div>
-              <span className="text-xs text-slate-500">{d[lang]}</span>
+              <span className="text-xs text-slate-400">{d[lang]}</span>
             </div>
           ))}
         </div>

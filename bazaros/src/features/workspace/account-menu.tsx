@@ -96,7 +96,7 @@ export function AccountMenu({
           </span>
           <div className="min-w-0">
             <p className="truncate text-sm font-semibold text-white">{workspace.name}</p>
-            <p className="truncate text-xs text-slate-500">{email}</p>
+            <p className="truncate text-xs text-slate-400">{email}</p>
             <p className="mt-1 flex flex-wrap gap-1.5 text-[11px]">
               <span className="rounded-full bg-brand-400/10 px-2 py-0.5 text-brand-200 ring-1 ring-inset ring-brand-400/30" data-testid="workspace-mode">{modeLabel}</span>
               <span className="rounded-full bg-white/5 px-2 py-0.5 text-slate-300 ring-1 ring-inset ring-white/10">{roleLabel}</span>
@@ -106,12 +106,12 @@ export function AccountMenu({
         {others.length > 0 ? (
           <>
             <div className="my-1 h-px bg-white/[0.06]" />
-            <p className="px-3 pb-1 pt-2 text-[11px] font-semibold uppercase tracking-wider text-slate-500">{t.app.switchWorkspace}</p>
+            <p className="px-3 pb-1 pt-2 text-[11px] font-semibold uppercase tracking-wider text-slate-400">{t.app.switchWorkspace}</p>
             {others.map((w) => (
               <form key={w.businessId} action={switchWorkspaceAction}>
                 <input type="hidden" name="business_id" value={w.businessId} />
                 <button type="submit" role="menuitem" className={ITEM}>
-                  <Store aria-hidden className="size-4 text-slate-500" />
+                  <Store aria-hidden className="size-4 text-slate-400" />
                   <span className="truncate">{w.name}</span>
                 </button>
               </form>
@@ -122,7 +122,7 @@ export function AccountMenu({
           <>
             {others.length === 0 ? <div className="my-1 h-px bg-white/[0.06]" /> : null}
             <Link href="/onboarding" role="menuitem" className={ITEM} onClick={close}>
-              <Plus aria-hidden className="size-4 text-slate-500" />
+              <Plus aria-hidden className="size-4 text-slate-400" />
               {t.app.addBusiness}
             </Link>
           </>
@@ -130,30 +130,30 @@ export function AccountMenu({
         <div className="my-1 h-px bg-white/[0.06]" />
         {links.settings ? (
           <Link href="/app/settings" role="menuitem" className={ITEM} onClick={close}>
-            <Settings aria-hidden className="size-4 text-slate-500" />
+            <Settings aria-hidden className="size-4 text-slate-400" />
             {t.app.sections.settings}
           </Link>
         ) : null}
         {links.billing ? (
           <Link href="/app/settings/billing" role="menuitem" className={ITEM} onClick={close}>
-            <CreditCard aria-hidden className="size-4 text-slate-500" />
+            <CreditCard aria-hidden className="size-4 text-slate-400" />
             {t.billing.title}
           </Link>
         ) : null}
         {links.audit ? (
           <Link href="/app/audit" role="menuitem" className={ITEM} onClick={close}>
-            <ShieldCheck aria-hidden className="size-4 text-slate-500" />
+            <ShieldCheck aria-hidden className="size-4 text-slate-400" />
             {t.app.sections.audit}
           </Link>
         ) : null}
         {links.admin ? (
           <Link href="/admin" role="menuitem" className={ITEM} onClick={close}>
-            <UserCog aria-hidden className="size-4 text-slate-500" />
+            <UserCog aria-hidden className="size-4 text-slate-400" />
             {t.admin.menuLink}
           </Link>
         ) : null}
         <a href="https://rupantorsoft.com/saas" role="menuitem" className={ITEM}>
-          <LayoutGrid aria-hidden className="size-4 text-slate-500" />
+          <LayoutGrid aria-hidden className="size-4 text-slate-400" />
           {t.app.allSoftware}
         </a>
         <div className="my-1 h-px bg-white/[0.06]" />

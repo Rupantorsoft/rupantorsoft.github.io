@@ -19,7 +19,7 @@ export function ModeSwitch({ businessId, current, canEdit }: { businessId: strin
         {pending ? <Loader2 aria-hidden className="animate-spin" /> : null}
         {target === "retail" ? t.app.settings.switchToRetail : t.app.settings.switchToService}
       </Button>
-      {!canEdit ? <p className="text-sm text-slate-500">{t.app.settings.modeOwnerOnly}</p> : null}
+      {!canEdit ? <p className="text-sm text-slate-400">{t.app.settings.modeOwnerOnly}</p> : null}
       {state.status === "saved" ? <p role="status" className="text-sm text-emerald-300">{t.app.settings.modeSaved}</p> : null}
       {state.status === "owner_only" ? <p role="alert" className="text-sm text-rose-300">{t.app.settings.modeOwnerOnly}</p> : null}
       {state.status === "failed" ? <p role="alert" className="text-sm text-rose-300">{t.auth.errors.unknown}</p> : null}

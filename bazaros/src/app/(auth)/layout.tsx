@@ -30,7 +30,7 @@ export default async function AuthLayout({ children }: { children: React.ReactNo
           </div>
           <div className="flex items-center gap-2">
             <LanguageToggle />
-            <Link href="/" className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/[0.03] px-4 py-2 text-sm font-medium text-slate-200 transition hover:border-brand-400/50 hover:text-white">
+            <Link href="/" aria-label={t.nav.backToBazaros} className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/[0.03] px-4 py-2 text-sm font-medium text-slate-200 transition hover:border-brand-400/50 hover:text-white">
               <ArrowLeft aria-hidden className="size-4" />
               <span className="hidden sm:inline">{t.nav.backToBazaros}</span>
             </Link>
@@ -70,7 +70,7 @@ export default async function AuthLayout({ children }: { children: React.ReactNo
               <AuthTabs />
             </Suspense>
             {children}
-            <p className="mt-7 border-t border-white/5 pt-5 text-center text-xs leading-relaxed text-slate-500">
+            <p className="mt-7 border-t border-white/5 pt-5 text-center text-xs leading-relaxed text-slate-400">
               {privacyPre}
               <a href={SITE_LINKS.privacy} className="underline underline-offset-2 hover:text-slate-300">{t.footer.privacy}</a>
               {between}

@@ -24,10 +24,10 @@ export async function BusinessList({ workspaces, activeId, canAdd }: { workspace
             const name = lang === "bn" && w.nameBn ? w.nameBn : w.name;
             return (
               <li key={w.businessId} className="flex items-center gap-3 px-4 py-3">
-                <Store aria-hidden className="size-4 shrink-0 text-slate-500" />
+                <Store aria-hidden className="size-4 shrink-0 text-slate-400" />
                 <div className="min-w-0 flex-1">
                   <p className="truncate font-semibold text-white">{name}</p>
-                  <p className="text-xs text-slate-500">{t.app.mode[w.businessType]} · {t.app.role[w.role]}</p>
+                  <p className="text-xs text-slate-400">{t.app.mode[w.businessType]} · {t.app.role[w.role]}</p>
                 </div>
                 {w.businessId === activeId ? (
                   <Badge variant="success">{t.app.settings.businessOpenNow}</Badge>

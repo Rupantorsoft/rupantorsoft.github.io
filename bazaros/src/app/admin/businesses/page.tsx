@@ -58,7 +58,7 @@ export default async function AdminBusinessesPage({ searchParams }: { searchPara
           })),
         ]}
       />
-      <p className="mb-3 text-sm text-slate-500" role="status">{fill(t.admin.results, { count: localDigits(total, lang) })}</p>
+      <p className="mb-3 text-sm text-slate-400" role="status">{fill(t.admin.results, { count: localDigits(total, lang) })}</p>
       <BusinessTable rows={data} t={t} lang={lang} empty={t.admin.noBusinesses} />
       <Pager page={page} total={total} href={(p) => adminHref(PATH, { q, state, page: p })} t={t} lang={lang} />
     </div>

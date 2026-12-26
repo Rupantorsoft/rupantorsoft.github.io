@@ -89,12 +89,12 @@ export default async function ExpensesPage({ searchParams }: { searchParams: Pro
           <ChevronRight aria-hidden className="size-4" />
         </Link>
       </div>
-      <div className="mb-6 grid gap-4 lg:grid-cols-[18rem_1fr]">
+      <div className="mb-6 grid grid-cols-1 gap-4 lg:grid-cols-[18rem_minmax(0,1fr)]">
         <StatCard label={t.expenses.total} value={formatBDT(total, { lang })} tone="bad" testId="expense-total" />
         <div className="glass-card p-5">
           <p className="mb-3 text-sm text-slate-400">{t.expenses.byCategory}</p>
           {breakdown.length === 0 ? (
-            <p className="text-sm text-slate-500">{t.expenses.noExpenses}</p>
+            <p className="text-sm text-slate-400">{t.expenses.noExpenses}</p>
           ) : (
             <ul className="flex flex-col gap-2">
               {breakdown.map(([name, amount]) => (

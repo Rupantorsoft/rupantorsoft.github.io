@@ -66,7 +66,7 @@ export function TeamTable({ businessId, mode, members, canEdit }: {
             <tr key={m.id}>
               <Td className={CELL}>
                 <span className="break-all text-brand-300">{m.email}</span>
-                {m.isSelf ? <span className="ml-2 whitespace-nowrap text-xs text-slate-500">({t.team.you})</span> : null}
+                {m.isSelf ? <span className="ml-2 whitespace-nowrap text-xs text-slate-400">({t.team.you})</span> : null}
                 {m.pending ? (
                   <Badge variant="warning" title={t.team.pendingHint} className="ml-2">{t.team.pending}</Badge>
                 ) : null}
@@ -104,7 +104,7 @@ export function TeamTable({ businessId, mode, members, canEdit }: {
           ))}
         </tbody>
       </Table>
-      {canEdit && members.length === 1 ? <p className="mt-4 text-sm text-slate-500">{t.team.onlyYou}</p> : null}
+      {canEdit && members.length === 1 ? <p className="mt-4 text-sm text-slate-400">{t.team.onlyYou}</p> : null}
       {canEdit ? (
         <div className="mt-6 flex justify-end">
           <AddMemberDialog

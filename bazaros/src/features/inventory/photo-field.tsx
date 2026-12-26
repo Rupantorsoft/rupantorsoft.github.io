@@ -56,12 +56,12 @@ export function PhotoField({ id, current = null, hint }: { id: string; current?:
 
   const saved = current && !removed ? current : null;
   const hasPhoto = Boolean(preview || saved);
-  const placeholder = <ImagePlus aria-hidden className="size-7 text-slate-500" />;
+  const placeholder = <ImagePlus aria-hidden className="size-7 text-slate-400" />;
 
   return (
     <div className="flex flex-col gap-2">
       <span className="text-sm font-semibold text-slate-200">
-        {t.inventory.photo} <span className="font-normal text-slate-500">({t.ui.optional})</span>
+        {t.inventory.photo} <span className="font-normal text-slate-400">({t.ui.optional})</span>
       </span>
       <div className="relative flex items-center gap-4">
         <span className="grid size-20 shrink-0 place-items-center overflow-hidden rounded-2xl border border-white/10 bg-white/[0.03]">
@@ -111,7 +111,7 @@ export function PhotoField({ id, current = null, hint }: { id: string; current?:
         {removed && current ? <input type="hidden" name="photo_remove" value="1" /> : null}
       </div>
       {error ? <p role="alert" className="text-xs text-rose-200">{t.inventory.photoUnreadable}</p> : null}
-      {hint ? <p className="text-xs text-slate-500">{hint}</p> : null}
+      {hint ? <p className="text-xs text-slate-400">{hint}</p> : null}
     </div>
   );
 }

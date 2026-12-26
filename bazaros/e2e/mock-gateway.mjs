@@ -168,6 +168,7 @@ const server = http.createServer(async (req, res) => {
       }
       const pay = rupantor.get(b.transaction_id);
       if (!pay) return json(res, 200, { status: false, message: "Invalid transaction" });
+      if (pay.status === "OUTAGE") return json(res, 502, { status: false });
       return json(res, 200, { fullname: "x", email: "x", amount: pay.amount, transaction_id: b.transaction_id, trx_id: pay.status === "COMPLETED" ? `BK${b.transaction_id}` : "", currency: "BDT", metadata: pay.metadata, payment_method: "bkash", status: pay.status });
     }
     if (req.method === "GET" && p === "/rupantorpay/pay") {
@@ -175,7 +176,7 @@ const server = http.createServer(async (req, res) => {
       const pay = rupantor.get(id);
       if (!pay) return html(res, "Unknown payment");
       const act = (what, label) => `<p><a id="${what}" href="${ORIGIN}/rupantorpay/act?id=${esc(id)}&do=${what}">${label}</a></p>`;
-      return html(res, `<h1>RupantorPay (mock)</h1><p>Pay ৳${esc(pay.amount)}</p>${act("pay", "Pay")}${act("pay-wrong-amount", "Pay ৳9.99 instead")}${act("pay-later", "Pay, confirmed later")}${act("cancel", "Cancel")}`);
+      return html(res, `<h1>RupantorPay (mock)</h1><p>Pay ৳${esc(pay.amount)}</p>${act("pay", "Pay")}${act("pay-wrong-amount", "Pay ৳9.99 instead")}${act("pay-later", "Pay, confirmed later")}${act("pay-outage", "Pay while the gateway is down")}${act("cancel", "Cancel")}`);
     }
     if (req.method === "GET" && p === "/rupantorpay/act") {
       const id = url.searchParams.get("id");
@@ -184,13 +185,14 @@ const server = http.createServer(async (req, res) => {
       const act = url.searchParams.get("do");
       if (act === "cancel") return redirect(res, pay.cancel);
       if (act === "pay-wrong-amount") pay.amount = "9.99";
-      if (act !== "pay-later") {
+      if (act === "pay-outage") pay.status = "OUTAGE";
+      else if (act !== "pay-later") {
         pay.status = "COMPLETED";
         if (pay.webhook) await fetch(pay.webhook, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ transactionId: id, status: "COMPLETED" }) }).catch(() => undefined);
       }
       return redirect(res, `${pay.success}?transactionId=${id}&paymentMethod=bkash&paymentAmount=${pay.amount}&paymentFee=0&currency=BDT&status=${pay.status}`);
     }
-    if (req.method === "POST" && p === "/rupantorpay/confirm") { // test hook: the wallet confirms a "pay-later" payment
+    if (req.method === "POST" && p === "/rupantorpay/confirm") { // test hook: the wallet confirms a "pay-later" payment, or an outage ends
       const pay = rupantor.get(url.searchParams.get("id"));
       if (pay) pay.status = "COMPLETED";
       return json(res, 200, { ok: Boolean(pay) });

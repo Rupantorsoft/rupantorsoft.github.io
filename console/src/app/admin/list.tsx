@@ -17,7 +17,7 @@ export function SearchForm({ q, label, keep = {} }: { q: string; label: string; 
   return (
     <form role="search" className="mt-6 flex max-w-xl items-end gap-3">
       {set(keep).map(([name, value]) => <input key={name} type="hidden" name={name} value={value} />)}
-      <label className="field flex-1">
+      <label className="field min-w-0 flex-1">
         {label}
         <input name="q" type="search" defaultValue={q} maxLength={100} />
       </label>

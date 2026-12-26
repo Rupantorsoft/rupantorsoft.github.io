@@ -317,7 +317,7 @@ function CodSection({
             <Input aria-label={t.cod.phone} placeholder={t.cod.phone} inputMode="tel" value={cod.recipientPhone} onChange={(e) => set({ recipientPhone: e.target.value })} className="h-10" />
             <Input aria-label={t.cod.address} placeholder={t.cod.address} value={cod.recipientAddress} onChange={(e) => set({ recipientAddress: e.target.value })} className="h-10" />
           </div>
-          <p className="text-xs text-slate-500">{t.cod.note}</p>
+          <p className="text-xs text-slate-400">{t.cod.note}</p>
         </div>
       ) : null}
     </div>

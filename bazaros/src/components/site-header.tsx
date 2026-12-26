@@ -129,7 +129,7 @@ export function SiteHeader({ signedIn }: { signedIn: boolean }) {
       {menuOpen ? (
         <div id="mobile-menu" className="max-h-[calc(100dvh-4.5rem)] overflow-y-auto border-t border-white/10 bg-ink-900/95 backdrop-blur-lg lg:hidden">
           <ul className="container-page flex flex-col gap-1 py-4 text-base" onClick={() => setMenuOpen(false)}>
-            <li className="px-3 pb-1 pt-1 text-xs font-semibold uppercase tracking-wider text-slate-500">{t.nav.software}</li>
+            <li className="px-3 pb-1 pt-1 text-xs font-semibold uppercase tracking-wider text-slate-400">{t.nav.software}</li>
             {software.map(({ href, icon: Icon, name, pill, desc, current }) => {
               const inner = (
                 <>

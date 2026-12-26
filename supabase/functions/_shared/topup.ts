@@ -23,7 +23,7 @@ export interface TopupStore {
   create(userId: string, amount: number): Promise<string>;
   get(id: string): Promise<TopupRow | null>;
   /** Remembers the gateway's id of an unpaid top-up, so it can be checked again. */
-  setTransactionId(id: string, transactionId: string): Promise<void>;
+  setTransactionId(id: string, transactionId: string | null): Promise<void>;
   complete(id: string, transactionId: string, amount: string, currency: string, payload: Record<string, unknown>): Promise<TopupStatus>;
   listPending(userId: string, since: Date): Promise<TopupRow[]>;
 }
@@ -73,12 +73,23 @@ export async function settleTopup({ store, gateway }: TopupDeps, id: string, tra
   if (!row) return null;
   if (row.status !== 'pending' || !transactionId) return row.status;
 
-  const payment = await gateway.verify(transactionId);
+  let payment;
+  try {
+    payment = await gateway.verify(transactionId);
+  } catch (error) {
+    // The gateway could not answer. Keep the id, or a payment that was really made could never be checked again.
+    if (!row.transaction_id) {
+      await store.setTransactionId(id, transactionId).catch((e) => console.error('[reachflow-topup] could not keep the transaction id', id, e));
+    }
+    throw error;
+  }
   if (
     payment.product !== 'reachflow' || payment.paymentId !== id ||
     (payment.transactionId !== null && payment.transactionId !== transactionId)
   ) {
     console.error('[reachflow-topup] payment does not belong to this top-up', id, payment.status);
+    // An id kept while the gateway was down turned out to be another payment's: let go of it.
+    if (row.transaction_id === transactionId && payment.paymentId && payment.paymentId !== id) await store.setTransactionId(id, null);
     return 'pending';
   }
   if (payment.status === 'COMPLETED' && payment.amount && /^\d+(\.\d+)?$/.test(payment.amount) && payment.currency) {
@@ -131,7 +142,7 @@ export class SupabaseTopupStore implements TopupStore {
     return data as TopupRow | null;
   }
 
-  async setTransactionId(id: string, transactionId: string): Promise<void> {
+  async setTransactionId(id: string, transactionId: string | null): Promise<void> {
     const { error } = await this.db.from('reachflow_topups').update({ transaction_id: transactionId }).eq('id', id).eq('status', 'pending');
     if (error) throw error;
   }

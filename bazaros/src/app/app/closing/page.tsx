@@ -68,7 +68,7 @@ export default async function ClosingPage({ searchParams }: { searchParams: Prom
             <StatCard key={s.method!} label={t.pos.methods[s.method!]} value={formatBDT(toPoisha(s.amount ?? 0), { lang, decimals: "auto" })} tone={s.method === "due" ? "warn" : "default"} />
           ))}
         </div>
-        {todaySales.length === 0 ? <p className="mt-2 text-sm text-slate-500">{t.closing.noSales}</p> : null}
+        {todaySales.length === 0 ? <p className="mt-2 text-sm text-slate-400">{t.closing.noSales}</p> : null}
       </section>
 
       <section className="mb-8">

@@ -118,7 +118,7 @@ export function SyncPanel({
 
         <h3 className="mt-6 text-sm font-semibold text-slate-400">{t.pos.sync.recent}</h3>
         {entries.length === 0 ? (
-          <p className="mt-3 text-sm text-slate-500">{t.pos.sync.none}</p>
+          <p className="mt-3 text-sm text-slate-400">{t.pos.sync.none}</p>
         ) : (
           <ul className="mt-3 divide-y divide-white/5 rounded-xl border border-white/[0.07]">
             {entries.map((e) => (
@@ -126,7 +126,7 @@ export function SyncPanel({
                 <span className="font-semibold text-white">
                   {e.kind === "sale" ? e.receiptNo : `${t.pos.sync.customer}: ${String(e.args.name ?? "")}`}
                 </span>
-                <span className="text-slate-500">{formatTime(e.createdAt, lang)}</span>
+                <span className="text-slate-400">{formatTime(e.createdAt, lang)}</span>
                 {e.total !== undefined ? <span className="tabular-nums text-slate-300">{formatBDT(e.total, { lang })}</span> : null}
                 <Badge variant={statusVariant[e.status]} className="ml-auto">{t.pos.sync.statuses[e.status]}</Badge>
                 {e.receipt ? (

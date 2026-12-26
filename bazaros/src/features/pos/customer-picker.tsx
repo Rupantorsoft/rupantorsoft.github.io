@@ -76,7 +76,7 @@ export function CustomerPicker({
               <Input id="cust-name" value={name} onChange={(e) => setName(e.target.value)} autoFocus maxLength={120} />
             </div>
             <div className="flex flex-col gap-2">
-              <Label htmlFor="cust-phone">{t.pos.customerPhone} <span className="font-normal text-slate-500">({t.common.optional})</span></Label>
+              <Label htmlFor="cust-phone">{t.pos.customerPhone} <span className="font-normal text-slate-400">({t.common.optional})</span></Label>
               <Input id="cust-phone" value={phone} onChange={(e) => setPhone(e.target.value)} inputMode="tel" placeholder="01XXXXXXXXX" />
             </div>
             {error ? <p role="alert" className="text-sm text-rose-300">{error}</p> : null}
@@ -90,7 +90,7 @@ export function CustomerPicker({
             <Input value={query} onChange={(e) => setQuery(e.target.value)} placeholder={t.pos.searchCustomer} autoFocus aria-label={t.pos.searchCustomer} />
             <ul className="max-h-72 overflow-y-auto rounded-xl border border-white/[0.07]" aria-label={t.pos.customer}>
               {matches.length === 0 ? (
-                <li className="p-4 text-center text-sm text-slate-500">{t.pos.noCustomers}</li>
+                <li className="p-4 text-center text-sm text-slate-400">{t.pos.noCustomers}</li>
               ) : (
                 matches.map((c) => (
                   <li key={c.id}>

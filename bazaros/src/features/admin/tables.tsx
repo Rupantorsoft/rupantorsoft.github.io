@@ -49,11 +49,11 @@ export function BusinessTable({ rows, t, lang, empty }: { rows: BusinessRow[]; t
                 <Link href={`/admin/businesses/${b.id}`} className="font-semibold text-white hover:text-brand-300">
                   {lang === "bn" && b.name_bn ? b.name_bn : b.name}
                 </Link>
-                <span className="block text-xs text-slate-500">{t.app.mode[b.business_type]}</span>
+                <span className="block text-xs text-slate-400">{t.app.mode[b.business_type]}</span>
               </Td>
               <Td>
                 <span className="text-slate-300">{b.owner_email ?? "—"}</span>
-                {b.phone ? <span className="block text-xs text-slate-500">{b.phone}</span> : null}
+                {b.phone ? <span className="block text-xs text-slate-400">{b.phone}</span> : null}
               </Td>
               <Td className="whitespace-nowrap">
                 <span className="mr-2 text-slate-200">{t.plans[b.plan].name}</span>

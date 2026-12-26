@@ -60,7 +60,7 @@ export function ResetPasswordForm({ email }: { email: string }) {
       <div className="flex flex-col gap-2">
         <Label htmlFor="password">{t.auth.newPassword}</Label>
         <Input id="password" name="password" type="password" required minLength={8} autoComplete="new-password" aria-describedby="password-hint" />
-        <p id="password-hint" className="text-xs text-slate-500">{t.auth.passwordHint}</p>
+        <p id="password-hint" className="text-xs text-slate-400">{t.auth.passwordHint}</p>
       </div>
       <AuthError error={state.error} />
       <Button type="submit" size="lg" disabled={pending} className="w-full">

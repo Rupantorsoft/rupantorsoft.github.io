@@ -14,7 +14,18 @@
       "permanent": false
     }
   ],
+  "headers": [
+    {
+      "source": "/(.*)",
+      "headers": [
+        { "key": "X-Content-Type-Options", "value": "nosniff" },
+        { "key": "X-Frame-Options", "value": "DENY" },
+        { "key": "Referrer-Policy", "value": "strict-origin-when-cross-origin" }
+      ]
+    }
+  ],
   "rewrites": [
+    { "source": "/favicon.ico", "destination": "/assets/img/favicon-32.png" },
     { "source": "/postpilot", "destination": "https://postpilot-nine-rho.vercel.app/postpilot" },
     { "source": "/postpilot/:path*", "destination": "https://postpilot-nine-rho.vercel.app/postpilot/:path*" },
     { "source": "/saas/bazaros", "destination": "https://bazaros.vercel.app/saas/bazaros" },

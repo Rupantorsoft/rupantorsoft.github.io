@@ -87,7 +87,7 @@ function row(s) {
   const marginTone = s.margin_pct < (state.settings?.min_margin_pct ?? 0) ? 'text-rose-300' : s.margin_pct < (state.settings?.markup_pct ?? 0) ? 'text-amber-200' : 'text-emerald-300';
   const check = (/** @type {string} */ field, /** @type {boolean} */ on) =>
     `<button type="button" role="switch" aria-checked="${on}" class="rf-switch scale-90" data-toggle="${field}" aria-label="${field}"></button>`;
-  return `<tr data-id="${s.id}" class="${s.is_active ? '' : 'opacity-70'}">
+  return `<tr data-id="${s.id}" class="${s.is_active ? '' : 'opacity-80'}">
     <td>${check('is_active', s.is_active)}${s.paused_for_margin ? '<span class="ml-1 text-xs text-rose-300" title="মার্জিন ফ্লোরের নিচে, তাই নিজে থেকে বন্ধ">⏸</span>' : ''}</td>
     <td class="min-w-[240px]">
       <input class="w-full rounded-md border border-transparent bg-transparent px-1.5 py-1 text-white hover:border-white/10 focus:border-brand-400 focus:outline-none" value="${esc(s.display_name)}" data-field="display_name" aria-label="সার্ভিসের নাম">

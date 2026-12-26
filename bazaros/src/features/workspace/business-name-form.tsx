@@ -24,7 +24,7 @@ export function BusinessNameForm({ businessId, name, nameBn }: { businessId: str
         </div>
         <div className="flex flex-col gap-2">
           <Label htmlFor="business-name-bn">
-            {t.onboarding.businessNameBn} <span className="font-normal text-slate-500">({t.common.optional})</span>
+            {t.onboarding.businessNameBn} <span className="font-normal text-slate-400">({t.common.optional})</span>
           </Label>
           <Input id="business-name-bn" name="name_bn" lang="bn" maxLength={120} defaultValue={nameBn ?? ""} />
         </div>
