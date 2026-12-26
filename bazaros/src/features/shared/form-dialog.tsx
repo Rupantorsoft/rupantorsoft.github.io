@@ -82,10 +82,10 @@ export function Field({ label, htmlFor, hint, children, optional }: { label: str
   return (
     <div className="flex flex-col gap-2">
       <label htmlFor={htmlFor} className="text-sm font-semibold text-slate-200">
-        {label} {optional ? <span className="font-normal text-slate-500">({t.ui.optional})</span> : null}
+        {label} {optional ? <span className="font-normal text-slate-400">({t.ui.optional})</span> : null}
       </label>
       {children}
-      {hint ? <p className="text-xs text-slate-500">{hint}</p> : null}
+      {hint ? <p className="text-xs text-slate-400">{hint}</p> : null}
     </div>
   );
 }

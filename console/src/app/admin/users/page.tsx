@@ -23,7 +23,7 @@ export default async function UsersPage({ searchParams }: { searchParams: Search
       <h1 className="text-3xl font-bold">ইউজার ও রোল</h1>
       <p className="mt-2 max-w-2xl text-slate-400">
         এখানে প্রোডাক্টের অ্যাডমিন ঠিক করা যায়। সুপার অ্যাডমিন আর CMS-এর রোল বদলাতে{" "}
-        <a href={`${CMS_URL}#/users`} className="text-brand-300 hover:underline">CMS-এর ইউজার পেজে</a> যান।
+        <a href={`${CMS_URL}#/users`} className="text-brand-300 underline underline-offset-2">CMS-এর ইউজার পেজে</a> যান।
       </p>
       <nav aria-label="কাদের দেখাবে" className="mt-6 flex gap-1">
         <Link href="/admin/users" aria-current={staff ? undefined : "page"} className="nav-link">সবাই</Link>

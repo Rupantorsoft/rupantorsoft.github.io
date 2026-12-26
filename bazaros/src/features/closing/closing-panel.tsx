@@ -113,7 +113,7 @@ export function CloseShiftForm({ session, businessId }: { session: OpenSession; 
       <div className="grid gap-4 sm:grid-cols-3">
         <div className="glass-card p-5">
           <p className="text-sm text-slate-400">{fill(t.closing.openSince, { time: formatTime(session.openedAt, lang) })}</p>
-          <p className="mt-1 text-sm text-slate-500">{fill(t.closing.openedBy, { name: session.openedBy })}</p>
+          <p className="mt-1 text-sm text-slate-400">{fill(t.closing.openedBy, { name: session.openedBy })}</p>
           <p className="mt-2 text-sm text-slate-400">{t.closing.opening}: <span className="text-white">{money(toPoisha(session.openingFloat))}</span></p>
         </div>
         <div className="glass-card p-5">

@@ -110,15 +110,15 @@ export function ExpensesTable({ rows, canVoid, month }: { rows: ExpenseRow[]; ca
             <EmptyRow colSpan={canVoid ? 5 : 4}>{t.expenses.noExpenses}</EmptyRow>
           ) : (
             rows.map((r) => (
-              <tr key={r.id} className={cn("hover:bg-white/[0.02]", r.voided && "opacity-50")}>
+              <tr key={r.id} className={cn("hover:bg-white/[0.02]", r.voided && "opacity-75")}>
                 <Td className="whitespace-nowrap text-slate-400">{d(r.date)}</Td>
                 <Td>
                   <span className="font-semibold text-white">{r.category}</span>
                   {r.voided ? <Badge variant="secondary" className="ml-2">{t.expenses.voided}</Badge> : null}
-                  {r.description ? <span className="block text-xs text-slate-500">{r.description}</span> : null}
+                  {r.description ? <span className="block text-xs text-slate-400">{r.description}</span> : null}
                 </Td>
                 <Td className="text-slate-300">{r.account}</Td>
-                <Td align="right" className={cn("font-semibold", r.voided ? "text-slate-500 line-through" : "text-rose-200")}>{money(r.amount)}</Td>
+                <Td align="right" className={cn("font-semibold", r.voided ? "text-slate-400 line-through" : "text-rose-200")}>{money(r.amount)}</Td>
                 {canVoid ? (
                   <Td align="right">
                     {!r.voided ? (

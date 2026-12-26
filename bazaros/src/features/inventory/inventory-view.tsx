@@ -83,7 +83,7 @@ export function InventoryView({
     <div className="flex flex-col gap-4">
       <div className="flex flex-wrap items-center gap-2">
         <div className="relative min-w-[14rem] flex-1">
-          <Search aria-hidden className="pointer-events-none absolute left-4 top-1/2 size-4 -translate-y-1/2 text-slate-500" />
+          <Search aria-hidden className="pointer-events-none absolute left-4 top-1/2 size-4 -translate-y-1/2 text-slate-400" />
           <Input value={query} onChange={(e) => setQuery(e.target.value)} placeholder={t.ui.search} aria-label={t.ui.search} className="h-11 pl-11" />
         </div>
         <label className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/[0.03] px-4 py-2.5 text-sm text-slate-200">
@@ -128,7 +128,7 @@ export function InventoryView({
                     </span>
                     <span>
                       <span className="font-semibold text-white">{name(r)}</span>
-                      {r.barcode ? <span className="block text-xs text-slate-500">{r.barcode}</span> : null}
+                      {r.barcode ? <span className="block text-xs text-slate-400">{r.barcode}</span> : null}
                     </span>
                   </div>
                 </Td>
@@ -140,7 +140,7 @@ export function InventoryView({
                       {formatQty(toMilli(r.onHand), lang)} {unitLabel(r.unit, lang)}
                     </span>
                   ) : (
-                    <span className="text-slate-500">{t.pos.noStockTracking}</span>
+                    <span className="text-slate-400">{t.pos.noStockTracking}</span>
                   )}
                 </Td>
                 <Td align="right" className="text-slate-400">{money(r.costPrice)}</Td>
@@ -463,9 +463,9 @@ function HistoryDialog({ row, label, onClose }: { row: StockRow | null; label: s
         <DialogDescription>{label}</DialogDescription>
         <div className="mt-4 max-h-[60dvh] overflow-y-auto">
           {items === null ? (
-            <p className="text-slate-500">…</p>
+            <p className="text-slate-400">…</p>
           ) : items.length === 0 ? (
-            <p className="text-slate-500">{t.inventory.noHistory}</p>
+            <p className="text-slate-400">{t.inventory.noHistory}</p>
           ) : (
             <ul className="divide-y divide-white/5 rounded-xl border border-white/[0.07]">
               {items.map((m) => (
@@ -475,7 +475,7 @@ function HistoryDialog({ row, label, onClose }: { row: StockRow | null; label: s
                     {m.quantity > 0 ? "+" : "−"}
                     {formatQty(toMilli(Math.abs(m.quantity)), lang)} {row ? unitLabel(row.unit, lang) : ""}
                   </span>
-                  <span className="text-slate-500">{formatDateTime(m.occurred_at, lang)}</span>
+                  <span className="text-slate-400">{formatDateTime(m.occurred_at, lang)}</span>
                   {m.reason ? <span className="w-full text-slate-400">{m.reason}</span> : null}
                 </li>
               ))}

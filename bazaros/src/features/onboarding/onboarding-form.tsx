@@ -63,14 +63,14 @@ export function OnboardingForm({ submitLabel }: { submitLabel: string }) {
         </div>
         <div className="flex flex-col gap-2">
           <Label htmlFor="name_bn">
-            {t.onboarding.businessNameBn} <span className="font-normal text-slate-500">({t.common.optional})</span>
+            {t.onboarding.businessNameBn} <span className="font-normal text-slate-400">({t.common.optional})</span>
           </Label>
           <Input id="name_bn" name="name_bn" lang="bn" maxLength={120} placeholder={t.onboarding.businessNameBnPlaceholder}
             defaultValue={state.values?.nameBn} />
         </div>
         <div className="flex flex-col gap-2">
           <Label htmlFor="phone">
-            {t.onboarding.phone} <span className="font-normal text-slate-500">({t.common.optional})</span>
+            {t.onboarding.phone} <span className="font-normal text-slate-400">({t.common.optional})</span>
           </Label>
           <Input id="phone" name="phone" type="tel" inputMode="tel" autoComplete="tel" placeholder="01XXXXXXXXX"
             defaultValue={state.values?.phone} aria-invalid={state.error === "phone"} />

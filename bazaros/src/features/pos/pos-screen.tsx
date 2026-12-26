@@ -248,7 +248,7 @@ export function PosScreen({ ctx }: { ctx: PosContext }) {
         <Button type="button" variant="ghost" size="icon" onClick={() => setPrinterOpen(true)} aria-label={t.pos.printer.title}>
           <Settings2 aria-hidden />
         </Button>
-        <p className="hidden w-full text-xs text-slate-500 lg:block">{t.pos.shortcuts}</p>
+        <p className="hidden w-full text-xs text-slate-400 lg:block">{t.pos.shortcuts}</p>
       </div>
 
       {!online ? (
@@ -258,7 +258,7 @@ export function PosScreen({ ctx }: { ctx: PosContext }) {
         </p>
       ) : null}
 
-      <div className="grid flex-1 lg:grid-cols-[1fr_26rem]">
+      <div className="grid flex-1 grid-cols-1 lg:grid-cols-[minmax(0,1fr)_26rem]">
         {/* Products */}
         <section aria-label={t.landing.pos.products} className="p-4 md:p-6">
           {notice ? <p role="alert" className="mb-3 rounded-xl bg-rose-400/10 px-4 py-2 text-sm text-rose-200 ring-1 ring-inset ring-rose-400/25">{notice}</p> : null}
@@ -272,7 +272,7 @@ export function PosScreen({ ctx }: { ctx: PosContext }) {
               <p className="max-w-sm text-slate-400">{t.pos.catalogEmpty}</p>
             </div>
           ) : results.length === 0 ? (
-            <p className="text-slate-500">{t.pos.noResults}</p>
+            <p className="text-slate-400">{t.pos.noResults}</p>
           ) : (
             <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-4" data-testid="product-grid">
               {results.map((item) => {
@@ -295,9 +295,9 @@ export function PosScreen({ ctx }: { ctx: PosContext }) {
                       </span>
                       <span className="mt-auto flex items-end justify-between gap-2">
                         <span className="font-display text-lg font-bold text-brand-300 tabular-nums">{money(item.salePrice)}</span>
-                        <span className="text-xs text-slate-500">/{unit(item.unit)}</span>
+                        <span className="text-xs text-slate-400">/{unit(item.unit)}</span>
                       </span>
-                      <span className={cn("text-xs", stock !== null && stock <= 0 ? "text-rose-300" : "text-slate-500")}>
+                      <span className={cn("text-xs", stock !== null && stock <= 0 ? "text-rose-300" : "text-slate-400")}>
                         {stock === null ? t.pos.noStockTracking : stock <= 0 ? t.pos.outOfStock : fill(t.pos.stock, { qty: `${formatQty(stock, lang)} ${unit(item.unit)}` })}
                       </span>
                     </button>
@@ -329,7 +329,7 @@ export function PosScreen({ ctx }: { ctx: PosContext }) {
 
           <div className="flex-1 overflow-y-auto px-2 lg:max-h-[calc(100dvh-22rem)]">
             {cartLoaded && cart.lines.length === 0 ? (
-              <p className="px-4 py-10 text-center text-sm text-slate-500">{t.pos.emptyCart}</p>
+              <p className="px-4 py-10 text-center text-sm text-slate-400">{t.pos.emptyCart}</p>
             ) : (
               <ul className="divide-y divide-white/5" data-testid="cart-lines">
                 {cart.lines.map((line) => (
@@ -379,7 +379,7 @@ export function PosScreen({ ctx }: { ctx: PosContext }) {
               <Button type="button" variant="ghost" size="icon" onClick={() => setCart(newCart())} disabled={!cart.lines.length} aria-label={t.pos.clear}>
                 <Trash2 aria-hidden />
               </Button>
-              <Button type="button" size="lg" onClick={() => setPayOpen(true)} disabled={!cart.lines.length} data-testid="pos-pay">
+              <Button type="button" size="lg" className="min-w-0 max-sm:px-4" onClick={() => setPayOpen(true)} disabled={!cart.lines.length} data-testid="pos-pay">
                 {t.pos.pay}
               </Button>
             </div>
@@ -411,7 +411,7 @@ export function PosScreen({ ctx }: { ctx: PosContext }) {
           <DialogTitle>{t.pos.holds}</DialogTitle>
           <DialogDescription className="sr-only">{t.pos.holds}</DialogDescription>
           {holds.length === 0 ? (
-            <p className="mt-4 text-sm text-slate-500">{t.pos.noHolds}</p>
+            <p className="mt-4 text-sm text-slate-400">{t.pos.noHolds}</p>
           ) : (
             <ul className="mt-4 divide-y divide-white/5 rounded-xl border border-white/[0.07]">
               {holds.map((h) => (
@@ -542,7 +542,7 @@ function CartRow({
     <li className="px-2 py-3">
       <div className="flex items-start justify-between gap-2">
         <p className="font-semibold leading-snug text-white">{name}</p>
-        <button type="button" onClick={onRemove} aria-label={`${t.pos.remove}: ${name}`} className="rounded-full p-1 text-slate-500 hover:bg-white/10 hover:text-white">
+        <button type="button" onClick={onRemove} aria-label={`${t.pos.remove}: ${name}`} className="rounded-full p-1 text-slate-400 hover:bg-white/10 hover:text-white">
           <X aria-hidden className="size-4" />
         </button>
       </div>
@@ -565,7 +565,7 @@ function CartRow({
             <Plus aria-hidden className="size-3.5" />
           </button>
         </div>
-        <span className="text-xs text-slate-500">{unitLabel} ×</span>
+        <span className="text-xs text-slate-400">{unitLabel} ×</span>
         <AmountField value={line.unitPrice} onCommit={onPrice} className="h-8 w-20 text-right text-sm" label={`${t.pos.price}: ${name}`} />
         <span className="ml-auto font-semibold text-white tabular-nums">{formatBDT(lineAmount(line), { lang })}</span>
       </div>

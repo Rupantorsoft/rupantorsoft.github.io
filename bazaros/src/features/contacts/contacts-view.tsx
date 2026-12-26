@@ -50,7 +50,7 @@ export function ContactsView({ type, rows, canEdit }: { type: ContactType; rows:
     <div className="flex flex-col gap-4">
       <div className="flex flex-wrap items-center gap-2">
         <div className="relative min-w-[14rem] flex-1">
-          <Search aria-hidden className="pointer-events-none absolute left-4 top-1/2 size-4 -translate-y-1/2 text-slate-500" />
+          <Search aria-hidden className="pointer-events-none absolute left-4 top-1/2 size-4 -translate-y-1/2 text-slate-400" />
           <Input value={query} onChange={(e) => setQuery(e.target.value)} placeholder={t.ui.search} aria-label={t.ui.search} className="h-11 pl-11" />
         </div>
         {type === "customer" ? (
@@ -105,7 +105,7 @@ export function ContactsView({ type, rows, canEdit }: { type: ContactType; rows:
                   <Link href={`/app/contacts/${r.id}`} className="font-semibold text-white hover:text-brand-300 hover:underline">
                     {name(r)}
                   </Link>
-                  {r.company && r.company !== r.name ? <span className="block text-xs text-slate-500">{r.company}</span> : null}
+                  {r.company && r.company !== r.name ? <span className="block text-xs text-slate-400">{r.company}</span> : null}
                 </Td>
                 <Td className="text-slate-400">{r.phone ? (lang === "bn" ? toBanglaDigits(r.phone) : r.phone) : "—"}</Td>
                 <Td align="right" className={cn("font-semibold", type === "customer" && r.amount > 0 ? "text-amber-200" : "text-slate-300")}>

@@ -31,7 +31,7 @@ export function SiteFooter({ t, lang }: { t: Dictionary; lang: Lang }) {
             <li><a href={SITE_LINKS.privacy} className="nav-link">{t.footer.privacy}</a></li>
             <li><a href={SITE_LINKS.dataDeletion} className="nav-link">{t.footer.dataDeletion}</a></li>
           </ul>
-          <p className="text-sm text-slate-500">
+          <p className="text-sm text-slate-400">
             &copy; {lang === "bn" ? toBanglaDigits(year) : year} {t.footer.rights}
           </p>
         </div>

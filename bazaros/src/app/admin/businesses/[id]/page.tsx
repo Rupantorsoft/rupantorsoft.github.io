@@ -66,7 +66,7 @@ export default async function AdminBusinessPage({ params }: { params: Promise<{ 
           <dl className="mt-4 flex flex-col gap-2 border-t border-white/5 pt-4 text-sm">
             {facts.map(([label, value]) => (
               <div key={label} className="flex justify-between gap-4">
-                <dt className="text-slate-500">{label}</dt>
+                <dt className="text-slate-400">{label}</dt>
                 <dd className="min-w-0 break-words text-right text-slate-200">{value}</dd>
               </div>
             ))}
@@ -78,7 +78,7 @@ export default async function AdminBusinessPage({ params }: { params: Promise<{ 
           <dl className="mt-3 grid grid-cols-2 gap-4">
             {(["sales", "invoices", "products", "contacts"] as const).map((key) => (
               <div key={key} className="flex flex-col-reverse">
-                <dt className="text-xs text-slate-500">{t.admin.usage[key]}</dt>
+                <dt className="text-xs text-slate-400">{t.admin.usage[key]}</dt>
                 <dd className="font-display text-xl font-bold tabular-nums text-white">{localDigits(b.usage[key], lang)}</dd>
               </div>
             ))}
@@ -86,7 +86,7 @@ export default async function AdminBusinessPage({ params }: { params: Promise<{ 
           <p className="mt-4 text-sm text-slate-400">
             {b.last_activity_at ? fill(t.admin.lastActivity, { date: formatDateTime(b.last_activity_at, lang) }) : t.admin.neverActive}
           </p>
-          <p className="mt-2 text-xs text-slate-500">{t.admin.usagePrivacy}</p>
+          <p className="mt-2 text-xs text-slate-400">{t.admin.usagePrivacy}</p>
         </section>
 
         <section className="glass-card p-5" aria-label={t.admin.membersTitle}>
@@ -96,7 +96,7 @@ export default async function AdminBusinessPage({ params }: { params: Promise<{ 
               <li key={m.email} className="flex items-center justify-between gap-3">
                 <span className="min-w-0">
                   <span className="block truncate text-slate-200">{m.name ?? m.email}</span>
-                  {m.name ? <span className="block truncate text-xs text-slate-500">{m.email}</span> : null}
+                  {m.name ? <span className="block truncate text-xs text-slate-400">{m.email}</span> : null}
                 </span>
                 <Badge variant="secondary">{m.is_active ? t.app.role[m.role] : t.admin.inactive}</Badge>
               </li>

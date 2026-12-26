@@ -54,10 +54,10 @@ export function BillsTable({ rows, canVoid, date }: { rows: BillRow[]; canVoid: 
             <EmptyRow colSpan={canVoid ? 7 : 6}>{t.bills.empty}</EmptyRow>
           ) : (
             rows.map((r) => (
-              <tr key={r.id} data-receipt={r.receiptNo} data-status={r.voided ? "voided" : "completed"} className={cn(r.voided && "opacity-60")}>
+              <tr key={r.id} data-receipt={r.receiptNo} data-status={r.voided ? "voided" : "completed"} className={cn(r.voided && "opacity-75")}>
                 <Td className="whitespace-nowrap text-slate-400">{formatTime(r.soldAt, lang)}</Td>
                 <Td className="whitespace-nowrap font-mono text-xs text-slate-200">{r.receiptNo}</Td>
-                <Td className="whitespace-nowrap">{r.customer ?? <span className="text-slate-500">{t.pos.walkIn}</span>}</Td>
+                <Td className="whitespace-nowrap">{r.customer ?? <span className="text-slate-400">{t.pos.walkIn}</span>}</Td>
                 <Td className="text-slate-300">
                   {r.payments.map((p, i) => (
                     <span key={i} className="block whitespace-nowrap">{t.pos.methods[p.method]} {money(p.amount)}</span>

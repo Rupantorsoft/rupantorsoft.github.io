@@ -72,7 +72,7 @@ export default async function SettingsPage() {
                 <CardTitle>{t.billing.title}</CardTitle>
                 <CardDescription>{t.billing.settingsBlurb}</CardDescription>
               </div>
-              <ChevronRight aria-hidden className="size-5 text-slate-500 group-hover:text-brand-300" />
+              <ChevronRight aria-hidden className="size-5 text-slate-400 group-hover:text-brand-300" />
             </CardHeader>
           </Card>
         </Link>

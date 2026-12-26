@@ -31,7 +31,7 @@ export async function AuthCard({ mode, title, body, searchParams }: { mode: Mode
       <h1 className="text-2xl font-bold">{title}</h1>
       <p className="mb-6 mt-1 text-slate-400">{body}</p>
       <AuthForm key={mode} mode={mode} next={next} error={error} />
-      <p className="mt-7 border-t border-white/5 pt-5 text-center text-xs leading-relaxed text-slate-500">
+      <p className="mt-7 border-t border-white/5 pt-5 text-center text-xs leading-relaxed text-slate-400">
         চালিয়ে গেলে আপনি আমাদের{" "}
         <a href="https://rupantorsoft.com/privacy/" className="underline underline-offset-2 hover:text-slate-300">
           প্রাইভেসি পলিসি

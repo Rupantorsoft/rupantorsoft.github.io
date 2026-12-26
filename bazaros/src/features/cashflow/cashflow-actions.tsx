@@ -143,7 +143,7 @@ export function LedgerTable({ rows }: { rows: LedgerRow[] }) {
                     const memo = localizeMemo(r.memo, t);
                     // Skip a note that only repeats the entry type ("Due collection" under "Due collected").
                     return memo && memo !== t.labels.entryTypes[r.type] && memo !== t.ledgerMemo.dueCollection ? (
-                      <span className="block text-xs text-slate-500">{memo}</span>
+                      <span className="block text-xs text-slate-400">{memo}</span>
                     ) : null;
                   })()}
                 </Td>
@@ -200,11 +200,11 @@ export function CodTable({ rows, accounts, canSettle }: { rows: CodRow[]; accoun
                 <Td className="font-semibold text-white">{r.receiptNo}</Td>
                 <Td>
                   {r.courier}
-                  <span className="block text-xs text-slate-500">{t.cod.zones[r.zone]}{r.tracking ? ` · ${r.tracking}` : ""}</span>
+                  <span className="block text-xs text-slate-400">{t.cod.zones[r.zone]}{r.tracking ? ` · ${r.tracking}` : ""}</span>
                 </Td>
                 <Td className="text-slate-300">
                   {r.recipient}
-                  {r.phone ? <span className="block text-xs text-slate-500">{lang === "bn" ? toBanglaDigits(r.phone) : r.phone}</span> : null}
+                  {r.phone ? <span className="block text-xs text-slate-400">{lang === "bn" ? toBanglaDigits(r.phone) : r.phone}</span> : null}
                 </Td>
                 <Td><Badge variant={r.status === "delivered" ? "success" : r.status === "returned" ? "danger" : "warning"}>{t.cod.statuses[r.status]}</Badge></Td>
                 <Td align="right" className="font-semibold text-amber-200">{money(r.amount)}</Td>

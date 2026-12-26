@@ -18,7 +18,7 @@ export function Textarea({ className, ...props }: React.ComponentProps<"textarea
   return (
     <textarea
       className={cn(
-        "min-h-20 w-full rounded-xl border border-white/10 bg-white/[0.04] px-4 py-3 text-[15px] text-white transition placeholder:text-slate-500 focus:border-brand-400 focus:bg-brand-400/5 focus:outline-none",
+        "min-h-20 w-full rounded-xl border border-white/10 bg-white/[0.04] px-4 py-3 text-[15px] text-white transition placeholder:text-slate-400 focus:border-brand-400 focus:bg-brand-400/5 focus:outline-none",
         className,
       )}
       {...props}

@@ -163,7 +163,7 @@ export default async function BillingPage({ searchParams }: { searchParams: Prom
           </div>
           <div>
             <Button type="submit" size="lg" disabled={providers.length === 0} data-testid="pay-button">{t.billing.pay}</Button>
-            <p className="mt-2 text-xs text-slate-500">{t.billing.payNote}</p>
+            <p className="mt-2 text-xs text-slate-400">{t.billing.payNote}</p>
           </div>
         </form>
       </section>

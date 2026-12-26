@@ -24,24 +24,24 @@ export function StatCard({ label, value, tone = "default", hint, testId }: { lab
     <div className="glass-card p-5">
       <p className="text-sm text-slate-400">{label}</p>
       <p className={cn("mt-1 font-display text-2xl font-bold tabular-nums", tones[tone])} data-testid={testId}>{value}</p>
-      {hint ? <p className="mt-1 text-xs text-slate-500">{hint}</p> : null}
+      {hint ? <p className="mt-1 text-xs text-slate-400">{hint}</p> : null}
     </div>
   );
 }
 
 const ALIGN = { left: "text-left", right: "text-right", center: "text-center" } as const;
 
-/** Dark table in the Rupantorsoft .rf-table style. */
+/** Dark table in the Rupantorsoft .rf-table style. Focusable, so a wide table can be scrolled with the keyboard. */
 export function Table({ children, className }: { children: React.ReactNode; className?: string }) {
   return (
-    <div className={cn("relative overflow-x-auto rounded-2xl border border-white/[0.07] bg-ink-900/60", className)}>
+    <div tabIndex={0} className={cn("relative overflow-x-auto rounded-2xl border border-white/[0.07] bg-ink-900/60", className)}>
       <table className="w-full text-sm">{children}</table>
     </div>
   );
 }
 export function Th({ children, className, align = "left" }: { children?: React.ReactNode; className?: string; align?: "left" | "right" | "center" }) {
   return (
-    <th className={cn("whitespace-nowrap px-4 py-3 text-xs font-semibold uppercase tracking-wider text-slate-500", ALIGN[align], className)}>
+    <th className={cn("whitespace-nowrap px-4 py-3 text-xs font-semibold uppercase tracking-wider text-slate-400", ALIGN[align], className)}>
       {children}
     </th>
   );
@@ -57,7 +57,7 @@ export function Td({ children, className, align = "left", colSpan }: { children?
 export function EmptyRow({ colSpan, children }: { colSpan: number; children: React.ReactNode }) {
   return (
     <tr>
-      <td colSpan={colSpan} className="border-t border-white/5 px-4 py-10 text-center text-slate-500">{children}</td>
+      <td colSpan={colSpan} className="border-t border-white/5 px-4 py-10 text-center text-slate-400">{children}</td>
     </tr>
   );
 }

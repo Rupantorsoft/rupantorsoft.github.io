@@ -152,6 +152,13 @@ export async function settleSslcommerz(
   return opts.hint === "cancel" ? "canceled" : opts.hint === "fail" ? "failed" : "error";
 }
 
+/** Keeps the gateway's id on a pending payment. The first id stays; it proves nothing until verify-payment confirms it. */
+async function rememberTransaction(row: PaymentRow, transactionId: string) {
+  if (row.status !== "pending") return;
+  const { error } = await getSupabaseAdminClient().rpc("attach_subscription_payment_ref", { p_payment_id: row.id, p_provider_payment_id: transactionId });
+  if (error) console.error("[billing] attach RupantorPay id", row.id, error.message);
+}
+
 /**
  * RupantorPay webhook, browser return, or the owner's "check again". Those only tell us a transaction id: what
  * counts is verify-payment, which must say COMPLETED for this very checkout. Nothing else changes the row (the
@@ -172,6 +179,7 @@ export async function settleRupantorpay(paymentId: string, transactionId: string
     p = await verifyPayment(cfg, transactionId);
   } catch (e) {
     console.error("[billing] RupantorPay verify", paymentId, (e as Error).message);
+    await rememberTransaction(row, transactionId); // or a payment that was really made could never be checked again
     return "error";
   }
   if (!belongsTo(p, transactionId, row.id)) {
@@ -187,10 +195,7 @@ export async function settleRupantorpay(paymentId: string, transactionId: string
     return outcome === "failed" ? "review" : outcome;
   }
   // Remember the id so that the owner can check again later.
-  if (row.status === "pending") {
-    const { error } = await getSupabaseAdminClient().rpc("attach_subscription_payment_ref", { p_payment_id: row.id, p_provider_payment_id: transactionId });
-    if (error) console.error("[billing] attach RupantorPay id", paymentId, error.message);
-  }
+  await rememberTransaction(row, transactionId);
   if (hint === "cancel") return "canceled";
   return p.status === "ERROR" ? "failed" : "error";
 }

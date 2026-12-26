@@ -98,7 +98,7 @@
           <h2 id="users-title" class="mr-auto text-base font-semibold">সব ব্যবহারকারী</h2>
           <input type="search" placeholder="নাম বা ইমেইল দিয়ে খুঁজুন" class="field-light w-full py-2 text-sm sm:w-64" aria-label="ব্যবহারকারী খুঁজুন" data-user-search>
         </div>
-        <div class="overflow-x-auto">
+        <div class="overflow-x-auto" tabindex="0">
           <table class="rf-table w-full min-w-[800px] text-sm">
             <thead><tr><th scope="col">ব্যবহারকারী</th><th scope="col">যোগ দিয়েছেন</th><th scope="col">শেষ লগইন</th><th scope="col" class="!text-right">ব্যালেন্স</th><th scope="col" class="!text-right">মোট অর্ডার</th><th scope="col" class="!text-right">মোট খরচ</th></tr></thead>
             <tbody data-user-rows></tbody>
@@ -135,7 +135,7 @@
           <select class="field-light w-40 py-2 text-sm" aria-label="প্ল্যাটফর্ম" data-svc-platform><option value="">সব প্ল্যাটফর্ম</option></select>
           <select class="field-light w-36 py-2 text-sm" aria-label="অবস্থা" data-svc-status><option value="">সব</option><option value="active">চালু</option><option value="inactive">বন্ধ</option><option value="paused">মার্জিনের কারণে বন্ধ</option></select>
         </div>
-        <div class="overflow-x-auto">
+        <div class="overflow-x-auto" tabindex="0">
           <table class="rf-table w-full min-w-[1100px] text-sm">
             <thead><tr><th scope="col">চালু</th><th scope="col">সার্ভিস</th><th scope="col">প্ল্যাটফর্ম</th><th scope="col">ক্যাটাগরি</th><th scope="col">ধরন</th><th scope="col" class="!text-right">খরচ $/1k</th><th scope="col" class="!text-right">দাম ৳/1k</th><th scope="col" class="!text-right">মার্জিন</th><th scope="col">সর্বনিম্ন–সর্বোচ্চ</th><th scope="col">ফ্লো</th><th scope="col">রিফিল</th><th scope="col">ক্রম</th></tr></thead>
             <tbody data-svc-rows></tbody>

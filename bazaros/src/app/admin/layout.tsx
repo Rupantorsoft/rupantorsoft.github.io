@@ -32,7 +32,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
           </Link>
           <AdminNav />
           <div className="flex items-center justify-end gap-1 md:col-start-3 md:row-start-1">
-            <span className="hidden max-w-48 truncate text-xs text-slate-500 lg:inline">{user.email}</span>
+            <span className="hidden max-w-48 truncate text-xs text-slate-400 lg:inline">{user.email}</span>
             <LanguageToggle compact />
             <form action={signOutAction}>
               <Button type="submit" variant="ghost" size="icon" aria-label={t.common.logout} title={t.common.logout}>

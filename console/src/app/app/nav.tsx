@@ -57,7 +57,7 @@ export function AppSwitcher({ apps, org }: { apps: AppSlug[]; org: string | null
       <summary aria-label="সফটওয়্যার বদলান" className="flex cursor-pointer list-none items-center gap-2 rounded-xl border border-white/10 bg-white/[0.03] px-3 py-2 text-sm font-semibold text-white hover:border-brand-400/50 [&::-webkit-details-marker]:hidden">
         <LayoutGrid aria-hidden className="size-4 text-brand-300" />
         <span className="max-w-28 truncate sm:max-w-48">{org ?? "সফটওয়্যার"}</span>
-        <ChevronsUpDown aria-hidden className="size-4 text-slate-500" />
+        <ChevronsUpDown aria-hidden className="size-4 text-slate-400" />
       </summary>
       <div className="absolute left-0 top-full z-20 mt-2 w-72 rounded-2xl border border-white/10 bg-ink-900 p-2 shadow-2xl shadow-black/60">
         {apps.length === 0 && <p className="px-3 py-2 text-sm text-slate-400">এখনো কোনো সফটওয়্যার চালু নেই।</p>}

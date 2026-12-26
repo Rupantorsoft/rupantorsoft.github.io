@@ -176,10 +176,10 @@ export default async function ContactPage({ params }: Props) {
                       l.invoice_id && l.kind === "invoice" ? (
                         <Link href={`/app/invoices/${l.invoice_id}`} className="ml-2 text-sm text-brand-300 hover:underline">{l.reference}</Link>
                       ) : (
-                        <span className="ml-2 text-sm text-slate-500">{l.reference}</span>
+                        <span className="ml-2 text-sm text-slate-400">{l.reference}</span>
                       )
                     ) : null}
-                    {l.memo ? <span className="block text-xs text-slate-500">{localizeMemo(l.memo, t)}</span> : null}
+                    {l.memo ? <span className="block text-xs text-slate-400">{localizeMemo(l.memo, t)}</span> : null}
                   </Td>
                   <Td align="right" className="text-amber-200">{l.debit ? money(toPoisha(l.debit)) : ""}</Td>
                   <Td align="right" className="text-emerald-300">{l.credit ? money(toPoisha(l.credit)) : ""}</Td>
