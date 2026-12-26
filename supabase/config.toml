@@ -17,5 +17,8 @@ verify_jwt = false
 [functions.reachflow-admin]
 verify_jwt = false
 
+[functions.reachflow-topup]
+verify_jwt = false
+
 [functions.account-open]
 verify_jwt = false

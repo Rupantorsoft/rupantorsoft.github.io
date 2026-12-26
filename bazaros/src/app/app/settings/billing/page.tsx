@@ -21,11 +21,11 @@ export async function generateMetadata(): Promise<Metadata> {
   return { title: t.billing.title, robots: { index: false } };
 }
 
-const OUTCOMES = ["success", "failed", "canceled", "error", "not_configured", "owner_only"] as const;
+const OUTCOMES = ["success", "failed", "canceled", "error", "review", "not_configured", "owner_only"] as const;
 type Outcome = (typeof OUTCOMES)[number];
 const PAYABLE = ["starter", "growth", "pro"] as const;
 
-/** Plan & billing (owner only). Payment goes through POST /api/billing/checkout → bKash / SSLCommerz. */
+/** Plan & billing (owner only). Payment goes through POST /api/billing/checkout → RupantorPay / bKash / SSLCommerz. */
 export default async function BillingPage({ searchParams }: { searchParams: Promise<{ billing?: string }> }) {
   const [{ t, lang }, { workspace, planNotice }, params] = await Promise.all([getI18n(), requireSection("settings", { allowLocked: true }), searchParams]);
   if (workspace.role !== "owner") redirect("/app/settings");
@@ -38,7 +38,7 @@ export default async function BillingPage({ searchParams }: { searchParams: Prom
     supabase.rpc("get_billing_plans"),
     supabase
       .from("subscription_payments")
-      .select("id, created_at, plan, period, provider, amount, status, provider_trx_id, period_end")
+      .select("id, created_at, plan, period, provider, amount, status, provider_payment_id, provider_trx_id, period_end")
       .eq("business_id", biz)
       .order("created_at", { ascending: false })
       .limit(20),
@@ -145,6 +145,12 @@ export default async function BillingPage({ searchParams }: { searchParams: Prom
             </fieldset>
             <fieldset className="flex flex-col gap-2">
               <legend className="mb-1 text-sm text-slate-400">{t.billing.payWith}</legend>
+              {providers.includes("rupantorpay") ? (
+                <label className="flex items-center gap-2 text-white">
+                  <input type="radio" name="provider" value="rupantorpay" defaultChecked={providers[0] === "rupantorpay"} className="accent-brand-400" data-testid="provider-rupantorpay" />
+                  <Smartphone aria-hidden className="size-4 text-emerald-300" /> {t.billing.rupantorpay}
+                </label>
+              ) : null}
               <label className={cn("flex items-center gap-2 text-white", !providers.includes("bkash") && "opacity-40")}>
                 <input type="radio" name="provider" value="bkash" defaultChecked={providers[0] === "bkash"} disabled={!providers.includes("bkash")} className="accent-brand-400" data-testid="provider-bkash" />
                 <Smartphone aria-hidden className="size-4 text-pink-300" /> bKash
@@ -187,6 +193,12 @@ export default async function BillingPage({ searchParams }: { searchParams: Prom
                   <Td align="right">{money(p.amount)}</Td>
                   <Td>
                     <Badge variant={p.status === "paid" ? "success" : p.status === "pending" ? "default" : "warning"}>{t.billing.paymentStatus[p.status]}</Badge>
+                    {p.status === "pending" && p.provider === "rupantorpay" && p.provider_payment_id ? (
+                      <form method="post" action={withBasePath("/api/billing/recheck")} className="mt-1">
+                        <input type="hidden" name="payment" value={p.id} />
+                        <button type="submit" className="text-xs text-brand-300 underline underline-offset-4 hover:text-brand-200" data-testid="recheck-payment">{t.billing.recheck}</button>
+                      </form>
+                    ) : null}
                   </Td>
                   <Td className="font-mono text-xs text-slate-400">{p.provider_trx_id ?? "—"}</Td>
                 </tr>

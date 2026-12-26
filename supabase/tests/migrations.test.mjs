@@ -77,6 +77,34 @@ test('wallet: idempotent credit, atomic debit, capped idempotent refunds', async
   await assert.rejects(db.query(`update reachflow_wallets set balance_bdt = -1 where user_id = $1`, [U1]), /check/);
 });
 
+test('online top-up: credited once, only for the exact amount, one payment per top-up', async () => {
+  const { db } = await setup();
+  const start = (user) => one(db, `insert into reachflow_topups (user_id, amount_bdt) values ($1, 500) returning id`, [user]);
+  const finish = (id, tx, amount, currency = 'BDT') => one(db, `select reachflow_complete_topup($1, $2, $3, $4)`, [id, tx, amount, currency]);
+  const balance = async (user) => Number(await one(db, `select coalesce(sum(balance_bdt), 0) from reachflow_wallets where user_id = $1`, [user]));
+
+  const a = await start(U1);
+  assert.equal(await finish(a, 'TX1', '500.00'), 'paid');
+  assert.equal(await finish(a, 'TX1', '500.00'), 'paid');
+  assert.equal(await balance(U1), 500);
+
+  const b = await start(U2);
+  await assert.rejects(finish(b, 'TX1', '500'), /duplicate key/, 'a used payment cannot pay again');
+  assert.equal(await finish(b, 'TX2', '499.99'), 'review');
+  assert.equal(await finish(b, 'TX3', '500'), 'review', 'review is final');
+  assert.equal(await finish(await start(U2), 'TX4', '500', 'USD'), 'review');
+  assert.equal(await balance(U2), 0);
+
+  await asUser(db, U1);
+  assert.deepEqual((await db.query(`select id, status from reachflow_topups`)).rows, [{ id: a, status: 'paid' }], 'only their own');
+  for (const sql of [
+    `select payload from reachflow_topups`,
+    `insert into reachflow_topups (user_id, amount_bdt) values ('${U1}', 5)`,
+    `update reachflow_topups set status = 'paid'`,
+    `select reachflow_complete_topup('${a}', 'TX9', 500, 'BDT')`,
+  ]) await assert.rejects(db.query(sql), /permission denied/, sql);
+});
+
 test('admin helper finds users by email (case-insensitive)', async () => {
   const { db } = await setup();
   assert.equal(await one(db, `select reachflow_find_user_id(' ONE@example.com ')`), U1);

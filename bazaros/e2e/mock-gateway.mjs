@@ -1,4 +1,4 @@
-// Local stand-in for bKash Tokenized Checkout and SSLCommerz, for end-to-end tests ONLY.
+// Local stand-in for bKash Tokenized Checkout, SSLCommerz and RupantorPay, for end-to-end tests ONLY.
 // Started by playwright.config.ts on 127.0.0.1:4010. Run the app with the E2E_* values from
 // e2e/README.md so its gateway URLs point here. No real gateway, keys or money are involved.
 import { createHash } from "node:crypto";
@@ -10,6 +10,9 @@ const ORIGIN = `http://127.0.0.1:${PORT}`;
 const BKASH = { username: "e2e-user", password: "e2e-pass", appKey: "e2e-app-key", appSecret: "e2e-app-secret" };
 const SSLC = { storeId: "e2e-store", storePassword: "e2e-store-pass" };
 
+const RUPANTORPAY_KEY = "e2e-rupantorpay-key";
+
+const rupantor = new Map(); // transaction id → { amount, metadata, urls, status }
 const bkash = new Map(); // paymentID → { amount, invoice, callbackURL, status, trxID, payAmount }
 const sslc = new Map(); // sessionkey → { tranId, amount, urls, valId, bankTranId, payAmount }
 let seq = 0;
@@ -150,6 +153,47 @@ const server = http.createServer(async (req, res) => {
         status: "VALID", tran_id: s.tranId, val_id: valId, amount: s.amount, store_amount: s.amount,
         currency: "BDT", currency_type: "BDT", currency_amount: s.amount, bank_tran_id: s.bankTranId, card_type: "BKASH-BKash",
       });
+    }
+    // ---------------- RupantorPay ----------------
+    if (req.method === "POST" && p.startsWith("/rupantorpay/api/payment/")) {
+      const b = await body(req);
+      if (req.headers["x-api-key"] !== RUPANTORPAY_KEY) return json(res, 200, { status: false, message: "Invalid API key" });
+      if (p.endsWith("/checkout")) {
+        for (const k of ["fullname", "email", "amount", "success_url", "cancel_url"]) {
+          if (!b[k]) return json(res, 200, { status: false, message: `missing ${k}` });
+        }
+        const id = `RP${++seq}T${Date.now()}`;
+        rupantor.set(id, { amount: b.amount, metadata: b.metadata, success: b.success_url, cancel: b.cancel_url, webhook: b.webhook_url, status: "PENDING" });
+        return json(res, 200, { status: true, message: "Payment link created", payment_url: `${ORIGIN}/rupantorpay/pay?id=${id}` });
+      }
+      const pay = rupantor.get(b.transaction_id);
+      if (!pay) return json(res, 200, { status: false, message: "Invalid transaction" });
+      return json(res, 200, { fullname: "x", email: "x", amount: pay.amount, transaction_id: b.transaction_id, trx_id: pay.status === "COMPLETED" ? `BK${b.transaction_id}` : "", currency: "BDT", metadata: pay.metadata, payment_method: "bkash", status: pay.status });
+    }
+    if (req.method === "GET" && p === "/rupantorpay/pay") {
+      const id = url.searchParams.get("id");
+      const pay = rupantor.get(id);
+      if (!pay) return html(res, "Unknown payment");
+      const act = (what, label) => `<p><a id="${what}" href="${ORIGIN}/rupantorpay/act?id=${esc(id)}&do=${what}">${label}</a></p>`;
+      return html(res, `<h1>RupantorPay (mock)</h1><p>Pay ৳${esc(pay.amount)}</p>${act("pay", "Pay")}${act("pay-wrong-amount", "Pay ৳9.99 instead")}${act("pay-later", "Pay, confirmed later")}${act("cancel", "Cancel")}`);
+    }
+    if (req.method === "GET" && p === "/rupantorpay/act") {
+      const id = url.searchParams.get("id");
+      const pay = rupantor.get(id);
+      if (!pay) return html(res, "Unknown payment");
+      const act = url.searchParams.get("do");
+      if (act === "cancel") return redirect(res, pay.cancel);
+      if (act === "pay-wrong-amount") pay.amount = "9.99";
+      if (act !== "pay-later") {
+        pay.status = "COMPLETED";
+        if (pay.webhook) await fetch(pay.webhook, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ transactionId: id, status: "COMPLETED" }) }).catch(() => undefined);
+      }
+      return redirect(res, `${pay.success}?transactionId=${id}&paymentMethod=bkash&paymentAmount=${pay.amount}&paymentFee=0&currency=BDT&status=${pay.status}`);
+    }
+    if (req.method === "POST" && p === "/rupantorpay/confirm") { // test hook: the wallet confirms a "pay-later" payment
+      const pay = rupantor.get(url.searchParams.get("id"));
+      if (pay) pay.status = "COMPLETED";
+      return json(res, 200, { ok: Boolean(pay) });
     }
     if (p === "/health") return json(res, 200, { ok: true });
     json(res, 404, { error: "not found" });

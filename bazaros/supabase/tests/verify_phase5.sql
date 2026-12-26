@@ -98,7 +98,7 @@ select bz_test.login(bz_test.id('owner_a'));
 select bz_test.throws(format($q$select public.start_subscription_payment(%L, 'free', 'monthly', 'bkash')$q$, bz_test.id('biz_a')),
   'invalid_plan', 'the free plan cannot be bought');
 select bz_test.throws(format($q$select public.start_subscription_payment(%L, 'growth', 'monthly', 'manual')$q$, bz_test.id('biz_a')),
-  'invalid_provider', 'only bKash or SSLCommerz checkouts');
+  'invalid_provider', 'a manual payment is not a checkout');
 select bz_test.throws(format($q$insert into public.subscription_payments (business_id, plan, period, provider, amount) values (%L, 'pro', 'yearly', 'bkash', 1)$q$, bz_test.id('biz_a')),
   'permission denied', 'an owner cannot insert a payment row with their own price');
 
@@ -201,6 +201,20 @@ begin
   -- Changed in 013: a superseded checkout the customer paid anyway counts, at the exact price only.
   perform bz_test.ok(public.complete_subscription_payment(bz_test.id('pay_ssl'), 'TRX-SSL', 999) ->> 'status' = 'failed',
     'a superseded checkout still needs the exact amount');
+end $$;
+
+-- RupantorPay (014): same rules as the other gateways
+select bz_test.login(bz_test.id('owner_a'));
+select bz_test.put('pay_rp', (public.start_subscription_payment(bz_test.id('biz_a'), 'growth', 'monthly', 'rupantorpay') ->> 'payment_id')::uuid);
+select bz_test.put('pay_rp2', (public.start_subscription_payment(bz_test.id('biz_a'), 'growth', 'monthly', 'rupantorpay') ->> 'payment_id')::uuid);
+select bz_test.as_service();
+do $$
+declare r jsonb;
+begin
+  r := public.complete_subscription_payment(bz_test.id('pay_rp'), 'RP-TX-1', 999, 'BDT');
+  perform bz_test.ok(r ->> 'status' = 'paid', 'a RupantorPay payment completes, also on an older checkout page');
+  perform bz_test.throws(format($q$select public.complete_subscription_payment(%L, 'RP-TX-1', 999)$q$, bz_test.id('pay_rp2')),
+    'duplicate key', 'one RupantorPay transaction cannot pay for two checkouts');
 end $$;
 
 -- Customer cancels at the gateway

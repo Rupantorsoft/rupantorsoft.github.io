@@ -3,24 +3,27 @@ import "server-only";
 import type { Json } from "@/lib/database.types";
 import { getSupabaseAdminClient } from "@/lib/supabase/admin";
 import { executePayment, isCompleted, queryPayment, type BkashTransaction } from "./bkash";
-import { bkashConfig, sslcConfig } from "./config";
+import { bkashConfig, rupantorpayConfig, sslcConfig } from "./config";
+import { verifyPayment } from "./rupantorpay";
+import { belongsTo } from "./rupantorpay-parse";
 import { sameAmount } from "./sslc-sign";
 import { isValidPayment, validate } from "./sslcommerz";
 
 /** What the owner is told after returning from the gateway (?billing=…). */
-export type BillingOutcome = "success" | "failed" | "canceled" | "error";
+export type BillingOutcome = "success" | "failed" | "canceled" | "error" | "review";
 
 interface PaymentRow {
   id: string;
   amount: number;
   currency: string;
   status: "pending" | "paid" | "failed" | "canceled";
-  provider: "bkash" | "sslcommerz" | "manual";
+  provider: "bkash" | "sslcommerz" | "rupantorpay" | "manual";
+  failure_reason: string | null;
 }
 
 async function findPayment(by: { id: string } | { bkashPaymentId: string }): Promise<PaymentRow | null> {
   const admin = getSupabaseAdminClient();
-  let q = admin.from("subscription_payments").select("id, amount, currency, status, provider");
+  let q = admin.from("subscription_payments").select("id, amount, currency, status, provider, failure_reason");
   q = "id" in by ? q.eq("id", by.id) : q.eq("provider", "bkash").eq("provider_payment_id", by.bkashPaymentId);
   const { data, error } = await q.maybeSingle();
   if (error) throw new Error(`payment lookup failed: ${error.message}`);
@@ -147,4 +150,47 @@ export async function settleSslcommerz(
     return canceled ? "canceled" : "failed";
   }
   return opts.hint === "cancel" ? "canceled" : opts.hint === "fail" ? "failed" : "error";
+}
+
+/**
+ * RupantorPay webhook, browser return, or the owner's "check again". Those only tell us a transaction id: what
+ * counts is verify-payment, which must say COMPLETED for this very checkout. Nothing else changes the row (the
+ * calls are unsigned, and the payment page may still be open after a cancel or an error), so it stays pending.
+ */
+export async function settleRupantorpay(paymentId: string, transactionId: string | null, hint?: "success" | "cancel"): Promise<BillingOutcome> {
+  const cfg = rupantorpayConfig();
+  if (!cfg || !/^[0-9a-f-]{36}$/i.test(paymentId)) return "error";
+  const row = await findPayment({ id: paymentId });
+  if (!row || row.provider !== "rupantorpay") return "error";
+  if (row.status === "paid") return "success";
+  // The money was taken but the amount was wrong: the owner should contact us, not hear "you weren't charged".
+  if (row.status === "failed") return row.failure_reason === "amount_mismatch" ? "review" : "failed";
+  if (!transactionId) return hint === "cancel" ? "canceled" : "error";
+
+  let p;
+  try {
+    p = await verifyPayment(cfg, transactionId);
+  } catch (e) {
+    console.error("[billing] RupantorPay verify", paymentId, (e as Error).message);
+    return "error";
+  }
+  if (!belongsTo(p, transactionId, row.id)) {
+    console.error("[billing] RupantorPay payment does not belong to this checkout", paymentId, p.status);
+    return hint === "cancel" ? "canceled" : "error";
+  }
+  if (p.status === "COMPLETED") {
+    if (!p.amount || !p.currency) return "error";
+    // A wrong amount is refused, recorded and audited by the RPC.
+    const outcome = await complete(row.id, transactionId, p.amount, p.currency, {
+      transaction_id: transactionId, trx_id: p.trxId, status: p.status, amount: p.amount, currency: p.currency, payment_method: p.method,
+    });
+    return outcome === "failed" ? "review" : outcome;
+  }
+  // Remember the id so that the owner can check again later.
+  if (row.status === "pending") {
+    const { error } = await getSupabaseAdminClient().rpc("attach_subscription_payment_ref", { p_payment_id: row.id, p_provider_payment_id: transactionId });
+    if (error) console.error("[billing] attach RupantorPay id", paymentId, error.message);
+  }
+  if (hint === "cancel") return "canceled";
+  return p.status === "ERROR" ? "failed" : "error";
 }

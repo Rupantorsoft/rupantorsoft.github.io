@@ -12,6 +12,7 @@ import { defineConfig, devices } from "@playwright/test";
  * SUPABASE_SERVICE_ROLE_KEY from `npx supabase status -o env`:
  *   BKASH_BASE_URL=http://127.0.0.1:4010/bkash BKASH_APP_KEY=e2e-app-key BKASH_APP_SECRET=e2e-app-secret \
  *   BKASH_USERNAME=e2e-user BKASH_PASSWORD=e2e-pass \
+ *   RUPANTORPAY_BASE_URL=http://127.0.0.1:4010/rupantorpay RUPANTORPAY_API_KEY=e2e-rupantorpay-key \
  *   SSLCOMMERZ_BASE_URL=http://127.0.0.1:4010/sslc SSLCOMMERZ_STORE_ID=e2e-store SSLCOMMERZ_STORE_PASSWORD=e2e-store-pass \
  *   SUPABASE_SERVICE_ROLE_KEY=… npm run start
  * Without them the billing tests skip themselves.

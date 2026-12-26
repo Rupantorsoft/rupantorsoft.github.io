@@ -242,6 +242,12 @@ const MESSAGE_BN = new Map([
   ['Order canceled; refunded in full', 'অর্ডার বাতিল হয়েছে; পুরো টাকা ফেরত'],
   ['Order could not be started; refunded in full', 'অর্ডার শুরু করা যায়নি; পুরো টাকা ফেরত'],
   ['Wallet top-up', 'ওয়ালেট টপ-আপ'],
+  ['Online top-up', 'অনলাইন টপ-আপ'],
+  ['Top up between 100 and 50,000 taka.', 'একবারে ১০০ থেকে ৫০,০০০ টাকা যোগ করা যায়।'],
+  ['Your account needs an email address to pay online.', 'অনলাইনে পেমেন্ট করতে অ্যাকাউন্টে ইমেইল থাকতে হবে।'],
+  ['Too many unfinished payments. Please try again in an hour.', 'অনেকগুলো পেমেন্ট অসম্পূর্ণ আছে। এক ঘণ্টা পর আবার চেষ্টা করুন।'],
+  ['Could not open the payment page. Please try again in a few minutes.', 'পেমেন্ট পেজ খোলা যায়নি। কয়েক মিনিট পর আবার চেষ্টা করুন।'],
+  ['Online payment is not available right now.', 'অনলাইন পেমেন্ট এখন চালু নেই।'],
 ]);
 
 /** @type {[RegExp, string][]} */

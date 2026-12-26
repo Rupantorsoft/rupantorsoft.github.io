@@ -2,12 +2,10 @@
 /**
  * Wallet top-up providers.
  *
- * Each payment method implements TopupProvider. To add a gateway (bKash,
- * Nagad, SSLCommerz), implement `start()` so it calls a server endpoint that
- * creates the payment and returns a redirect URL; the gateway's callback
- * (an Edge Function) verifies the payment and calls reachflow_credit_wallet
- * with type 'topup' and the gateway's transaction ID as the reference, which
- * makes double callbacks harmless.
+ * Each payment method implements TopupProvider. A gateway's `start()` asks a
+ * server endpoint to create the payment and returns the URL to send the
+ * customer to; only the server credits the wallet, after the gateway confirmed
+ * the payment (see supabase/functions/reachflow-topup).
  *
  * @typedef {{ kind: 'redirect'; url: string } | { kind: 'instructions'; html: string }} TopupResult
  * @typedef {{
@@ -19,7 +17,7 @@
  * }} TopupProvider
  */
 
-import { esc, formatBdt } from './core.js';
+import { callFunction, esc, formatBdt } from './core.js';
 
 const FACEBOOK_MESSAGE_URL = 'https://m.me/RupantorSoft';
 
@@ -49,3 +47,29 @@ export const TOPUP_PROVIDERS = [
   { id: 'nagad', label: 'Nagad', hint: 'ইনস্ট্যান্ট পেমেন্ট — শীঘ্রই আসছে', available: false, start: comingSoon('Nagad') },
   { id: 'sslcommerz', label: 'কার্ড / মোবাইল ব্যাংকিং (SSLCommerz)', hint: 'শীঘ্রই আসছে', available: false, start: comingSoon('SSLCommerz') },
 ];
+
+/**
+ * bKash, Nagad, Rocket and Upay through RupantorPay. Shown first, instead of the
+ * "coming soon" entries, once the server says it is set up.
+ * @type {TopupProvider}
+ */
+const RUPANTORPAY = {
+  id: 'rupantorpay',
+  label: 'বিকাশ / নগদ / রকেট / উপায়',
+  hint: 'RupantorPay দিয়ে অনলাইনে পেমেন্ট করুন। পেমেন্ট নিশ্চিত হলেই ব্যালেন্স যোগ হয়ে যাবে।',
+  available: true,
+  start: async (amountBdt) => {
+    const { url } = /** @type {{ url: string }} */ (await callFunction('reachflow-topup', { action: 'start', amount_bdt: amountBdt }));
+    return { kind: 'redirect', url };
+  },
+};
+
+export const ONLINE_PROVIDERS = [RUPANTORPAY, ...TOPUP_PROVIDERS.filter((p) => p.available)];
+
+/**
+ * Is online payment set up, and did any unfinished top-up go through?
+ * @returns {Promise<{ available: boolean; paid: number; waiting: number }>}
+ */
+export function checkTopups() {
+  return callFunction('reachflow-topup', { action: 'check' });
+}

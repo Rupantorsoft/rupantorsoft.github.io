@@ -2,11 +2,11 @@
 /**
  * ReachFlow wallet & ledger (/saas/reachflow/wallet/).
  * Balance and transactions are read through RLS; credits only ever happen
- * on the server (refunds, admin top-ups, future payment callbacks).
+ * on the server (refunds, admin top-ups, confirmed online payments).
  */
 
 import { esc, formatBdt, formatDateTime, formatNumber, mountShell, requireSession, reveal, setBusy, supabase, toast, toBangla, TRANSACTION_COLUMNS } from './core.js';
-import { TOPUP_PROVIDERS } from './topup.js';
+import { checkTopups, ONLINE_PROVIDERS, TOPUP_PROVIDERS } from './topup.js';
 
 /** @typedef {import('./core.js').PublicWalletTransaction} PublicWalletTransaction */
 
@@ -34,7 +34,7 @@ const TYPE = {
   admin_adjustment: { label: 'সমন্বয়', tone: 'bg-amber-400/10 text-amber-200 ring-amber-400/30' },
 };
 
-const state = { limit: PAGE, filter: 'all', method: 'manual' };
+const state = { limit: PAGE, filter: 'all', method: 'manual', providers: TOPUP_PROVIDERS };
 
 const session = await requireSession();
 const shell = await mountShell('wallet', session);
@@ -83,12 +83,15 @@ el.amounts.addEventListener('click', (event) => {
 });
 el.amount.addEventListener('input', () => el.amounts.querySelectorAll('[data-amount]').forEach((b) => b.setAttribute('aria-pressed', String(b.getAttribute('data-amount') === el.amount.value))));
 
-el.methods.innerHTML = TOPUP_PROVIDERS.map((p) =>
-  `<label class="flex cursor-pointer items-start gap-3 rounded-xl border border-white/10 bg-white/[0.03] p-3 transition has-[:checked]:border-brand-400 has-[:checked]:bg-brand-400/10 ${p.available ? '' : 'cursor-not-allowed opacity-50'}">
+function renderMethods() {
+  el.methods.innerHTML = state.providers.map((p) =>
+    `<label class="flex cursor-pointer items-start gap-3 rounded-xl border border-white/10 bg-white/[0.03] p-3 transition has-[:checked]:border-brand-400 has-[:checked]:bg-brand-400/10 ${p.available ? '' : 'cursor-not-allowed opacity-50'}">
     <input type="radio" name="method" value="${p.id}" class="mt-1 accent-[#22cdf0]" ${p.id === state.method ? 'checked' : ''} ${p.available ? '' : 'disabled'}>
     <span><span class="block text-sm font-semibold text-white">${esc(p.label)}</span><span class="block text-xs text-slate-400">${esc(p.hint)}</span></span>
-  </label>`
-).join('');
+    </label>`
+  ).join('');
+}
+renderMethods();
 el.methods.addEventListener('change', (event) => (state.method = /** @type {HTMLInputElement} */ (event.target).value));
 
 el.start.addEventListener('click', async () => {
@@ -98,7 +101,7 @@ el.start.addEventListener('click', async () => {
     el.amount.focus();
     return;
   }
-  const provider = TOPUP_PROVIDERS.find((p) => p.id === state.method);
+  const provider = state.providers.find((p) => p.id === state.method);
   if (!provider) return;
   setBusy(el.start, true);
   try {
@@ -115,6 +118,41 @@ el.start.addEventListener('click', async () => {
     setBusy(el.start, false);
   }
 });
+
+/** @param {string} message */
+function showResult(message) {
+  el.result.textContent = message;
+  el.result.classList.remove('hidden');
+}
+
+/** Coming back from the payment page (?topup=...). This only picks the message; the balance comes from the server. */
+const returned = new URLSearchParams(location.search).get('topup');
+if (returned) history.replaceState(null, '', location.pathname);
+if (returned === 'paid') toast('পেমেন্ট পাওয়া গেছে। ব্যালেন্স যোগ হয়েছে।', 'success');
+if (returned === 'canceled') toast('পেমেন্ট বাতিল করা হয়েছে।');
+if (returned === 'review') showResult('একটি পেমেন্ট পেয়েছি, কিন্তু টাকার পরিমাণ মেলেনি। ট্রানজ্যাকশন আইডিসহ Facebook-এ আমাদের মেসেজ দিন।');
+if (returned === 'pending') showResult('পেমেন্ট এখনো নিশ্চিত হয়নি। টাকা কাটা হলে নিশ্চিত হওয়ার পর ব্যালেন্স যোগ হবে।');
+
+/** Offers online payment when it is set up, and picks up payments that were confirmed late. */
+async function syncOnlineTopups() {
+  // After a payment, ask a few more times: the confirmation can take a minute.
+  for (const wait of returned === 'pending' ? [0, 5, 15, 40] : [0]) {
+    await new Promise((resolve) => setTimeout(resolve, wait * 1000));
+    const { available, paid } = await checkTopups();
+    if (available && state.providers !== ONLINE_PROVIDERS) {
+      state.providers = ONLINE_PROVIDERS;
+      state.method = ONLINE_PROVIDERS[0].id;
+      renderMethods();
+    }
+    // The webhook may have added the balance meanwhile, so show the latest either way.
+    if (paid > 0 || wait > 0) await Promise.all([loadBalance(), loadLedger()]);
+    if (paid > 0) {
+      el.result.classList.add('hidden');
+      toast('পেমেন্ট পাওয়া গেছে। ব্যালেন্স যোগ হয়েছে।', 'success');
+      return;
+    }
+  }
+}
 
 /* ---------- Ledger ---------- */
 
@@ -138,3 +176,4 @@ try {
   toast('আপনার ওয়ালেট লোড করা যায়নি। রিফ্রেশ করে আবার চেষ্টা করুন।', 'error');
 }
 reveal();
+syncOnlineTopups().catch((error) => console.warn('[reachflow] online top-up is not available', error));
