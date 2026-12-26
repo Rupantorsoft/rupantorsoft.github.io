@@ -29,5 +29,18 @@ export function supabaseSyncApi(supabase: SupabaseClient<Database>): SyncApi {
         .upsert(row as Database["public"]["Tables"]["contacts"]["Insert"], { onConflict: "id", ignoreDuplicates: true });
       return { error: error ? { code: error.code, message: error.message } : null };
     },
+    findCustomerByPhone: async (businessId, phone) => {
+      const { data, error } = await supabase
+        .from("contacts")
+        .select("id, name, name_bn, phone, is_active")
+        .eq("business_id", businessId)
+        .eq("contact_type", "customer")
+        .eq("phone", phone)
+        .maybeSingle();
+      return {
+        data: data ? { id: data.id, name: data.name, nameBn: data.name_bn, phone: data.phone, removed: !data.is_active } : null,
+        error: error ? { code: error.code, message: error.message } : null,
+      };
+    },
   };
 }

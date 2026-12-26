@@ -183,9 +183,14 @@ export async function callFunction(name, body) {
   if (!response.ok) {
     const error = /** @type {ApiError | null} */ (payload)?.error;
     if (response.status === 401) {
-      // With the shared login, leave only if it really ended: the login page sends signed-in people straight back.
-      if (!SHARED_SESSION) location.replace(ROUTES.login);
-      else if (await shared.accessToken(true).catch(() => '') === null) toLogin();
+      if (SHARED_SESSION) {
+        // Leave only if the login really ended: the login page sends signed-in people straight back.
+        if (await shared.accessToken(true).catch(() => '') === null) toLogin();
+      } else {
+        // Drop the rejected session first, for the same reason.
+        await supabase.auth.signOut({ scope: 'local' }).catch(() => {});
+        toLogin();
+      }
     }
     throw new ApiRequestError(error?.code ?? 'internal', toBangla(error?.message ?? 'Something went wrong. Please try again.'), response.status);
   }
@@ -209,6 +214,9 @@ const MESSAGE_BN = new Map([
   ['Too many comments.', 'কমেন্টের সংখ্যা অনেক বেশি।'],
   ['This service is not available right now.', 'এই সার্ভিসটি এখন পাওয়া যাচ্ছে না।'],
   ['Your wallet balance is too low for this order. Top up and try again.', 'এই অর্ডারের জন্য ওয়ালেটে যথেষ্ট ব্যালেন্স নেই। টপ-আপ করে আবার চেষ্টা করুন।'],
+  ['The price of this service has changed. Check the new total and order again.', 'এই সার্ভিসের দাম বদলেছে। নতুন মোট দাম দেখে আবার অর্ডার করুন।'],
+  ['We could not start this order, so the full amount is back in your wallet. Please try again in a few minutes.', 'অর্ডারটি শুরু করা যায়নি, তাই পুরো টাকা আপনার ওয়ালেটে ফেরত দেওয়া হয়েছে। কয়েক মিনিট পরে আবার চেষ্টা করুন।'],
+  ['Service not found.', 'সার্ভিসটি পাওয়া যায়নি।'],
   ['Paste the link to your post, profile or video.', 'আপনার পোস্ট, প্রোফাইল বা ভিডিওর লিংক দিন।'],
   ['That link does not look right. Check it and try again.', 'লিংকটি সঠিক মনে হচ্ছে না। একবার দেখে আবার চেষ্টা করুন।'],
   ['Only web links (https://) are supported.', 'শুধু ওয়েব লিংক (https://) দেওয়া যাবে।'],
@@ -296,6 +304,18 @@ export async function fetchServices() {
     .order('display_name');
   if (error) throw error;
   return /** @type {PublicService[]} */ ((data ?? []).map((s) => ({ ...s, sell_rate_bdt: Number(s.sell_rate_bdt) })));
+}
+
+/**
+ * Services by ID, including ones that are now turned off (RLS allows those the user has ordered).
+ * @param {string[]} ids
+ * @returns {Promise<PublicService[]>}
+ */
+export async function fetchServicesById(ids) {
+  if (!ids.length) return [];
+  const { data, error } = await supabase.from('reachflow_services').select(SERVICE_COLUMNS).in('id', ids);
+  if (error) throw error;
+  return /** @type {PublicService[]} */ (data ?? []);
 }
 
 /* ------------------------------------------------------------------ */
@@ -620,6 +640,7 @@ export async function mountShell(active, session) {
 
   const balanceEls = /** @type {HTMLElement[]} */ ([...host.querySelectorAll('[data-rf-balance],[data-rf-balance-menu]')]);
   const showBalance = (/** @type {string} */ text) => balanceEls.forEach((el) => (el.textContent = text));
+  /** Balance in BDT, or null when it could not be read. */
   const refreshBalance = async () => {
     try {
       const balance = await fetchBalance();
@@ -627,7 +648,7 @@ export async function mountShell(active, session) {
       return balance;
     } catch {
       showBalance('—');
-      return 0;
+      return null;
     }
   };
   /** @param {number} value */

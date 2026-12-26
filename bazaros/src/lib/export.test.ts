@@ -13,6 +13,14 @@ describe("csv", () => {
   });
 });
 
+describe("csv formulas", () => {
+  it.each(['=HYPERLINK("http://x","y")', "+1+cmd|x", "-2+3+cmd", "@SUM(A1)", "\t=1"])("defuses %j", (v) => {
+    expect(toCsv(["a"], [[v]]).split("\r\n")[1]).toMatch(/^"?'/);
+  });
+  it.each(["-50", "+8801711000001", "-1,200.50"])("leaves %j", (v) => expect(toCsv(["a"], [[v]])).not.toContain("'"));
+  it("leaves numbers", () => expect(toCsv(["a"], [[-50]])).toContain("\r\n-50\r\n"));
+});
+
 describe("xlsx", () => {
   it("is a valid zip that a spreadsheet reader can open", () => {
     const bytes = toXlsx("বিক্রি", ["রসিদ", "মোট"], [["MAIN-AB12-000001", 362.5], ["<b>&", 0]]);

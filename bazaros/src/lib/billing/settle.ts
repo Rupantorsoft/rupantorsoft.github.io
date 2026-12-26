@@ -115,13 +115,16 @@ export async function settleSslcommerz(
   const row = await findPayment({ id: tranId });
   if (!row || row.provider !== "sslcommerz") return "error";
   if (row.status === "paid") return "success";
-  if (row.status !== "pending") return row.status === "canceled" ? "canceled" : "failed";
-
   const status = (fields.status ?? "").toUpperCase();
-  if ((status === "VALID" || status === "VALIDATED") && fields.val_id) {
+  const reportsPaid = (status === "VALID" || status === "VALIDATED") && Boolean(fields.val_id);
+  // "canceled" can mean the owner started a second checkout and then paid on the first page. The money was taken,
+  // so check it; the RPC decides whether this payment may still be completed (migration 013).
+  if (row.status === "failed" || (row.status === "canceled" && !reportsPaid)) return row.status;
+
+  if (reportsPaid) {
     let v;
     try {
-      v = await validate(cfg, fields.val_id);
+      v = await validate(cfg, fields.val_id!);
     } catch (e) {
       console.error("[billing] SSLCommerz validation", tranId, (e as Error).message);
       return "error";
@@ -129,9 +132,9 @@ export async function settleSslcommerz(
     if (!isValidPayment(v) || v.tranId !== row.id) return "error";
     if (!sameAmount(v.amount, row.amount.toFixed(2)) || v.currency !== row.currency) {
       // Let the RPC record the mismatch (and audit it) with what the gateway really reported.
-      return complete(row.id, v.bankTranId ?? v.valId ?? fields.val_id, v.amount ?? "0", v.currency ?? "", { status: v.status, tran_id: v.tranId, amount: v.amount, currency: v.currency });
+      return complete(row.id, v.bankTranId ?? v.valId ?? fields.val_id!, v.amount ?? "0", v.currency ?? "", { status: v.status, tran_id: v.tranId, amount: v.amount, currency: v.currency });
     }
-    return complete(row.id, v.bankTranId ?? v.valId ?? fields.val_id, v.amount!, v.currency!, {
+    return complete(row.id, v.bankTranId ?? v.valId ?? fields.val_id!, v.amount!, v.currency!, {
       status: v.status, tran_id: v.tranId, val_id: v.valId, bank_tran_id: v.bankTranId, amount: v.amount, currency: v.currency,
       card_type: typeof v.raw.card_type === "string" ? v.raw.card_type : null,
     });

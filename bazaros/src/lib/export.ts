@@ -8,7 +8,10 @@ export type Cell = string | number | null | undefined;
 // ---------- CSV ----------
 function csvCell(v: Cell): string {
   if (v === null || v === undefined) return "";
-  const s = String(v);
+  let s = String(v);
+  // Excel runs a CSV cell that starts like this as a formula, and names and notes are typed by anyone.
+  // Numbers and phone numbers (-50, +88017…) stay as they are.
+  if (/^[=+\-@\t\r]/.test(s) && !/^[+-][\d\s.,-]*$/.test(s)) s = `'${s}`;
   return /[",\r\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
 }
 

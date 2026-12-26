@@ -3,6 +3,7 @@ import { ContactsView, type ContactRow } from "@/features/contacts/contacts-view
 import { PageHeader, StatCard } from "@/features/shared/page-header";
 import { SegmentedLinks } from "@/features/shared/segmented-links";
 import { getI18n } from "@/i18n/server";
+import { fetchAll } from "@/lib/fetch-all";
 import { formatBDT, sumPoisha, toPoisha } from "@/lib/money";
 import { canManage } from "@/lib/permissions";
 import { contactDetails, type ContactDetails } from "@/lib/queries";
@@ -37,24 +38,22 @@ export default async function ContactsPage({ searchParams }: { searchParams: Pro
   if (type === "customer") {
     const [contacts, dues] = await Promise.all([
       contactDetails(supabase, biz, "customer"),
-      supabase
-        .from("v_contact_dues")
-        .select("contact_id, outstanding")
-        .eq("business_id", biz)
-        .order("outstanding", { ascending: false })
-        .limit(5000),
+      fetchAll((from, to) =>
+        supabase.from("v_contact_dues").select("contact_id, outstanding").eq("business_id", biz).order("contact_id").range(from, to),
+      ),
     ]);
-    if (dues.error) throw new Error(dues.error.message);
-    const due = new Map(dues.data.map((d) => [d.contact_id, d.outstanding ?? 0]));
+    const due = new Map(dues.map((d) => [d.contact_id, d.outstanding ?? 0]));
     // Biggest due first; the sort is stable, so equal dues stay in name order.
     rows = contacts.map((c) => toRow(c, due.get(c.id) ?? 0)).sort((x, y) => y.amount - x.amount);
   } else {
     const [contacts, payments] = await Promise.all([
       contactDetails(supabase, biz, "supplier"),
-      supabase.from("cash_ledger").select("contact_id, amount").eq("business_id", biz).eq("entry_type", "supplier_payment").limit(10000),
+      fetchAll((from, to) =>
+        supabase.from("cash_ledger").select("contact_id, amount").eq("business_id", biz).eq("entry_type", "supplier_payment").order("id").range(from, to),
+      ),
     ]);
     const paid = new Map<string, number>();
-    for (const p of payments.data ?? []) if (p.contact_id) paid.set(p.contact_id, (paid.get(p.contact_id) ?? 0) + toPoisha(-p.amount));
+    for (const p of payments) if (p.contact_id) paid.set(p.contact_id, (paid.get(p.contact_id) ?? 0) + toPoisha(-p.amount));
     rows = contacts.map((c) => toRow(c, (paid.get(c.id) ?? 0) / 100));
   }
   const receivable = sumPoisha(rows.filter((r) => !r.removed && r.amount > 0).map((r) => toPoisha(r.amount)));

@@ -75,8 +75,8 @@ const el = {
   submit: /** @type {HTMLButtonElement} */ ($('[data-place-order]')),
 };
 
-/** @type {{ services: PublicService[]; platform: Platform | null; category: string | null; service: PublicService | null; flow: boolean; balance: number; busy: boolean }} */
-const state = { services: [], platform: null, category: null, service: null, flow: false, balance: 0, busy: false };
+/** @type {{ services: PublicService[]; platform: Platform | null; category: string | null; service: PublicService | null; flow: boolean; balance: number | null; loadFailed: boolean; busy: boolean }} */
+const state = { services: [], platform: null, category: null, service: null, flow: false, balance: null, loadFailed: false, busy: false };
 
 const session = await requireSession();
 const shell = await mountShell('dashboard', session);
@@ -85,12 +85,13 @@ state.balance = await shell.refreshBalance();
 try {
   state.services = await fetchServices();
 } catch (error) {
+  state.loadFailed = true;
   console.error('[reachflow] services', error);
   toast('সার্ভিসগুলো লোড করা যায়নি। পেজটি রিফ্রেশ করে আবার চেষ্টা করুন।', 'error');
 }
 
 const params = new URLSearchParams(location.search);
-const available = PLATFORM_ORDER.filter((p) => state.services.some((s) => s.platform === p));
+let available = PLATFORM_ORDER.filter((p) => state.services.some((s) => s.platform === p));
 const wanted = /** @type {Platform | null} */ (params.get('platform'));
 state.platform = wanted && available.includes(wanted) ? wanted : available[0] ?? null;
 state.category = params.get('category');
@@ -122,7 +123,14 @@ function renderCategories() {
 function renderServices() {
   const list = servicesForPlatform().filter((s) => s.category_label === state.category);
   el.servicesEmpty.classList.toggle('hidden', list.length > 0);
-  if (!list.some((s) => s.id === state.service?.id)) state.service = list[0] ?? null;
+  if (state.loadFailed) {
+    el.servicesEmpty.textContent = 'সার্ভিসগুলো লোড করা যায়নি। পেজটি রিফ্রেশ করে আবার চেষ্টা করুন।';
+  } else if (!state.services.length) {
+    el.servicesEmpty.innerHTML = shell.isAdmin
+      ? `<span>এখনো কোনো সার্ভিস চালু করা হয়নি, তাই অর্ডার দেওয়া যাচ্ছে না।</span> <a href="${ROUTES.admin}" class="font-semibold text-brand-300 underline underline-offset-2">অ্যাডমিন পেজ থেকে সার্ভিস চালু করুন</a>`
+      : 'সব সার্ভিস এখন বন্ধ আছে, তাই অর্ডার দেওয়া যাচ্ছে না। শীঘ্রই আবার দেখুন।';
+  }
+  state.service = list.find((s) => s.id === state.service?.id) ?? list[0] ?? null;
   el.services.innerHTML = list.map((s) => `
     <button type="button" class="rf-option" aria-pressed="${s.id === state.service?.id}" data-service="${s.id}">
       <span class="flex items-start justify-between gap-3">
@@ -188,6 +196,7 @@ function update() {
   const quantity = custom ? commentLines().length : Math.trunc(Number(el.qty.value) || 0);
   const runs = state.flow ? Math.trunc(Number(el.runs.value) || 0) : 1;
   const interval = Number(el.interval.value);
+  el.commentsCount.classList.toggle('text-rose-400', Boolean(custom && s && quantity && (quantity < s.min_qty || quantity > s.max_qty)));
   if (custom) el.commentsCount.textContent = `${formatNumber(quantity)}টি কমেন্ট${s ? ` · সর্বনিম্ন ${formatNumber(s.min_qty)}, সর্বোচ্চ ${formatNumber(s.max_qty)}` : ''}`;
 
   /** @type {string | null} */
@@ -225,14 +234,15 @@ function update() {
   const price = s && quantity ? priceOrder(quantity, state.flow ? runs : 1, s.sell_rate_bdt) : null;
   el.sumRate.textContent = s ? formatBdt(s.sell_rate_bdt) : '—';
   el.sumQty.textContent = price ? `${formatNumber(price.totalQuantity)} ${unit}` : '—';
-  el.sumFlowRow.hidden = !(state.flow && runs >= 2);
+  el.sumFlowRow.classList.toggle('hidden', !(state.flow && runs >= 2));
   el.sumFlow.textContent = `${formatNumber(runs)} ধাপে, প্রতি ${formatDuration(interval)} পর পর`;
   el.sumTotal.textContent = formatBdt(price?.totalBdt ?? 0);
-  el.sumBalance.textContent = formatBdt(state.balance);
-  const after = state.balance - (price?.totalBdt ?? 0);
-  el.sumAfter.textContent = formatBdt(Math.max(0, after));
-  el.sumAfter.className = `tabular-nums ${after < 0 ? 'text-rose-300' : 'text-white'}`;
-  const short = Boolean(price) && after < 0;
+  // Unknown balance: let the order through, the server checks the wallet.
+  const after = state.balance === null ? null : state.balance - (price?.totalBdt ?? 0);
+  el.sumBalance.textContent = state.balance === null ? '—' : formatBdt(state.balance);
+  el.sumAfter.textContent = after === null ? '—' : formatBdt(Math.max(0, after));
+  el.sumAfter.className = `tabular-nums ${after !== null && after < 0 ? 'text-rose-300' : 'text-white'}`;
+  const short = Boolean(price) && after !== null && after < 0;
   el.sumLow.classList.toggle('hidden', !short);
   el.sumLow.classList.toggle('flex', short);
   el.submit.disabled = state.busy || !valid || short;
@@ -242,6 +252,21 @@ function showAlert(/** @type {string | null} */ message) {
   el.alert.classList.toggle('hidden', !message);
   el.alert.classList.toggle('flex', Boolean(message));
   el.alertText.textContent = message ?? '';
+}
+
+/** Reloads the catalog after the server says a price or service changed. */
+async function reloadServices() {
+  try {
+    state.services = await fetchServices();
+  } catch (error) {
+    console.error('[reachflow] services', error);
+    return;
+  }
+  available = PLATFORM_ORDER.filter((p) => state.services.some((s) => s.platform === p));
+  if (!state.platform || !available.includes(state.platform)) state.platform = available[0] ?? null;
+  renderPlatforms();
+  renderCategories();
+  renderServices();
 }
 
 /* ---------- events ---------- */
@@ -302,6 +327,8 @@ el.submit.addEventListener('click', async () => {
     body.runs = Math.trunc(Number(el.runs.value));
     body.interval = Number(el.interval.value);
   }
+  const quantity = s.service_type === 'Custom Comments' ? commentLines().length : body.quantity;
+  body.expected_total_bdt = priceOrder(quantity, body.runs ?? 1, s.sell_rate_bdt).totalBdt;
 
   try {
     /** @type {PlaceOrderResponse} */
@@ -319,6 +346,7 @@ el.submit.addEventListener('click', async () => {
     }
     showAlert(e.message);
     if (e.code === 'fulfilment_failed' || e.code === 'insufficient_funds') state.balance = await shell.refreshBalance();
+    if (e.code === 'price_changed' || e.code === 'service_unavailable') await reloadServices();
     state.busy = false;
     setBusy(el.submit, false);
     update();

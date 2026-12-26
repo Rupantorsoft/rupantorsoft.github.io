@@ -8,6 +8,7 @@ import { InvoiceDocument, type InvoiceDoc } from "@/features/invoices/invoice-do
 import { PageHeader } from "@/features/shared/page-header";
 import { getI18n } from "@/i18n/server";
 import { canAccount, canManage } from "@/lib/permissions";
+import { rowsOf } from "@/lib/fetch-all";
 import { getAccounts } from "@/lib/queries";
 import { requireSection } from "@/features/workspace/guard";
 import { getSupabaseServerClient } from "@/lib/supabase/server";
@@ -23,12 +24,13 @@ export default async function InvoicePage({ params }: Props) {
   const [{ id }, { t }, { workspace }] = await Promise.all([params, getI18n(), requireSection("invoices")]);
   const supabase = await getSupabaseServerClient();
   const biz = workspace.businessId;
-  const { data: inv } = await supabase
+  const { data: inv, error } = await supabase
     .from("invoices")
     .select("id, invoice_no, status, issue_date, due_date, subtotal, discount_total, tax_total, total, notes, terms, contact_id")
     .eq("id", id)
     .eq("business_id", biz)
     .maybeSingle();
+  if (error && error.code !== "22P02") throw new Error(error.message); // 22P02: the address has no valid id
   if (!inv) notFound();
 
   const [balance, items, contact, business, payments, accounts] = await Promise.all([
@@ -39,6 +41,8 @@ export default async function InvoicePage({ params }: Props) {
     supabase.from("cash_ledger").select("occurred_at, entry_date, amount, account_id").eq("invoice_id", id).eq("entry_type", "due_collection").order("occurred_at"),
     getAccounts(biz),
   ]);
+  const failed = balance.error ?? contact.error ?? business.error;
+  if (failed) throw new Error(failed.message);
   const docLang = business.data?.default_locale === "en" ? "en" : "bn";
   // Payment history is part of the printed invoice, so it uses the invoice's language.
   const accountName = new Map(accounts.map((a) => [a.id, docLang === "bn" ? a.nameBn ?? a.name : a.name]));
@@ -59,14 +63,14 @@ export default async function InvoicePage({ params }: Props) {
       logoUrl: business.data?.logo_url ?? null,
     },
     customer: { name: customerName, company: contact.data?.company ?? null, phone: contact.data?.phone ?? null, address: contact.data?.address ?? null },
-    lines: (items.data ?? []).map((l) => ({ description: l.description, quantity: l.quantity, unitPrice: l.unit_price, amount: l.line_total })),
+    lines: rowsOf(items).map((l) => ({ description: l.description, quantity: l.quantity, unitPrice: l.unit_price, amount: l.line_total })),
     subtotal: inv.subtotal,
     discount: inv.discount_total,
     tax: inv.tax_total,
     total: inv.total,
     paid: balance.data?.amount_paid ?? 0,
     balance: balance.data?.balance_due ?? inv.total,
-    payments: (payments.data ?? []).map((p) => ({ date: p.entry_date, amount: p.amount, method: accountName.get(p.account_id) ?? "" })),
+    payments: rowsOf(payments).map((p) => ({ date: p.entry_date, amount: p.amount, method: accountName.get(p.account_id) ?? "" })),
     notes: inv.notes,
     terms: inv.terms,
   };

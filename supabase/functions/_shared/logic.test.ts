@@ -1,5 +1,5 @@
 import { assert, assertEquals, assertRejects, assertThrows } from 'jsr:@std/assert@1';
-import { detectCategory, detectPlatform, planCatalogSync } from './catalog.ts';
+import { detectCategory, detectPlatform, planCatalogSync, repriceAll } from './catalog.ts';
 import { HttpError } from './http.ts';
 import { checkRefill, placeOrder, requestRefill, syncStatuses } from './orders.ts';
 import { applyMarginPolicy, describeSchedule, marginPct, partialRefundBdt, priceOrder, sellRateFor } from './pricing.ts';
@@ -143,7 +143,7 @@ class FakeStore implements ReachflowStore {
   listOrphanedOrders(olderThan: Date, limit: number) {
     return Promise.resolve(
       [...this.orders.values()]
-        .filter((o) => o.status === 'Pending' && o.provider_order_id === null && new Date(o.created_at) < olderThan)
+        .filter((o) => o.status === 'Pending' && o.provider_order_id === null && o.provider_error === null && new Date(o.created_at) < olderThan)
         .slice(0, limit),
     );
   }
@@ -344,6 +344,53 @@ for (const [label, failure] of [
   });
 }
 
+Deno.test('placeOrder: a failed refund is retried by the orphan cleanup', async () => {
+  const restore = silenceConsole();
+  try {
+    const store = new FakeStore();
+    const refund = store.refundOrder.bind(store);
+    store.refundOrder = () => Promise.reject(new Error('db down'));
+    const { provider } = fakeProvider({ add: () => Promise.reject(new SAFollowError('provider', 'add', 'no')) });
+    await assertRejects(() => placeOrder({ store, provider }, USER, { service_id: SERVICE_ID, target_url: 'https://instagram.com/p/1', quantity: 500 }));
+    assertEquals(store.balances.get(USER), 950);
+
+    store.refundOrder = refund;
+    const later = () => new Date(Date.now() + 3600_000);
+    assertEquals((await syncStatuses({ store, provider, now: later })).orphans_failed, 1);
+    assertEquals(store.balances.get(USER), 1000);
+  } finally {
+    restore();
+  }
+});
+
+Deno.test('placeOrder: an order the provider accepted is never refunded as an orphan', async () => {
+  const restore = silenceConsole();
+  try {
+    const store = new FakeStore();
+    const update = store.updateOrder.bind(store);
+    store.updateOrder = (id, patch) => patch.provider_order_id ? Promise.reject(new Error('db down')) : update(id, patch);
+    const { provider } = fakeProvider();
+    const result = await placeOrder({ store, provider }, USER, { service_id: SERVICE_ID, target_url: 'https://instagram.com/p/1', quantity: 500 });
+    assert(result.ok);
+    assertEquals(result.order.provider_error, 'unsaved provider order ID: 9001');
+    const later = () => new Date(Date.now() + 3600_000);
+    assertEquals((await syncStatuses({ store, provider, now: later })).orphans_failed, 0);
+    assertEquals(store.balances.get(USER), 950);
+  } finally {
+    restore();
+  }
+});
+
+Deno.test('placeOrder: refuses to charge more than the total the customer saw', async () => {
+  const store = new FakeStore();
+  const { provider, calls } = fakeProvider();
+  const order = (expected_total_bdt: number) =>
+    placeOrder({ store, provider }, USER, { service_id: SERVICE_ID, target_url: 'https://instagram.com/p/1', quantity: 500, expected_total_bdt });
+  assertEquals((await assertRejects(() => order(40), HttpError)).code, 'price_changed');
+  assertEquals(calls.add.length, 0);
+  assert((await order(50)).ok);
+});
+
 Deno.test('placeOrder: unknown or inactive service', async () => {
   const store = new FakeStore();
   const { provider } = fakeProvider();
@@ -404,6 +451,26 @@ Deno.test('sync: batches of 100, updates progress, refunds canceled and partial 
   // Running the refunds again is a no-op (idempotent).
   assertEquals(await store.refundOrder(byProvider(partial).id, 25, 'partial_refund'), 0);
   assertEquals(await store.refundOrder(byProvider(canceled).id, 100, 'order_refund'), 0);
+});
+
+Deno.test('sync: a Partial order without a remaining count stays open until it can be refunded', async () => {
+  const restore = silenceConsole();
+  try {
+    const store = await storeWithOrders(1);
+    const id = [...store.orders.keys()][0];
+    let remains: number | null = null;
+    const { provider } = fakeProvider({
+      statusBatch: (orders: number[]) =>
+        Promise.resolve({ [String(orders[0])]: { charge: 0.4, start_count: 10, status: 'Partial', remains, currency: 'USD' } }),
+    });
+    assertEquals((await syncStatuses({ store, provider })).refunds, 0);
+    assertEquals(store.orders.get(id)!.status, 'Pending');
+    remains = 250;
+    assertEquals((await syncStatuses({ store, provider })).refunded_bdt, 25);
+    assertEquals(store.orders.get(id)!.status, 'Partial');
+  } finally {
+    restore();
+  }
 });
 
 Deno.test('sync: per-order provider errors and a failed batch do not stop the run', async () => {
@@ -528,4 +595,15 @@ Deno.test('catalog: inserts new services inactive, updates cost, protects margin
   assertEquals(inserted.platform, 'tiktok');
   assertEquals(inserted.category_label, 'Views');
   assertEquals(inserted.sell_rate_bdt, 2);
+});
+
+Deno.test('catalog: duplicate services and huge limits do not break the upsert', () => {
+  const row = { service: 7, name: 'TikTok Views', type: 'Default', category: 'TikTok', rate: 0.01, min: 0, max: 1e10 };
+  const plan = planCatalogSync([row, row], [], SETTINGS);
+  assertEquals(plan.upserts.length, 1);
+  assertEquals([plan.upserts[0].min_qty, plan.upserts[0].max_qty], [1, 2_147_483_647]);
+});
+
+Deno.test('catalog: repriceAll returns only the prices that change', () => {
+  assertEquals(repriceAll([service(), service({ id: 'b', sell_rate_bdt: 90 })], SETTINGS), [{ id: 'b', sell_rate_bdt: 100 }]);
 });

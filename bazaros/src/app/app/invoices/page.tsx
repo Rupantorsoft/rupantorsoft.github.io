@@ -7,6 +7,7 @@ import { DayBills } from "@/features/pos/day-bills";
 import { PageHeader, StatCard } from "@/features/shared/page-header";
 import { SegmentedLinks } from "@/features/shared/segmented-links";
 import { getI18n } from "@/i18n/server";
+import { fetchAll } from "@/lib/fetch-all";
 import { formatBDT, sumPoisha, toPoisha } from "@/lib/money";
 import { canAccount } from "@/lib/permissions";
 import { requireSection } from "@/features/workspace/guard";
@@ -63,18 +64,18 @@ export default async function InvoicesPage({ searchParams }: { searchParams: Pro
   const biz = workspace.businessId;
 
   const [invoices, contacts] = await Promise.all([
-    supabase
+    fetchAll((from, to) => supabase
       .from("v_invoice_balances")
       .select("invoice_id, invoice_no, contact_id, issue_date, due_date, total, amount_paid, balance_due, payment_status")
       .eq("business_id", biz)
       .order("issue_date", { ascending: false })
       .order("invoice_no", { ascending: false })
-      .limit(2000),
-    supabase.from("contacts").select("id, name, name_bn").eq("business_id", biz).eq("contact_type", "customer"),
+      .order("invoice_id")
+      .range(from, to)),
+    fetchAll((from, to) => supabase.from("contacts").select("id, name, name_bn").eq("business_id", biz).eq("contact_type", "customer").order("id").range(from, to)),
   ]);
-  if (invoices.error) throw new Error(invoices.error.message);
-  const names = new Map((contacts.data ?? []).map((c) => [c.id, lang === "bn" && c.name_bn ? c.name_bn : c.name]));
-  const all: InvoiceRow[] = (invoices.data ?? []).map((i) => ({
+  const names = new Map(contacts.map((c) => [c.id, lang === "bn" && c.name_bn ? c.name_bn : c.name]));
+  const all: InvoiceRow[] = invoices.map((i) => ({
     id: i.invoice_id,
     invoiceNo: i.invoice_no,
     customer: names.get(i.contact_id) ?? "",

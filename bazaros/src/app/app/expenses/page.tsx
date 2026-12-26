@@ -4,6 +4,8 @@ import { ChevronLeft, ChevronRight } from "lucide-react";
 import { AddExpenseButton, ExpensesTable, type ExpenseRow } from "@/features/expenses/expenses-view";
 import { PageHeader, StatCard } from "@/features/shared/page-header";
 import { getI18n } from "@/i18n/server";
+import { isIsoMonth } from "@/lib/dates";
+import { fetchAll, rowsOf } from "@/lib/fetch-all";
 import { formatBDT, sumPoisha, toPoisha, type Poisha } from "@/lib/money";
 import { canAccount, canManage } from "@/lib/permissions";
 import { businessToday, getAccounts } from "@/lib/queries";
@@ -24,28 +26,30 @@ function shiftMonth(month: string, delta: number): string {
 export default async function ExpensesPage({ searchParams }: { searchParams: Promise<{ month?: string }> }) {
   const [{ t, lang }, { workspace }, params] = await Promise.all([getI18n(), requireSection("expenses"), searchParams]);
   const today = businessToday();
-  const month = /^\d{4}-\d{2}$/.test(params.month ?? "") ? params.month! : today.slice(0, 7);
+  const month = isIsoMonth(params.month) ? params.month : today.slice(0, 7);
   const start = `${month}-01`;
   const end = `${shiftMonth(month, 1)}-01`;
   const supabase = await getSupabaseServerClient();
   const biz = workspace.businessId;
 
   const [expenses, categories, accounts] = await Promise.all([
-    supabase
+    fetchAll((from, to) => supabase
       .from("expenses")
       .select("id, expense_no, expense_date, category_id, account_id, description, amount, status")
       .eq("business_id", biz)
       .gte("expense_date", start)
       .lt("expense_date", end)
       .order("expense_date", { ascending: false })
-      .order("created_at", { ascending: false }),
+      .order("created_at", { ascending: false })
+      .order("id")
+      .range(from, to)),
     supabase.from("expense_categories").select("id, name, name_bn").eq("business_id", biz).eq("is_active", true).order("name"),
     getAccounts(biz),
   ]);
-  if (expenses.error) throw new Error(expenses.error.message);
-  const catName = new Map((categories.data ?? []).map((c) => [c.id, lang === "bn" && c.name_bn ? c.name_bn : c.name]));
+  const activeCategories = rowsOf(categories);
+  const catName = new Map(activeCategories.map((c) => [c.id, lang === "bn" && c.name_bn ? c.name_bn : c.name]));
   const accName = new Map(accounts.map((a) => [a.id, lang === "bn" && a.nameBn ? a.nameBn : a.name]));
-  const rows: ExpenseRow[] = (expenses.data ?? []).map((e) => ({
+  const rows: ExpenseRow[] = expenses.map((e) => ({
     id: e.id,
     no: e.expense_no,
     date: e.expense_date,
@@ -69,7 +73,7 @@ export default async function ExpensesPage({ searchParams }: { searchParams: Pro
         actions={
           canAccount(workspace.role) ? (
             <AddExpenseButton
-              categories={(categories.data ?? []).map((c) => ({ id: c.id, name: lang === "bn" && c.name_bn ? c.name_bn : c.name }))}
+              categories={activeCategories.map((c) => ({ id: c.id, name: lang === "bn" && c.name_bn ? c.name_bn : c.name }))}
               accounts={accounts}
               today={today}
             />

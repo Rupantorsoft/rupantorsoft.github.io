@@ -43,6 +43,7 @@ const STATUS_FOR: Record<ApiErrorCode, number> = {
   not_found: 404,
   service_unavailable: 409,
   insufficient_funds: 402,
+  price_changed: 409,
   quantity_out_of_range: 400,
   invalid_url: 400,
   invalid_drip_feed: 400,
